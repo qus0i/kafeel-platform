@@ -12,11 +12,15 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:migrate:prod": "node dist/migrate.js"
+    "db:migrate:prod": "node dist/migrate.js",
+    "admin:create": "tsx --env-file-if-exists=.env src/cli/create-admin.ts",
+    "admin:create:prod": "node dist/create-admin.js"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.30",
     "@hono/node-server": "^2.1.11",
     "@kafeel/shared": "workspace:*",
+    "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.0",
     "pg": "^8.23.1",

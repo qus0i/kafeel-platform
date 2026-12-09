@@ -1,0 +1,37 @@
+import type { Role } from "@kafeel/shared";
+import { createMiddleware } from "hono/factory";
+import type { Auth } from "./auth";
+
+export type CurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  locale: string;
+};
+
+export type AuthVariables = { user: CurrentUser };
+
+/**
+ * Lets the request through only with a valid session whose user has one of
+ * `roles` and is not suspended. Sets `c.var.user`.
+ */
+export function requireUser(auth: Auth, roles: readonly Role[]) {
+  return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
+    const result = await auth.api.getSession({ headers: c.req.raw.headers });
+    if (!result) return c.json({ error: "unauthorized" }, 401);
+
+    const u = result.user;
+    if (u.suspendedAt) return c.json({ error: "account_suspended" }, 403);
+    if (!roles.includes(u.role as Role)) return c.json({ error: "forbidden" }, 403);
+
+    c.set("user", {
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      role: u.role as Role,
+      locale: u.locale ?? "ar",
+    });
+    await next();
+  });
+}

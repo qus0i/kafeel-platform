@@ -18,8 +18,11 @@ through exported functions.
 | billing  | Plans, checkout, gateway webhook (adapter per gateway)      | 5     |
 | jobs     | Scheduled work on pg-boss                                   | all   |
 
+Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`).
+
 Rules that every module follows:
 
-- A sponsor only ever reaches a worker with an active link to them.
+- A sponsor only ever reaches a worker with an active link to them: call
+  `assertSponsorCanAccessWorker` from `links/service.ts` first.
 - The admin module never reads locations, messages or screen sessions.
 - Deleting a worker or their locations is a hard delete.
