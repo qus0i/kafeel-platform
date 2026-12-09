@@ -95,6 +95,7 @@ export default function WorkerHome() {
             <Body bold>{link.other.name}</Body>
             <Muted>{format(t.links.linkedSince, { date: formatDate(link.linkedAt) })}</Muted>
           </Card>
+          <Button label={t.chat.open} onPress={() => router.push("/worker/chat")} />
           <LocationConsentSection key={link.id} />
           <WorkerSalaries key={`salary-${link.id}`} />
           <Button

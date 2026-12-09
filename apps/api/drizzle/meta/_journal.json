@@ -50,6 +50,13 @@
       "when": 1796808720661,
       "tag": "0006_push_token_session",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796811940869,
+      "tag": "0007_chat",
+      "breakpoints": true
     }
   ]
 }

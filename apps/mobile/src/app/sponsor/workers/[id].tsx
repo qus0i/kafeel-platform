@@ -13,7 +13,7 @@ import { confirmDestructive, showMessage } from "../../../lib/dialog";
 import { format, formatDate, t } from "../../../lib/i18n";
 import { useQuery } from "../../../lib/use-query";
 
-/** One linked worker: last location and salary history. */
+/** One linked worker: chat, last location and salary history. */
 export default function WorkerDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const worker = useQuery(
@@ -49,6 +49,7 @@ export default function WorkerDetail() {
       <Stack.Screen options={{ title: w.name }} />
       <Title>{w.name}</Title>
       <Muted>{format(t.links.linkedSince, { date: formatDate(w.linkedAt) })}</Muted>
+      <Button label={t.chat.open} onPress={() => router.push(`/sponsor/chat/${w.id}`)} />
       <WorkerLocationCard workerId={w.id} />
       <Title>{t.salary.title}</Title>
       <Button label={t.salary.add} onPress={() => router.push(`/sponsor/salary/${w.id}`)} />

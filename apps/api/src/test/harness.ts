@@ -4,6 +4,7 @@ import { createApp } from "../app";
 import { createDb } from "../db/client";
 import { users } from "../db/schema";
 import type { Email } from "../lib/mailer";
+import type { Translator } from "../lib/translator";
 import { createAuth } from "../modules/auth/auth";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -34,15 +35,31 @@ export function useTestApp() {
       sentEmails.push(email);
     },
   );
+  /** Fake translator: "[to] text". Set `translation.fail` to make it throw. */
+  const translation: { calls: number; fail: boolean; during?: () => Promise<void> } = {
+    calls: 0,
+    fail: false,
+  };
+  const translator: Translator = {
+    async translate(texts, _from, to) {
+      translation.calls++;
+      await translation.during?.();
+      if (translation.fail) throw new Error("translator down");
+      return { texts: texts.map((t) => `[${to}] ${t}`), provider: "azure" };
+    },
+  };
   const app = createApp(
     { CORS_ORIGINS: [TEST_ORIGIN], APP_VERSION: "test", NODE_ENV: "test" },
-    { db, auth, files: TEST_FILES },
+    { db, auth, files: TEST_FILES, translator },
   );
 
   beforeEach(async () => {
     sentEmails.length = 0;
+    translation.calls = 0;
+    translation.fail = false;
+    translation.during = undefined;
     await pool.query(
-      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens cascade",
+      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations cascade",
     );
   });
   afterAll(async () => {
@@ -94,7 +111,7 @@ export function useTestApp() {
     return u;
   }
 
-  return { app, db, auth, call, signUp, signIn, makeAdmin, sentEmails };
+  return { app, db, auth, call, signUp, signIn, makeAdmin, sentEmails, translation };
 }
 
 export function cookieFrom(headers: Headers): string {

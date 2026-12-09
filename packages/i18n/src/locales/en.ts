@@ -64,6 +64,18 @@ export const en: Messages = {
     invalidCode: "The code is wrong or expired",
     accept: "Accept invitation",
   },
+  chat: {
+    title: "Chat",
+    open: "Chat",
+    placeholder: "Write a message…",
+    send: "Send",
+    showOriginal: "Show original",
+    showTranslation: "Show translation",
+    empty:
+      "Start the conversation. Each message reaches the other side translated into their language.",
+    translated: "Machine translated",
+    notTranslated: "Not translated",
+  },
   reset: {
     title: "Reset password",
     help: "Enter your account's email and we will send you a 6-digit code",
@@ -162,6 +174,8 @@ export const en: Messages = {
     openMap: "Open in maps",
   },
   notify: {
+    chatTitle: "New message",
+    chatBody: "{name} sent you a message",
     linkedTitle: "A worker joined",
     linkedBody: "{worker} accepted your invitation and your accounts are linked",
     linkEndedTitle: "Link ended",

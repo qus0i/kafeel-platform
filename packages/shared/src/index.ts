@@ -1,4 +1,5 @@
 export * from "./admin";
+export * from "./chat";
 export * from "./health";
 export * from "./links";
 export * from "./locales";

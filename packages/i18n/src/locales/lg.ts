@@ -69,6 +69,17 @@ export const lg: Messages = {
     invalidCode: "Koodi si ntuufu oba eweddeko",
     accept: "Kkiriza okuyitibwa",
   },
+  chat: {
+    title: "Emboozi",
+    open: "Emboozi",
+    placeholder: "Wandiika obubaka…",
+    send: "Weereza",
+    showOriginal: "Laga ebyawandiikibwa ebyasooka",
+    showTranslation: "Laga enkyusa",
+    empty: "Tandika emboozi. Buli bubaka butuuka ku munno nga bukyusiddwa mu lulimi lwe.",
+    translated: "Bukyusiddwa kompyuta",
+    notTranslated: "Tebukyusiddwa",
+  },
   reset: {
     title: "Okuzzaawo ekigambo eky'ekyama",
     help: "Wandiika email ya akawunti yo, tujja kukuweereza koodi ya nnamba 6",
@@ -168,6 +179,8 @@ export const lg: Messages = {
     openMap: "Ggulawo ku maapu",
   },
   notify: {
+    chatTitle: "Obubaka obupya",
+    chatBody: "{name} akuweerezza obubaka",
     linkedTitle: "Omukozi yeegasse",
     linkedBody: "{worker} akkirizza okuyitibwa kwo, era akawunti zammwe zikwataganye",
     linkEndedTitle: "Enkolagana ekomye",

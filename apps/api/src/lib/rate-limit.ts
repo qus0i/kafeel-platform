@@ -1,13 +1,24 @@
+import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 
 /**
  * Small fixed-window, in-memory rate limit for public endpoints outside Better
  * Auth (which has its own). One API process per environment, so memory is enough.
  */
-export function rateLimit({ windowMs, max }: { windowMs: number; max: number }) {
+export function rateLimit({
+  windowMs,
+  max,
+  keyOf,
+}: {
+  windowMs: number;
+  max: number;
+  /** Defaults to the client IP; e.g. the signed-in user's id for per-user limits. */
+  keyOf?: (c: Context) => string | undefined;
+}) {
   const hits = new Map<string, { count: number; resetAt: number }>();
   return createMiddleware(async (c, next) => {
     const key =
+      keyOf?.(c) ??
       c.req.header("cf-connecting-ip") ??
       c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ??
       "local";

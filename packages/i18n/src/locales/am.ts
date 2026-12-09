@@ -69,6 +69,17 @@ export const am: Messages = {
     invalidCode: "ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፏል",
     accept: "ግብዣውን ተቀበል",
   },
+  chat: {
+    title: "ውይይት",
+    open: "ውይይት",
+    placeholder: "መልእክት ይጻፉ…",
+    send: "ላክ",
+    showOriginal: "ዋናውን ጽሑፍ አሳይ",
+    showTranslation: "ትርጉሙን አሳይ",
+    empty: "ውይይቱን ይጀምሩ። እያንዳንዱ መልእክት ለሌላው ወገን በቋንቋው ተተርጉሞ ይደርሳል።",
+    translated: "በማሽን የተተረጎመ",
+    notTranslated: "አልተተረጎመም",
+  },
   reset: {
     title: "የይለፍ ቃል መልሶ ማግኛ",
     help: "የመለያዎን ኢሜይል ያስገቡ፣ ባለ 6 አሃዝ ኮድ እንልካለን",
@@ -161,6 +172,8 @@ export const am: Messages = {
     openMap: "በካርታ ክፈት",
   },
   notify: {
+    chatTitle: "አዲስ መልእክት",
+    chatBody: "{name} መልእክት ልኮልዎታል",
     linkedTitle: "ሠራተኛ ተቀላቀለች",
     linkedBody: "{worker} ግብዣዎን ተቀብላለች፤ መለያዎቻችሁም ተገናኝተዋል",
     linkEndedTitle: "ግንኙነቱ ተቋርጧል",

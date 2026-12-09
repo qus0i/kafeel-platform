@@ -16,6 +16,14 @@ export type AppEvents = {
     amountMinor: number;
     currency: string;
   };
+  /** A chat message, already shaped for each side (each in their own language). */
+  chatMessage: {
+    recipientId: string;
+    senderId: string;
+    senderName: string;
+    forRecipient: import("@kafeel/shared").ChatMessage;
+    forSender: import("@kafeel/shared").ChatMessage;
+  };
 };
 
 type Handler<K extends keyof AppEvents> = (event: AppEvents[K]) => Promise<void>;

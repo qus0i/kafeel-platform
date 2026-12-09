@@ -69,6 +69,17 @@ export const ak: Messages = {
     invalidCode: "Koodu no nyɛ nokware anaa ne bere atwam",
     accept: "Gye nsato no",
   },
+  chat: {
+    title: "Nkɔmmɔ",
+    open: "Nkɔmmɔ",
+    placeholder: "Kyerɛw nkra…",
+    send: "Mane",
+    showOriginal: "Kyerɛ nea wɔkyerɛw kan",
+    showTranslation: "Kyerɛ nkyerɛaseɛ",
+    empty: "Fi nkɔmmɔ no ase. Nkra biara du ɔfoforɔ no hɔ wɔ ne kasa mu.",
+    translated: "Mfiri na ɛkyerɛɛ ase",
+    notTranslated: "Wɔnkyerɛɛ ase",
+  },
   reset: {
     title: "San nya wo password",
     help: "Kyerɛw wo akawnt email, na yɛbɛmane wo koodu a ɛwɔ nɔma 6",
@@ -167,6 +178,8 @@ export const ak: Messages = {
     openMap: "Bue wɔ map so",
   },
   notify: {
+    chatTitle: "Nkra foforɔ",
+    chatBody: "{name} de nkra abrɛ wo",
     linkedTitle: "Odwumayɛni bi aka ho",
     linkedBody: "{worker} agye wo nsato no, na mo akawnt abom",
     linkEndedTitle: "Abusuabɔ no aba awiei",
