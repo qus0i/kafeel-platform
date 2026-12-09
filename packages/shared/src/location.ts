@@ -15,6 +15,8 @@ export const consentStateSchema = z.enum(["granted", "withdrawn", "none"]);
 export type ConsentState = z.infer<typeof consentStateSchema>;
 
 export const consentRequestSchema = z.object({
+  /** The link the form was shown for; refused if the active link has changed since. */
+  linkId: z.uuid(),
   granted: z.boolean(),
   textVersion: z.string().min(1).max(40),
   /** The language the consent text was shown in. */
@@ -24,6 +26,8 @@ export type ConsentRequest = z.infer<typeof consentRequestSchema>;
 
 export const consentResponseSchema = z.object({
   state: consentStateSchema,
+  /** The active link the state is for, or null when there is none. */
+  linkId: z.uuid().nullable(),
   /** Present when there is an active link: the sponsor the consent is for. */
   sponsorName: z.string().nullable(),
   updatedAt: z.iso.datetime().nullable(),

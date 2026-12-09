@@ -41,8 +41,12 @@ async function report(loc: LocationObject) {
       },
     });
   } catch (err) {
-    // Consent withdrawn or link ended elsewhere: stop collecting on the phone too.
-    if (err instanceof ApiError && (err.code === "consent_required" || err.code === "not_linked")) {
+    // Consent withdrawn, link ended or session gone (api.ts signs out on 401):
+    // stop collecting on the phone too.
+    if (
+      err instanceof ApiError &&
+      (err.status === 401 || err.code === "consent_required" || err.code === "not_linked")
+    ) {
       await stopBackgroundUpdates();
     }
   }
@@ -110,10 +114,10 @@ export type StartResult = "started" | "permission_denied";
  * so the log shows the worker's decision even if the phone permission is refused
  * afterwards; the server stores nothing until a reading arrives anyway.
  */
-export async function giveConsentAndStart(): Promise<StartResult> {
+export async function giveConsentAndStart(linkId: string): Promise<StartResult> {
   await api("/v1/consent/location", consentResponseSchema, {
     method: "POST",
-    body: { granted: true, textVersion: CONSENT_TEXT_VERSION, locale },
+    body: { linkId, granted: true, textVersion: CONSENT_TEXT_VERSION, locale },
   });
   return resumeSharing();
 }
@@ -127,10 +131,10 @@ export async function resumeSharing(): Promise<StartResult> {
 }
 
 /** Withdraws consent: the server hides and deletes the points, the phone stops collecting. */
-export async function withdrawConsent() {
+export async function withdrawConsent(linkId: string) {
   await api("/v1/consent/location", consentResponseSchema, {
     method: "POST",
-    body: { granted: false, textVersion: CONSENT_TEXT_VERSION, locale },
+    body: { linkId, granted: false, textVersion: CONSENT_TEXT_VERSION, locale },
   });
   await stopBackgroundUpdates();
 }

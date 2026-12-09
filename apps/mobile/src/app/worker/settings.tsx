@@ -13,10 +13,10 @@ export default function WorkerSettings() {
   const consent = useQuery(() => api("/v1/consent/location", consentResponseSchema));
   const [busy, setBusy] = useState(false);
 
-  async function stop() {
+  async function stop(linkId: string) {
     setBusy(true);
     try {
-      await withdrawConsent();
+      await withdrawConsent(linkId);
       await consent.reload();
     } catch {
       showMessage(t.common.error);
@@ -41,7 +41,10 @@ export default function WorkerSettings() {
                 label={t.location.stop}
                 kind="danger"
                 busy={busy}
-                onPress={() => confirmDestructive(t.location.stopConfirm, () => void stop())}
+                onPress={() => {
+                  const linkId = c.linkId;
+                  if (linkId) confirmDestructive(t.location.stopConfirm, () => void stop(linkId));
+                }}
               />
             </>
           ) : (

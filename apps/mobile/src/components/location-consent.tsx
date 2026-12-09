@@ -35,11 +35,13 @@ export function LocationConsentSection() {
   if (consent.status !== "ok" || !consent.data.sponsorName) return null;
   const c: ConsentResponse = consent.data;
   const sponsor = c.sponsorName ?? "";
+  const linkId = c.linkId;
 
   async function share(first: boolean) {
+    if (first && !linkId) return;
     setBusy(true);
     try {
-      const result = first ? await giveConsentAndStart() : await resumeSharing();
+      const result = first && linkId ? await giveConsentAndStart(linkId) : await resumeSharing();
       setDenied(result === "permission_denied");
       setPhoneOn(await isSharingOnPhone());
       await consent.reload();

@@ -34,9 +34,14 @@ export async function locationConsentState(
 
 export async function getMyLocationConsent(db: Db, workerId: string): Promise<ConsentResponse> {
   const active = await findActiveLinkForWorker(db, workerId);
-  if (!active) return { state: "none", sponsorName: null, updatedAt: null };
+  if (!active) return { state: "none", linkId: null, sponsorName: null, updatedAt: null };
   const { state, at } = await locationConsentState(db, active.link.id);
-  return { state, sponsorName: active.sponsorName, updatedAt: at?.toISOString() ?? null };
+  return {
+    state,
+    linkId: active.link.id,
+    sponsorName: active.sponsorName,
+    updatedAt: at?.toISOString() ?? null,
+  };
 }
 
 /**
@@ -58,6 +63,8 @@ export async function setMyLocationConsent(
     // The lock orders this with location reports and with endLink for the same link.
     const active = await findActiveLinkForWorker(tx, workerId, { lock: true });
     if (!active) throw conflict("not_linked");
+    // The worker agreed for the sponsor named on her screen; never apply it to another one.
+    if (active.link.id !== input.linkId) throw conflict("link_changed");
     await tx.insert(consents).values({
       workerId,
       linkId: active.link.id,
