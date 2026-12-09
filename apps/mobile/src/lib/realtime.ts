@@ -8,7 +8,7 @@ type Listener = {
   message: (message: ChatMessage) => void;
   /** A link of this user ended (its chat is gone). */
   linkEnded?: (linkId: string) => void;
-  /** Called on every (re)connection: events sent while offline are not replayed, so reload. */
+  /** Called on every connection: anything sent before it is not replayed, so reload. */
   connected: () => void;
 };
 
@@ -36,7 +36,9 @@ function connect() {
   socket.on("link:ended", (raw: { linkId?: unknown }) => {
     if (typeof raw?.linkId === "string") for (const l of listeners) l.linkEnded?.(raw.linkId);
   });
-  socket.io.on("reconnect", () => {
+  // Every connection, the first included: the history fetched before the socket
+  // joined its room may miss a message, and nothing is replayed after an outage.
+  socket.on("connect", () => {
     for (const l of listeners) l.connected();
   });
 }
