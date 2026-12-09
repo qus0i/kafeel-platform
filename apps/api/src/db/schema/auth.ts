@@ -15,6 +15,10 @@ export const users = pgTable(
     email: text().notNull().unique(),
     emailVerified: boolean().notNull().default(false),
     image: text(),
+    /** Optional sign-in name (Better Auth username plugin), stored lowercase. */
+    username: text().unique(),
+    /** The username as the user typed it. */
+    displayUsername: text(),
     /** sponsor | worker | admin. Never settable from a client request. */
     role: text({ enum: ["sponsor", "worker", "admin"] })
       .notNull()

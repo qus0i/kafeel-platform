@@ -5,13 +5,14 @@ import { createDb } from "./db/client";
 import { loadEnv } from "./env";
 import { startJobs } from "./jobs/boss";
 import { filesConfig } from "./lib/files";
+import { createMailer } from "./lib/mailer";
 import { createAuth } from "./modules/auth/auth";
 import { startNotifications } from "./modules/notify/service";
 import { attachRealtime } from "./realtime/socket";
 
 const env = loadEnv();
 const { db, pool } = createDb(env.DATABASE_URL);
-const auth = createAuth(db, env);
+const auth = createAuth(db, env, createMailer(env));
 const files = filesConfig(env);
 const app = createApp(env, { db, auth, files });
 if (env.NODE_ENV !== "test") startNotifications(db, { accessToken: env.EXPO_ACCESS_TOKEN });

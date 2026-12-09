@@ -73,6 +73,10 @@ API integration tests need a throwaway database: create `kafeel_test` in the
 local Postgres and set `TEST_DATABASE_URL` (see `apps/api/.env.example`).
 Without it, those tests are skipped.
 
+Sign-in with Google, Apple, emailed reset codes: see
+`docs/decisions/0003-social-sign-in-and-codes.md` and the variables in
+`apps/api/.env.example`. Locally, without Resend, the codes appear in the API log.
+
 Push notifications need the Expo project id (`EAS_PROJECT_ID` when building,
 from `eas init`) and, for Android, Firebase credentials uploaded with
 `eas credentials`. Without them the apps run normally and simply do not

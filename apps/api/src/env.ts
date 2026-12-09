@@ -28,6 +28,15 @@ const envSchema = z.object({
   FILES_SIGNING_KEY: z.string().min(32).optional(),
   /** Optional Expo access token, required only if "enhanced push security" is on in Expo. */
   EXPO_ACCESS_TOKEN: z.string().optional(),
+  /** Resend API key for password-reset and verification codes. Without it codes are only logged (dev). */
+  RESEND_API_KEY: z.string().optional(),
+  /** Sender for auth emails, on a domain verified in Resend, e.g. "Kafeel <no-reply@mail.example.com>". */
+  EMAIL_FROM: z.string().optional(),
+  /** Google sign-in (OAuth "Web application" client). Both or neither. */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  /** Sign in with Apple from the iOS app: the bundle ids whose Apple tokens are accepted. */
+  APPLE_BUNDLE_IDS: csv,
 });
 
 export type Env = z.infer<typeof envSchema>;

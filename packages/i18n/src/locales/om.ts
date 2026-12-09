@@ -28,6 +28,14 @@ export const om: Messages = {
     confirm: "Mirkaneessi",
   },
   auth: {
+    identifier: "Imeelii ykn maqaa fayyadamaa",
+    forgotPassword: "Jecha icciitii irraanfattee?",
+    or: "ykn",
+    google: "Google'n seeni",
+    apple: "Apple'n seeni",
+    socialFailed: "Seenuun hin xumuramne, irra deebi'ii yaali",
+    noSocialAccount: "Imeelii kanaan herregni hin jiru. Dura herrega uumi",
+    invalidLogin: "Imeeliin, maqaan fayyadamaa ykn jechi icciitii dogoggora",
     signIn: "Seeni",
     signOut: "Ba'i",
     email: "Imeelii",
@@ -38,6 +46,10 @@ export const om: Messages = {
     tooManyAttempts: "Yaaliin baay'ateera, daqiiqaa tokko eegaatii irra deebi'aa",
   },
   signUp: {
+    username: "Maqaa fayyadamaa (filannoo)",
+    usernameHint: "Qubee Ingiliffaa, lakkoofsa, _ fi . , yoo xiqqaate 3",
+    usernameTaken: "Maqaan kun qabameera, kan biraa filadhu",
+    usernameInvalid: "Maqaan fayyadamaa sirrii miti",
     title: "Herrega haaraa",
     name: "Maqaa",
     create: "Herrega uumi",
@@ -56,6 +68,32 @@ export const om: Messages = {
     invitedBy: "Kan si affeere: {name}",
     invalidCode: "Koodiin dogoggora ykn yeroon isaa darbeera",
     accept: "Affeerraa fudhadhu",
+  },
+  reset: {
+    title: "Jecha icciitii deebisuu",
+    help: "Imeelii herrega keetii barreessi, koodii lakkoofsa 6 siif ergina",
+    send: "Koodii ergi",
+    sent: "Imeeliin kun herrega yoo qabaate koodiin ergameera. Daqiiqaa 10f hojjeta",
+    code: "Koodii",
+    newPassword: "Jecha icciitii haaraa",
+    save: "Jecha icciitii jijjiiri",
+    done: "Jechi icciitii jijjiirameera. Isa haaraan seeni",
+    invalidCode: "Koodiin dogoggora ykn yeroon isaa darbeera",
+  },
+  verify: {
+    banner: "Imeeliin kee hin mirkanoofne",
+    title: "Imeelii mirkaneessuu",
+    help: "Koodii lakkoofsa 6 gara {email} tti ergineerra",
+    send: "Koodii haaraa ergi",
+    confirm: "Mirkaneessi",
+    done: "Imeeliin mirkanaa'eera",
+  },
+  email: {
+    subject: "Koodii kee: {code}",
+    resetBody:
+      "Koodii jecha icciitii jijjiiruu: {code}\nDaqiiqaa 10f hojjeta. Yoo ati hin gaafanne, ergaa kana dhiisi.",
+    verifyBody:
+      "Koodii imeelii mirkaneessuu: {code}\nDaqiiqaa 10f hojjeta. Yoo ati hin gaafanne, ergaa kana dhiisi.",
   },
   links: {
     myWorkers: "Hojjettoota",

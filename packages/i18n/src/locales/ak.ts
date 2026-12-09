@@ -28,6 +28,14 @@ export const ak: Messages = {
     confirm: "Si so dua",
   },
   auth: {
+    identifier: "Email anaa wo din a wode di dwuma",
+    forgotPassword: "Wo werɛ afi wo password?",
+    or: "anaa",
+    google: "Fa Google kɔ mu",
+    apple: "Fa Apple kɔ mu",
+    socialFailed: "Kɔ mu no anwie, san sɔ hwɛ",
+    noSocialAccount: "Akawnt biara nni email yi so. Bue akawnt kan",
+    invalidLogin: "Email, din anaa password no nyɛ nokware",
     signIn: "Kɔ mu",
     signOut: "Fi mu",
     email: "Email",
@@ -38,6 +46,10 @@ export const ak: Messages = {
     tooManyAttempts: "Woabɔ mmɔden mpɛn pii, twɛn simma baako na san bɔ mmɔden",
   },
   signUp: {
+    username: "Din a wode di dwuma (ɛnyɛ dɛ ɛsɛ)",
+    usernameHint: "Borɔfo nkyerɛwde, nɔma, _ ne . , ɛbɛyɛ 3 anaa nea ɛboro saa",
+    usernameTaken: "Obi afa din yi dedaw, paw foforɔ",
+    usernameInvalid: "Din no nyɛ papa",
     title: "Akawnt foforo",
     name: "Din",
     create: "Yɛ akawnt",
@@ -56,6 +68,32 @@ export const ak: Messages = {
     invitedBy: "Nea ɔto frɛɛ wo: {name}",
     invalidCode: "Koodu no nyɛ nokware anaa ne bere atwam",
     accept: "Gye nsato no",
+  },
+  reset: {
+    title: "San nya wo password",
+    help: "Kyerɛw wo akawnt email, na yɛbɛmane wo koodu a ɛwɔ nɔma 6",
+    send: "Mane koodu",
+    sent: "Sɛ email yi wɔ akawnt a, yɛamane koodu. Ɛyɛ adwuma simma 10",
+    code: "Koodu",
+    newPassword: "Password foforɔ",
+    save: "Sesa password",
+    done: "Yɛasesa password no. Fa foforɔ no kɔ mu",
+    invalidCode: "Koodu no nyɛ nokware anaa ne bere atwam",
+  },
+  verify: {
+    banner: "Wonnsii wo email so dua",
+    title: "Si email so dua",
+    help: "Yɛamane koodu a ɛwɔ nɔma 6 akɔ {email}",
+    send: "Mane koodu foforɔ",
+    confirm: "Si so dua",
+    done: "Yɛasi email no so dua",
+  },
+  email: {
+    subject: "Wo koodu: {code}",
+    resetBody:
+      "Koodu a wode bɛsesa wo password: {code}\nƐyɛ adwuma simma 10. Sɛ wo na wommisaa a, gyae nkra yi.",
+    verifyBody:
+      "Koodu a wode bɛsi wo email so dua: {code}\nƐyɛ adwuma simma 10. Sɛ wo na wommisaa a, gyae nkra yi.",
   },
   links: {
     myWorkers: "Adwumayɛfo",

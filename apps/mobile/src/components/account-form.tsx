@@ -5,12 +5,13 @@ import { locale, t } from "../lib/i18n";
 import { Button, Field, Muted } from "./ui";
 
 /**
- * Name, email and password, then Better Auth sign-up. With `inviteCode` the
+ * Name, email, optional username and password, then Better Auth sign-up. With `inviteCode` the
  * server makes the account a worker linked to the inviting sponsor.
  */
 export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDone: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +21,14 @@ export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDon
     setError(null);
     try {
       // inviteCode is read by the server's sign-up hook; it is not a user field.
-      const body = { name: name.trim(), email: email.trim(), password, locale, inviteCode };
+      const body = {
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        locale,
+        inviteCode,
+        ...(username.trim() ? { username: username.trim() } : {}),
+      };
       const res = await authClient.signUp.email(
         body as Parameters<typeof authClient.signUp.email>[0],
       );
@@ -47,6 +55,15 @@ export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDon
         autoComplete="email"
         keyboardType="email-address"
         inputMode="email"
+      />
+      <Field
+        label={t.signUp.username}
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username-new"
+        placeholder={t.signUp.usernameHint}
       />
       <Field
         label={t.auth.password}

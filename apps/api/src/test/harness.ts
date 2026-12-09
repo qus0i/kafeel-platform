@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe } from "vitest";
 import { createApp } from "../app";
 import { createDb } from "../db/client";
 import { users } from "../db/schema";
+import type { Email } from "../lib/mailer";
 import { createAuth } from "../modules/auth/auth";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -15,20 +16,31 @@ export const TEST_FILES = { baseUrl: "http://files.test", secret: "f".repeat(32)
 
 /** A real app on the test database, truncated before each test. */
 export function useTestApp() {
+  /** Emails the auth module sent (codes), newest last. Cleared before each test. */
+  const sentEmails: Email[] = [];
   const { db, pool } = createDb(url ?? "postgres://unused@localhost/unused");
-  const auth = createAuth(db, {
-    BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-123",
-    BETTER_AUTH_URL: "http://localhost:3000",
-    AUTH_TRUSTED_ORIGINS: [],
-    CORS_ORIGINS: [TEST_ORIGIN],
-    NODE_ENV: "test",
-  });
+  const auth = createAuth(
+    db,
+    {
+      BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-123",
+      BETTER_AUTH_URL: "http://localhost:3000",
+      AUTH_TRUSTED_ORIGINS: [],
+      CORS_ORIGINS: [TEST_ORIGIN],
+      NODE_ENV: "test",
+      GOOGLE_CLIENT_ID: "google-client.test",
+      GOOGLE_CLIENT_SECRET: "google-secret",
+    },
+    async (email) => {
+      sentEmails.push(email);
+    },
+  );
   const app = createApp(
     { CORS_ORIGINS: [TEST_ORIGIN], APP_VERSION: "test", NODE_ENV: "test" },
     { db, auth, files: TEST_FILES },
   );
 
   beforeEach(async () => {
+    sentEmails.length = 0;
     await pool.query(
       "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens cascade",
     );
@@ -51,7 +63,12 @@ export function useTestApp() {
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     });
     const text = await res.text();
-    return { status: res.status, body: text ? JSON.parse(text) : null, headers: res.headers };
+    const json = res.headers.get("content-type")?.includes("json");
+    return {
+      status: res.status,
+      body: text && json ? JSON.parse(text) : text || null,
+      headers: res.headers,
+    };
   }
 
   /** Signs up through Better Auth and returns the session cookie and user id. */
@@ -77,7 +94,7 @@ export function useTestApp() {
     return u;
   }
 
-  return { app, db, call, signUp, signIn, makeAdmin };
+  return { app, db, auth, call, signUp, signIn, makeAdmin, sentEmails };
 }
 
 export function cookieFrom(headers: Headers): string {

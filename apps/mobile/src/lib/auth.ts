@@ -1,5 +1,5 @@
 import { expoClient } from "@better-auth/expo/client";
-import { inferAdditionalFields } from "better-auth/client/plugins";
+import { emailOTPClient, inferAdditionalFields, usernameClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
@@ -18,6 +18,8 @@ export const authClient = createAuthClient({
       storagePrefix: `kafeel-${variant}`,
       storage: SecureStore,
     }),
+    usernameClient(),
+    emailOTPClient(),
     inferAdditionalFields({
       user: {
         role: { type: "string", input: false },
@@ -34,7 +36,11 @@ export const useSession = authClient.useSession;
 export function signInErrorKey(error: { code?: string; status?: number }) {
   if (error.code === "ACCOUNT_SUSPENDED") return "suspended" as const;
   if (error.status === 429) return "tooManyAttempts" as const;
-  if (error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD")
-    return "invalidCredentials" as const;
+  if (
+    error.status === 401 ||
+    error.code === "INVALID_EMAIL_OR_PASSWORD" ||
+    error.code === "INVALID_USERNAME_OR_PASSWORD"
+  )
+    return "invalidLogin" as const;
   return null;
 }

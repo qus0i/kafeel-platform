@@ -28,6 +28,14 @@ export const lg: Messages = {
     confirm: "Kakasa",
   },
   auth: {
+    identifier: "Email oba erinnya ly'okukozesa",
+    forgotPassword: "Wayerabidde ekigambo eky'ekyama?",
+    or: "oba",
+    google: "Yingira ne Google",
+    apple: "Yingira ne Apple",
+    socialFailed: "Okuyingira tekuwedde, gezaako nate",
+    noSocialAccount: "Tewali akawunti na email eno. Sooka okole akawunti",
+    invalidLogin: "Email, erinnya oba ekigambo eky'ekyama si kituufu",
     signIn: "Yingira",
     signOut: "Fuluma",
     email: "Imeeyili",
@@ -38,6 +46,10 @@ export const lg: Messages = {
     tooManyAttempts: "Ogezezzaako emirundi mingi, linda eddakiika emu oddemu",
   },
   signUp: {
+    username: "Erinnya ly'okukozesa (si kya tteeka)",
+    usernameHint: "Ennukuta z'Olungereza, ennamba, _ ne . , waakiri 3",
+    usernameTaken: "Erinnya lino lyatwalibwa dda, londa eddala",
+    usernameInvalid: "Erinnya ly'okukozesa si ttuufu",
     title: "Akawunti empya",
     name: "Erinnya",
     create: "Kola akawunti",
@@ -56,6 +68,32 @@ export const lg: Messages = {
     invitedBy: "Akuyise: {name}",
     invalidCode: "Koodi si ntuufu oba eweddeko",
     accept: "Kkiriza okuyitibwa",
+  },
+  reset: {
+    title: "Okuzzaawo ekigambo eky'ekyama",
+    help: "Wandiika email ya akawunti yo, tujja kukuweereza koodi ya nnamba 6",
+    send: "Weereza koodi",
+    sent: "Email eno bw'eba n'akawunti, koodi eweerezeddwa. Ekola okumala eddakiika 10",
+    code: "Koodi",
+    newPassword: "Ekigambo eky'ekyama ekipya",
+    save: "Kyusa ekigambo eky'ekyama",
+    done: "Ekigambo eky'ekyama kikyusiddwa. Yingira n'ekipya",
+    invalidCode: "Koodi si ntuufu oba ebiseera byayo biweddeko",
+  },
+  verify: {
+    banner: "Email yo tekakasiddwa",
+    title: "Okukakasa email",
+    help: "Tuweerezza koodi ya nnamba 6 ku {email}",
+    send: "Weereza koodi empya",
+    confirm: "Kakasa",
+    done: "Email ekakasiddwa",
+  },
+  email: {
+    subject: "Koodi yo: {code}",
+    resetBody:
+      "Koodi y'okukyusa ekigambo eky'ekyama: {code}\nEkola okumala eddakiika 10. Bw'oba tewagisabye, buusa obubaka buno amaaso.",
+    verifyBody:
+      "Koodi y'okukakasa email: {code}\nEkola okumala eddakiika 10. Bw'oba tewagisabye, buusa obubaka buno amaaso.",
   },
   links: {
     myWorkers: "Abakozi",

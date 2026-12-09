@@ -28,6 +28,14 @@ export const rn: Messages = {
     confirm: "Emeza",
   },
   auth: {
+    identifier: "Imeyili canke izina ry'ukoresha",
+    forgotPassword: "Wibagiye ijambo ry'ibanga?",
+    or: "canke",
+    google: "Injira ukoresheje Google",
+    apple: "Injira ukoresheje Apple",
+    socialFailed: "Kwinjira ntikwarangiye, subira ugerageze",
+    noSocialAccount: "Nta konti iri kuri iyi meyili. Banza urema konti",
+    invalidLogin: "Imeyili, izina canke ijambo ry'ibanga si vyo",
     signIn: "Injira",
     signOut: "Sohoka",
     email: "Imeyili",
@@ -38,6 +46,10 @@ export const rn: Messages = {
     tooManyAttempts: "Wagerageje kenshi cane, rindira umunota umwe usubire",
   },
   signUp: {
+    username: "Izina ry'ukoresha (si ngombwa)",
+    usernameHint: "Indome z'icongereza, ibiharuro, _ na . , nibura 3",
+    usernameTaken: "Iri zina ryaramaze gufatwa, hitamwo iryindi",
+    usernameInvalid: "Izina ry'ukoresha si ryo",
     title: "Konte nshasha",
     name: "Izina",
     create: "Rema konte",
@@ -56,6 +68,32 @@ export const rn: Messages = {
     invitedBy: "Yagutumiye: {name}",
     invalidCode: "Kode si yo canke yararengeje igihe",
     accept: "Akira ubutumire",
+  },
+  reset: {
+    title: "Gusubirana ijambo ry'ibanga",
+    help: "Andika imeyili ya konti yawe, turakurungikira kode y'ibiharuro 6",
+    send: "Rungika kode",
+    sent: "Iyo iyi meyili ifise konti, kode yarungitswe. Ikora iminota 10",
+    code: "Kode",
+    newPassword: "Ijambo ry'ibanga rishasha",
+    save: "Hindura ijambo ry'ibanga",
+    done: "Ijambo ry'ibanga ryahinduwe. Injira ukoresheje irishasha",
+    invalidCode: "Kode si yo canke igihe cayo carenze",
+  },
+  verify: {
+    banner: "Imeyili yawe ntiremezwa",
+    title: "Kwemeza imeyili",
+    help: "Twarungitse kode y'ibiharuro 6 kuri {email}",
+    send: "Rungika kode nshasha",
+    confirm: "Emeza",
+    done: "Imeyili yemejwe",
+  },
+  email: {
+    subject: "Kode yawe: {code}",
+    resetBody:
+      "Kode yo guhindura ijambo ry'ibanga: {code}\nIkora iminota 10. Iyo utayisavye, ntiwitwararike ubu butumwa.",
+    verifyBody:
+      "Kode yo kwemeza imeyili: {code}\nIkora iminota 10. Iyo utayisavye, ntiwitwararike ubu butumwa.",
   },
   links: {
     myWorkers: "Abakozi",

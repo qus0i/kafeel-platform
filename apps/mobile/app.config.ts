@@ -44,6 +44,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ios: {
       bundleIdentifier: v.id,
       supportsTablet: false,
+      // Sign in with Apple (sponsor app only; Apple requires it next to Google).
+      usesAppleSignIn: variant === "sponsor",
     },
     android: {
       package: v.id,
