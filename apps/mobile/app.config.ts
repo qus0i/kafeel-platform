@@ -70,6 +70,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // (see "expo.autolinking" in package.json).
       ...(variant === "sponsor"
         ? [
+            // The worker's last location on a map (OpenFreeMap tiles, no API key).
+            "@maplibre/maplibre-react-native",
             [
               "expo-image-picker",
               {

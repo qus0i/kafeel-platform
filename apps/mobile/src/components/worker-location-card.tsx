@@ -3,6 +3,7 @@ import { Linking, Platform } from "react-native";
 import { api } from "../lib/api";
 import { format, formatDateTime, t } from "../lib/i18n";
 import { useQuery } from "../lib/use-query";
+import { LocationMap } from "./location-map";
 import { Body, Button, Card, Muted, Title } from "./ui";
 
 function mapUrl(lat: number, lng: number) {
@@ -28,6 +29,7 @@ export function WorkerLocationCard({ workerId }: { workerId: string }) {
       {consent === "granted" && !location ? <Muted>{t.location.noneYet}</Muted> : null}
       {location ? (
         <>
+          <LocationMap latitude={location.latitude} longitude={location.longitude} />
           <Body>
             {format(t.location.lastUpdate, { date: formatDateTime(location.recordedAt) })}
           </Body>

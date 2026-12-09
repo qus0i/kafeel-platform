@@ -47,6 +47,8 @@ Salary rules (annex A-3, A-4, 12.6):
   the returned key. Only keys under `receipts/<own sponsor id>/` are accepted,
   and each key can be attached once.
 - Lists return short-lived signed read URLs; the bucket is never public.
+- Issued upload keys wait in `receipt_uploads` until a record claims them;
+  images never claimed are deleted by the same job after 24 hours.
 - Records stay after the link ends and are deleted with their image two years
   after creation (daily `salary.purge`, 03:30 Amman). The image is deleted
   first, so a failure leaves the record for the next run.
