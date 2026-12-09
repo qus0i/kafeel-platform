@@ -16,6 +16,11 @@ export type ScreenRelay = {
     name: string;
     role: "publisher" | "viewer";
   }): Promise<string>;
+  /**
+   * Creates the room for an accepted session. The server runs with
+   * `auto_create: false`, so a token alone cannot reopen a room that was closed.
+   */
+  openRoom(room: string): Promise<void>;
   /** Disconnects everyone and closes the room. Best effort: a missing room is fine. */
   closeRoom(room: string): Promise<void>;
 };
@@ -44,6 +49,9 @@ export function createScreenRelay(
         recorder: false,
       });
       return at.toJwt();
+    },
+    async openRoom(room) {
+      await rooms.createRoom({ name: room, emptyTimeout: 60, maxParticipants: 2 });
     },
     async closeRoom(room) {
       try {

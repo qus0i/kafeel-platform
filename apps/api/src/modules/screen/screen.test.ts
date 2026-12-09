@@ -45,6 +45,7 @@ describeDb("screen sharing", () => {
     });
     expect(accepted.status).toBe(200);
     expect(accepted.body).toMatchObject({ url: "wss://rtc.test", session: { status: "active" } });
+    expect(t.openedRooms).toEqual([`screen-${id}`]);
     const pub = await verifier.verify(accepted.body.token);
     expect(pub.sub).toBe(worker.id);
     expect(pub.video).toMatchObject({

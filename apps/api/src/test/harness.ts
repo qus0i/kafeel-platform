@@ -55,6 +55,7 @@ export function useTestApp() {
   };
   /** Real LiveKit tokens; rooms closed are recorded instead of calling a server. */
   const closedRooms: string[] = [];
+  const openedRooms: string[] = [];
   const real = createScreenRelay({
     LIVEKIT_URL: "wss://rtc.test",
     LIVEKIT_API_KEY: TEST_LIVEKIT.key,
@@ -62,6 +63,9 @@ export function useTestApp() {
   }) as ScreenRelay;
   const screen: ScreenRelay = {
     ...real,
+    async openRoom(room) {
+      openedRooms.push(room);
+    },
     async closeRoom(room) {
       closedRooms.push(room);
     },
@@ -88,6 +92,7 @@ export function useTestApp() {
     translation.fail = false;
     translation.during = undefined;
     closedRooms.length = 0;
+    openedRooms.length = 0;
     await pool.query(
       "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations, screen_sessions cascade",
     );
@@ -142,7 +147,19 @@ export function useTestApp() {
     return u;
   }
 
-  return { app, db, auth, call, signUp, signIn, makeAdmin, sentEmails, translation, closedRooms };
+  return {
+    app,
+    db,
+    auth,
+    call,
+    signUp,
+    signIn,
+    makeAdmin,
+    sentEmails,
+    translation,
+    closedRooms,
+    openedRooms,
+  };
 }
 
 export function cookieFrom(headers: Headers): string {

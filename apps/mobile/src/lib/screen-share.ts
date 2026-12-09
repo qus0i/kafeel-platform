@@ -1,8 +1,13 @@
-import { type ScreenSession, screenJoinResponseSchema } from "@kafeel/shared";
+import {
+  type ScreenSession,
+  screenJoinResponseSchema,
+  screenSessionResponseSchema,
+} from "@kafeel/shared";
 import { Room, RoomEvent, Track } from "livekit-client";
 import { useSyncExternalStore } from "react";
 import { api, apiVoid } from "./api";
 import { ensureLiveKit } from "./livekit";
+import { listen } from "./realtime";
 
 /**
  * The worker's side of screen sharing. One session at a time, kept outside any
@@ -19,6 +24,7 @@ let state: State = { status: "idle" };
 let room: Room | null = null;
 /** Bumped by every stop: a start that sees a newer value was cancelled and cleans up. */
 let generation = 0;
+let stopListening: (() => void) | null = null;
 const subscribers = new Set<() => void>();
 
 function set(next: State) {
@@ -42,6 +48,16 @@ export async function acceptScreenShare(sessionId: string) {
   const gen = generation;
   const cancelled = () => gen !== generation;
   set({ status: "starting", sessionId });
+  // The sponsor (or the link ending) can stop it at any point, even before the
+  // room is joined: follow the session and stop as soon as it is over.
+  stopListening = listen({
+    screen: (s) => {
+      if (s.id === sessionId && s.status !== "requested" && s.status !== "active") {
+        void stopScreenShare();
+      }
+    },
+    linkEnded: () => void stopScreenShare(),
+  });
   let r: Room | null = null;
   try {
     const join = await api(`/v1/screen/sessions/${sessionId}/accept`, screenJoinResponseSchema, {
@@ -64,6 +80,10 @@ export async function acceptScreenShare(sessionId: string) {
     if (cancelled()) throw new Error("cancelled");
     await created.localParticipant.setScreenShareEnabled(true, { audio: false });
     if (cancelled()) throw new Error("cancelled");
+    // An end event may have been missed while the socket was connecting.
+    const latest = await api(`/v1/screen/sessions/${sessionId}`, screenSessionResponseSchema);
+    if (cancelled()) throw new Error("cancelled");
+    if (latest.session.status !== "active") throw new Error("session over");
     set({ status: "sharing", session: join.session });
   } catch (err) {
     // A stop that already ran has reset the state and told the server; only the
@@ -89,6 +109,8 @@ export async function stopScreenShare(sessionId?: string) {
   const r = room;
   room = null;
   generation++;
+  stopListening?.();
+  stopListening = null;
   set({ status: "idle" });
   await r?.disconnect().catch(() => undefined);
   if (id) await apiVoid(`/v1/screen/sessions/${id}/end`, { method: "POST" }).catch(() => undefined);

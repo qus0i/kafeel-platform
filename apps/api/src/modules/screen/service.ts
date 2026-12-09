@@ -181,6 +181,17 @@ export async function acceptSession(
       .where(eq(screenSessions.id, sessionId));
     return toSession((await load(tx, eq(screenSessions.id, sessionId))) as Loaded);
   });
+  // Open the room, then make sure nobody ended the session meanwhile: an end
+  // that closed the room before it existed would otherwise be undone here.
+  await lk.openRoom(roomOf(session.id));
+  const [now] = await db
+    .select({ status: screenSessions.status })
+    .from(screenSessions)
+    .where(eq(screenSessions.id, session.id));
+  if (now?.status !== "active") {
+    await lk.closeRoom(roomOf(session.id));
+    throw conflict("session_ended");
+  }
   announce(session);
   const token = await lk.token({
     room: roomOf(session.id),
