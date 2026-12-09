@@ -24,8 +24,8 @@ Date: 2026-12-09 · Status: accepted
 
 - Switching variant on a running dev server needs `expo start --clear`, since
   Metro caches the app config. The `start:*` scripts already pass `--clear`.
-- There are no `*-development` EAS profiles yet: until a native module outside
-  Expo Go is needed, Expo Go is enough. When the worker's background location
-  or screen capture arrives, add `expo-dev-client` (via `npx expo install`)
-  together with the development profiles.
+- Since the worker's background location (stage 3) Expo Go is not enough:
+  `expo-dev-client` is installed and `eas.json` has `<variant>-development`
+  profiles. Build one with `eas build --profile worker-development -p android`
+  and start the dev server with `pnpm start:worker`.
 - Adding a new decision: copy this file as `000N-short-title.md`.
