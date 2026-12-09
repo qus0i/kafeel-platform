@@ -15,6 +15,22 @@ describe("i18n", () => {
     }
   });
 
+  it("translations keep every {placeholder} of the English text", () => {
+    const strings = (obj: object, prefix = ""): [string, string][] =>
+      Object.entries(obj).flatMap(([k, v]) =>
+        typeof v === "object" && v !== null
+          ? strings(v, `${prefix}${k}.`)
+          : [[`${prefix}${k}`, String(v)] as [string, string]],
+      );
+    const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+    const english = Object.fromEntries(strings(messages.en));
+    for (const [locale, m] of Object.entries(messages)) {
+      for (const [key, text] of strings(m)) {
+        expect(holes(text), `${locale} ${key}`).toEqual(holes(english[key] ?? ""));
+      }
+    }
+  });
+
   it("falls back to Arabic for unknown locales", () => {
     expect(getMessages("xx-YY")).toBe(messages.ar);
     expect(getMessages("en-US")).toBe(messages.en);

@@ -1,8 +1,16 @@
-import { format, getMessages, isRtl, type Locale, resolveLocale } from "@kafeel/i18n";
+import {
+  ADMIN_LOCALES,
+  format,
+  getMessages,
+  isRtl,
+  type Locale,
+  resolveLocale,
+} from "@kafeel/i18n";
 import { reloadAppAsync } from "expo";
 import { getLocales } from "expo-localization";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { variant } from "./variant";
 
 const STORAGE_KEY = "kafeel-locale";
 
@@ -19,7 +27,10 @@ function readSaved(): string | null {
 // Resolved once per app start so the text and the layout direction always agree
 // (an unsupported language falls back to Arabic, right-to-left). Changing the
 // language saves it and restarts the JS app, see setLocale.
-export const locale: Locale = resolveLocale(readSaved() ?? getLocales()[0]?.languageTag ?? "ar");
+const resolved = resolveLocale(readSaved() ?? getLocales()[0]?.languageTag ?? "ar");
+// The admin app is Arabic and English only (annex A-2).
+export const locale: Locale =
+  variant === "admin" && !ADMIN_LOCALES.includes(resolved) ? "ar" : resolved;
 
 export const t = getMessages(locale);
 export const rtl = isRtl(locale);
