@@ -41,9 +41,12 @@ cp apps/mobile/.env.example apps/mobile/.env.local
 pnpm --filter @kafeel/mobile start:sponsor  # or start:worker / start:admin
 ```
 
-Scan the QR code with Expo Go for the sponsor and admin apps. The worker app
-uses native background location, so it needs a development build
-(`eas build --profile worker-development -p android`, once) instead of Expo Go.
+Scan the QR code with Expo Go for the admin app. The sponsor app (map) and the
+worker app (background location) use native modules, so they need a
+development build instead of Expo Go, made once per phone:
+`eas build --profile sponsor-development` or
+`eas build --profile worker-development -p android`. In a browser the map is
+replaced by an "open in maps" button.
 On a real phone, set `EXPO_PUBLIC_API_URL` in
 `apps/mobile/.env.local` to your computer's LAN IP (for example
 `http://192.168.1.20:3000`), not `localhost`. The home screen shows which app

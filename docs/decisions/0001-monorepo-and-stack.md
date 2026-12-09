@@ -24,7 +24,8 @@ Date: 2026-12-09 · Status: accepted
 
 - Switching variant on a running dev server needs `expo start --clear`, since
   Metro caches the app config. The `start:*` scripts already pass `--clear`.
-- Since the worker's background location (stage 3) Expo Go is not enough:
+- Since stage 3 the sponsor (MapLibre map) and worker (background location)
+  apps need more than Expo Go:
   `expo-dev-client` is installed and `eas.json` has `<variant>-development`
   profiles. Build one with `eas build --profile worker-development -p android`
   and start the dev server with `pnpm start:worker`.
