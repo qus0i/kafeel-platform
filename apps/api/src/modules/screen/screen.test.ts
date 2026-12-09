@@ -2,8 +2,9 @@ import { SCREEN_REQUEST_TTL_SECONDS } from "@kafeel/shared";
 import { eq, sql } from "drizzle-orm";
 import { TokenVerifier } from "livekit-server-sdk";
 import { expect, it } from "vitest";
-import { screenSessions } from "../../db/schema";
+import { screenSessions, subscriptions } from "../../db/schema";
 import { describeDb, TEST_LIVEKIT, useTestApp } from "../../test/harness";
+import { endUnpaidSessions } from "./service";
 
 const verifier = new TokenVerifier(TEST_LIVEKIT.key, TEST_LIVEKIT.secret);
 
@@ -134,5 +135,26 @@ describeDb("screen sharing", () => {
     expect(await t.db.select().from(screenSessions)).toHaveLength(0);
     const res = await t.call("GET", `/v1/screen/sessions/${id}`, { cookie: sponsor.cookie });
     expect(res.status).toBe(404);
+  });
+
+  it("a running session ends when the sponsor's paid time runs out", async () => {
+    const { sponsor, worker } = await pair("Expiring");
+    const id = (await request(sponsor, worker.id)).body.session.id;
+    await t.call("POST", `/v1/screen/sessions/${id}/accept`, { cookie: worker.cookie });
+    const other = await pair("Still Paid");
+    const otherId = (await request(other.sponsor, other.worker.id)).body.session.id;
+
+    expect(await endUnpaidSessions(t.db, t.screen)).toBe(0);
+    await t.db.delete(subscriptions).where(eq(subscriptions.sponsorId, sponsor.id));
+    await t.subscribe(sponsor.id, -1);
+    expect(await endUnpaidSessions(t.db, t.screen)).toBe(1);
+
+    const after = await t.call("GET", `/v1/screen/sessions/${id}`, { cookie: worker.cookie });
+    expect(after.body.session.status).toBe("ended");
+    expect(t.closedRooms).toContain(`screen-${id}`);
+    const untouched = await t.call("GET", `/v1/screen/sessions/${otherId}`, {
+      cookie: other.worker.cookie,
+    });
+    expect(untouched.body.session.status).toBe("requested");
   });
 });

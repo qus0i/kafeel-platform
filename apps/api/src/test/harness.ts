@@ -180,6 +180,7 @@ export function useTestApp() {
     translation,
     closedRooms,
     openedRooms,
+    screen,
   };
 }
 

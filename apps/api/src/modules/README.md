@@ -118,6 +118,7 @@ Billing rules (annex A-7, contract 8.3):
   worker profile, location, salary, chat and screen sharing. Still open to an
   unpaid sponsor: billing, push registration, listing their links and pending
   invitations, revoking an invitation and ending a link. Realtime chat messages
-  are not sent to them either. Workers are never locked by their sponsor's
+  are not sent to them either, and the `screen.unpaid` job (every minute)
+  ends open screen sessions whose sponsor's paid time ran out. Workers are never locked by their sponsor's
   billing. The app sends a 402 back to the sponsor home, which then shows only
   the subscription card.
