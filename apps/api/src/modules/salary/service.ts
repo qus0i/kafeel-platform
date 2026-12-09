@@ -6,9 +6,9 @@ import {
   type SalaryRecord,
 } from "@kafeel/shared";
 
-import { desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, lt } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { salaryRecords } from "../../db/schema";
+import { receiptUploads, salaryRecords } from "../../db/schema";
 import {
   deleteFile,
   type FilesConfig,
@@ -22,12 +22,14 @@ import { assertSponsorCanAccessWorker, findActiveLinkForWorker } from "../links/
 
 /** A signed URL the sponsor's phone uploads the receipt image to, before creating the record. */
 export async function createReceiptUpload(
+  db: Db,
   files: FilesConfig | null,
   sponsorId: string,
   contentType: ReceiptContentType,
 ) {
   const f = requireFiles(files);
   const key = newReceiptKey(sponsorId, contentType);
+  await db.insert(receiptUploads).values({ key, sponsorId });
   const { url, expires } = await signUpload(f, key, contentType);
   return { key, uploadUrl: url, expiresAt: new Date(expires * 1000).toISOString() };
 }
@@ -53,19 +55,29 @@ export async function createSalaryRecord(
     requireFiles(files);
   }
 
-  const [row] = await db
-    .insert(salaryRecords)
-    .values({
-      linkId: link.id,
-      month: input.month,
-      paidOn: input.paidOn,
-      amountMinor: input.amountMinor,
-      currency: input.currency,
-      receiptKey,
-    })
-    .onConflictDoNothing({ target: salaryRecords.receiptKey })
-    .returning();
-  if (!row) throw conflict("receipt_already_used");
+  const row = await db.transaction(async (tx) => {
+    if (receiptKey) {
+      // Claiming the pending upload makes each key attachable once, by its sponsor.
+      const [claimed] = await tx
+        .delete(receiptUploads)
+        .where(and(eq(receiptUploads.key, receiptKey), eq(receiptUploads.sponsorId, sponsorId)))
+        .returning({ key: receiptUploads.key });
+      if (!claimed) throw conflict("receipt_already_used");
+    }
+    const [inserted] = await tx
+      .insert(salaryRecords)
+      .values({
+        linkId: link.id,
+        month: input.month,
+        paidOn: input.paidOn,
+        amountMinor: input.amountMinor,
+        currency: input.currency,
+        receiptKey,
+      })
+      .returning();
+    return inserted;
+  });
+  if (!row) throw new Error("salary insert returned nothing");
   return toRecord(files, row);
 }
 
@@ -137,6 +149,35 @@ export async function purgeOldSalaries(
       }
     }
     await db.delete(salaryRecords).where(eq(salaryRecords.id, r.id));
+    deleted++;
+  }
+  return deleted;
+}
+
+export const UNATTACHED_UPLOAD_HOURS = 24;
+
+/** Daily job: deletes uploaded images that were never attached to a record. */
+export async function purgeUnattachedReceipts(
+  db: Db,
+  files: FilesConfig | null,
+  now = new Date(),
+  fetchFn: typeof fetch = fetch,
+) {
+  if (!files) return 0;
+  const cutoff = new Date(now.getTime() - UNATTACHED_UPLOAD_HOURS * 60 * 60 * 1000);
+  const stale = await db
+    .select({ key: receiptUploads.key })
+    .from(receiptUploads)
+    .where(lt(receiptUploads.createdAt, cutoff));
+  let deleted = 0;
+  for (const { key } of stale) {
+    try {
+      await deleteFile(files, key, fetchFn);
+    } catch (err) {
+      console.error("[salary.purge]", err);
+      continue;
+    }
+    await db.delete(receiptUploads).where(eq(receiptUploads.key, key));
     deleted++;
   }
   return deleted;

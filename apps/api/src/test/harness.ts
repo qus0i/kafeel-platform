@@ -30,7 +30,7 @@ export function useTestApp() {
 
   beforeEach(async () => {
     await pool.query(
-      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records cascade",
+      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads cascade",
     );
   });
   afterAll(async () => {

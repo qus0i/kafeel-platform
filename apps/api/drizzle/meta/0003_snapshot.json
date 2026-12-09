@@ -1,5 +1,5 @@
 {
-  "id": "1f67e68d-37ab-44e1-a069-6523f58f8137",
+  "id": "f8acf724-141a-4a1c-97df-01e4fe7f916d",
   "prevId": "4459ab90-79a6-4114-95e5-b199f3b70018",
   "version": "7",
   "dialect": "postgresql",
@@ -1226,6 +1226,68 @@
           "tableTo": "sponsor_worker_links",
           "columnsFrom": [
             "link_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.receipt_uploads": {
+      "name": "receipt_uploads",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sponsor_id": {
+          "name": "sponsor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "receipt_uploads_created_idx": {
+          "name": "receipt_uploads_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "receipt_uploads_sponsor_id_users_id_fk": {
+          "name": "receipt_uploads_sponsor_id_users_id_fk",
+          "tableFrom": "receipt_uploads",
+          "tableTo": "users",
+          "columnsFrom": [
+            "sponsor_id"
           ],
           "columnsTo": [
             "id"

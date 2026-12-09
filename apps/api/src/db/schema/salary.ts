@@ -1,4 +1,5 @@
 import { date, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { users } from "./auth";
 import { sponsorWorkerLinks } from "./links";
 
 /**
@@ -25,4 +26,21 @@ export const salaryRecords = pgTable(
     index("salary_link_month_idx").on(t.linkId, t.month),
     index("salary_created_idx").on(t.createdAt),
   ],
+);
+
+/**
+ * Receipt uploads handed out but not yet attached to a salary record. Attaching
+ * removes the row; the daily purge deletes images still here after a day, so a
+ * failed or abandoned form never leaves an image in R2 for good.
+ */
+export const receiptUploads = pgTable(
+  "receipt_uploads",
+  {
+    key: text().primaryKey(),
+    sponsorId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("receipt_uploads_created_idx").on(t.createdAt)],
 );

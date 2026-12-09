@@ -17,7 +17,7 @@ export function salaryRoutes(db: Db, auth: Auth, files: FilesConfig | null) {
   return new Hono<{ Variables: AuthVariables }>()
     .post("/receipts", sponsor, async (c) => {
       const { contentType } = await parseJson(c, receiptUploadRequestSchema);
-      return c.json(await createReceiptUpload(files, c.var.user.id, contentType), 201);
+      return c.json(await createReceiptUpload(db, files, c.var.user.id, contentType), 201);
     })
     .get("/workers/:workerId", sponsor, async (c) => {
       const { workerId } = parseWith(workerParam, c.req.param());

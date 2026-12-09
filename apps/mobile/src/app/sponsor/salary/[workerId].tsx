@@ -36,7 +36,7 @@ export default function NewSalary() {
   const [currency, setCurrency] = useState<(typeof SALARY_CURRENCIES)[number]>("JOD");
   const [amount, setAmount] = useState("");
   const [paidOn, setPaidOn] = useState(isoDay(new Date()));
-  const [photo, setPhoto] = useState<{ uri: string; width: number } | null>(null);
+  const [photo, setPhoto] = useState<{ uri: string; width: number; key?: string } | null>(null);
   const [error, setError] = useState<{ amount?: string; date?: string }>({});
   const [busy, setBusy] = useState(false);
 
@@ -67,7 +67,9 @@ export default function NewSalary() {
       let receiptKey: string | null = null;
       if (photo) {
         try {
-          receiptKey = await uploadReceipt(photo.uri, photo.width);
+          // Reuse the upload when only the save failed, so a retry does not upload again.
+          receiptKey = photo.key ?? (await uploadReceipt(photo.uri, photo.width));
+          setPhoto({ ...photo, key: receiptKey });
         } catch {
           showMessage(t.salary.uploadFailed);
           return;

@@ -2,7 +2,7 @@ import { PgBoss } from "pg-boss";
 import type { Db } from "../db/client";
 import type { FilesConfig } from "../lib/files";
 import { purgeOldLocations } from "../modules/location/service";
-import { purgeOldSalaries } from "../modules/salary/service";
+import { purgeOldSalaries, purgeUnattachedReceipts } from "../modules/salary/service";
 
 /**
  * Scheduled and background jobs run on Postgres via pg-boss (no Redis).
@@ -24,7 +24,8 @@ export async function startJobs(databaseUrl: string, db: Db, files: FilesConfig 
   await boss.schedule("salary.purge", "30 3 * * *", null, { tz: "Asia/Amman" });
   await boss.work("salary.purge", async () => {
     const n = await purgeOldSalaries(db, files);
-    console.log(`[jobs] salary.purge deleted ${n} records`);
+    const orphans = await purgeUnattachedReceipts(db, files);
+    console.log(`[jobs] salary.purge deleted ${n} records, ${orphans} unattached receipts`);
   });
 
   return boss;

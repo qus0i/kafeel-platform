@@ -1,9 +1,9 @@
 import { verifyFileSignature } from "@kafeel/shared/file-signing";
 import { sql } from "drizzle-orm";
 import { expect, it } from "vitest";
-import { salaryRecords } from "../../db/schema";
+import { receiptUploads, salaryRecords } from "../../db/schema";
 import { describeDb, TEST_FILES, useTestApp } from "../../test/harness";
-import { purgeOldSalaries } from "./service";
+import { purgeOldSalaries, purgeUnattachedReceipts } from "./service";
 
 describeDb("salary", () => {
   const t = useTestApp();
@@ -157,5 +157,28 @@ describeDb("salary", () => {
     expect(await purgeOldSalaries(t.db, TEST_FILES, new Date(), ok)).toBe(1);
     expect(calls).toEqual([`DELETE /files/${up.key}`]);
     expect(await t.db.select().from(salaryRecords)).toHaveLength(0);
+  });
+
+  it("uploads never attached are deleted after a day; attached ones are not", async () => {
+    const { sponsor, worker } = await linkedPair();
+    const attached = await uploadKey(sponsor.cookie);
+    const abandoned = await uploadKey(sponsor.cookie);
+    await t.call("POST", `/v1/salary/workers/${worker.id}`, {
+      cookie: sponsor.cookie,
+      body: { ...salary, receiptKey: attached.key },
+    });
+    expect((await t.db.select().from(receiptUploads)).map((r) => r.key)).toEqual([abandoned.key]);
+
+    const calls: string[] = [];
+    const ok = (async (url: string | URL | Request) => {
+      calls.push(new URL(String(url)).pathname);
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    expect(await purgeUnattachedReceipts(t.db, TEST_FILES, new Date(), ok)).toBe(0);
+    const tomorrow = new Date(Date.now() + 25 * 60 * 60 * 1000);
+    expect(await purgeUnattachedReceipts(t.db, TEST_FILES, tomorrow, ok)).toBe(1);
+    expect(calls).toEqual([`/files/${abandoned.key}`]);
+    expect(await t.db.select().from(receiptUploads)).toHaveLength(0);
+    expect(await t.db.select().from(salaryRecords)).toHaveLength(1);
   });
 });
