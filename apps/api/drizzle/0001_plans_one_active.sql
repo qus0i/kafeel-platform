@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "plans_one_active" ON "plans" USING btree ("active") WHERE "plans"."active";

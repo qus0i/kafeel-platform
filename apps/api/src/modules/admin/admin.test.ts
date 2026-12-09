@@ -1,6 +1,7 @@
 import { adminSponsorDetailSchema, adminSponsorListSchema, adminStatsSchema } from "@kafeel/shared";
+import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
-import { payments, subscriptions } from "../../db/schema";
+import { payments, plans, subscriptions } from "../../db/schema";
 import { describeDb, useTestApp } from "../../test/harness";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -133,6 +134,21 @@ describeDb("admin", () => {
       body: { ...plan, durationDays: 0 },
     });
     expect(bad.status).toBe(400);
+  });
+
+  it("concurrent plan edits leave exactly one active plan", async () => {
+    const { admin } = await seed();
+    const results = await Promise.all(
+      [1000, 2000, 3000, 4000].map((priceMinor) =>
+        t.call("PUT", "/v1/admin/plan", {
+          cookie: admin.cookie,
+          body: { priceMinor, currency: "JOD", durationDays: 30 },
+        }),
+      ),
+    );
+    expect(results.every((r) => r.status === 200)).toBe(true);
+    const active = await t.db.select().from(plans).where(eq(plans.active, true));
+    expect(active).toHaveLength(1);
   });
 
   it("only admins reach admin endpoints", async () => {

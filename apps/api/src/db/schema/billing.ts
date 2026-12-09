@@ -1,4 +1,14 @@
-import { boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { timestamps } from "./_columns";
 import { users } from "./auth";
 
@@ -9,15 +19,19 @@ import { users } from "./auth";
  *
  * Amounts are integers in the currency's minor unit (JOD: fils, 1 JOD = 1000).
  */
-export const plans = pgTable("plans", {
-  id: uuid().primaryKey().defaultRandom(),
-  /** Only one plan is active at a time; new subscriptions use it. */
-  active: boolean().notNull().default(true),
-  priceMinor: integer().notNull(),
-  currency: text().notNull().default("JOD"),
-  durationDays: integer().notNull(),
-  ...timestamps,
-});
+export const plans = pgTable(
+  "plans",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Only one plan is active at a time; new subscriptions use it. */
+    active: boolean().notNull().default(true),
+    priceMinor: integer().notNull(),
+    currency: text().notNull().default("JOD"),
+    durationDays: integer().notNull(),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("plans_one_active").on(t.active).where(sql`${t.active}`)],
+);
 
 export const subscriptions = pgTable(
   "subscriptions",

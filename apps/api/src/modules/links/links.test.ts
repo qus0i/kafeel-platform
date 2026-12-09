@@ -147,6 +147,17 @@ describeDb("links", () => {
     ).toHaveLength(5);
   });
 
+  it("keeps the pending cap under concurrent requests", async () => {
+    const s = await t.signUp("Racing Sponsor");
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        t.call("POST", "/v1/links/invitations", { cookie: s.cookie }),
+      ),
+    );
+    expect(results.filter((r) => r.status === 201)).toHaveLength(5);
+    expect(results.filter((r) => r.status === 409)).toHaveLength(3);
+  });
+
   it("requires a session", async () => {
     expect((await t.call("GET", "/v1/links")).status).toBe(401);
   });

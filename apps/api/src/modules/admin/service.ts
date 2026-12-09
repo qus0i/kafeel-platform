@@ -240,6 +240,8 @@ export async function getPlan(db: Db): Promise<Plan | null> {
  */
 export async function setPlan(db: Db, plan: Plan): Promise<Plan> {
   await db.transaction(async (tx) => {
+    // Serialize concurrent edits so exactly one plan stays active (also enforced by plans_one_active).
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('plans.active'))`);
     await tx.update(plans).set({ active: false }).where(eq(plans.active, true));
     await tx.insert(plans).values({ ...plan, active: true });
   });

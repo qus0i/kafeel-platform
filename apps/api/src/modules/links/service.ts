@@ -34,29 +34,33 @@ export async function assertSponsorCanAccessWorker(db: Db, sponsorId: string, wo
 }
 
 export async function createInvitation(db: Db, sponsorId: string): Promise<Invitation> {
-  const [{ pending } = { pending: 0 }] = await db
-    .select({ pending: sql<number>`count(*)::int` })
-    .from(invitations)
-    .where(
-      and(
-        eq(invitations.sponsorId, sponsorId),
-        eq(invitations.status, "pending"),
-        gt(invitations.expiresAt, new Date()),
-      ),
-    );
-  if (pending >= MAX_PENDING_INVITATIONS) throw conflict("too_many_pending_invitations");
-
   const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
-  // A collision on the unique code is astronomically unlikely; retry a few times anyway.
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const rows = await db
-      .insert(invitations)
-      .values({ sponsorId, code: generateInviteCode(), expiresAt })
-      .onConflictDoNothing({ target: invitations.code })
-      .returning();
-    if (rows[0]) return toInvitation(rows[0]);
-  }
-  throw new Error("could not generate a unique invitation code");
+  return db.transaction(async (tx) => {
+    // Lock the sponsor row so concurrent requests cannot both pass the cap below.
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, sponsorId)).for("update");
+    const [{ pending } = { pending: 0 }] = await tx
+      .select({ pending: sql<number>`count(*)::int` })
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.sponsorId, sponsorId),
+          eq(invitations.status, "pending"),
+          gt(invitations.expiresAt, new Date()),
+        ),
+      );
+    if (pending >= MAX_PENDING_INVITATIONS) throw conflict("too_many_pending_invitations");
+
+    // A collision on the unique code is astronomically unlikely; retry a few times anyway.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const rows = await tx
+        .insert(invitations)
+        .values({ sponsorId, code: generateInviteCode(), expiresAt })
+        .onConflictDoNothing({ target: invitations.code })
+        .returning();
+      if (rows[0]) return toInvitation(rows[0]);
+    }
+    throw new Error("could not generate a unique invitation code");
+  });
 }
 
 export async function listPendingInvitations(db: Db, sponsorId: string): Promise<Invitation[]> {
