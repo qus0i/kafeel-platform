@@ -69,6 +69,17 @@ export const om: Messages = {
     invalidCode: "Koodiin dogoggora ykn yeroon isaa darbeera",
     accept: "Affeerraa fudhadhu",
   },
+  chat: {
+    title: "Haasaa",
+    open: "Haasaa",
+    placeholder: "Ergaa barreessi…",
+    send: "Ergi",
+    showOriginal: "Barreeffama jalqabaa agarsiisi",
+    showTranslation: "Hiika agarsiisi",
+    empty: "Haasaa jalqabi. Ergaan hundi gara afaan isa kaaniitti hiikamee ga'a.",
+    translated: "Maashiniin hiikame",
+    notTranslated: "Hin hiikamne",
+  },
   reset: {
     title: "Jecha icciitii deebisuu",
     help: "Imeelii herrega keetii barreessi, koodii lakkoofsa 6 siif ergina",
@@ -168,6 +179,8 @@ export const om: Messages = {
     openMap: "Kaartaa irratti bani",
   },
   notify: {
+    chatTitle: "Ergaa haaraa",
+    chatBody: "{name} ergaa siif erge",
     linkedTitle: "Hojjettuun makamte",
     linkedBody: "{worker} affeerraa kee fudhatte, herregni keessanis walqabateera",
     linkEndedTitle: "Walqabsiisni xumurame",

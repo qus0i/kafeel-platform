@@ -1,0 +1,234 @@
+import {
+  CHAT_MAX_LENGTH,
+  type ChatMessage,
+  chatMessageResponseSchema,
+  chatPageSchema,
+} from "@kafeel/shared";
+import { colors, fonts, radius, spacing } from "@kafeel/ui";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { api } from "../lib/api";
+import { useSession } from "../lib/auth";
+import { showMessage } from "../lib/dialog";
+import { formatDateTime, rtl, t } from "../lib/i18n";
+import { onChatMessage } from "../lib/realtime";
+import { ErrorView, Loading } from "./ui";
+
+/**
+ * Sponsor-worker chat (annex A-6): text only, each message shown in the
+ * reader's language with a tap to see the original. `path` is the messages
+ * endpoint for this conversation.
+ */
+export function Chat({ path }: { path: string }) {
+  const { data: session } = useSession();
+  const me = session?.user.id;
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [state, setState] = useState<"loading" | "error" | "ok">("loading");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const linkId = useRef<string | null>(null);
+
+  // Newest first, no duplicates (a sent message comes back over the socket too).
+  const merge = useCallback((incoming: ChatMessage[]) => {
+    setMessages((current) => {
+      const byId = new Map(current.map((m) => [m.id, m]));
+      for (const m of incoming) byId.set(m.id, m);
+      return [...byId.values()].sort((a, b) =>
+        a.createdAt === b.createdAt
+          ? b.id.localeCompare(a.id)
+          : b.createdAt.localeCompare(a.createdAt),
+      );
+    });
+  }, []);
+
+  const loadLatest = useCallback(async () => {
+    try {
+      const page = await api(path, chatPageSchema);
+      if (page.messages[0]) linkId.current = page.messages[0].linkId;
+      merge(page.messages);
+      setNextBefore((n) => n ?? page.nextBefore);
+      setState("ok");
+    } catch {
+      setState((s) => (s === "ok" ? s : "error"));
+    }
+  }, [path, merge]);
+
+  useEffect(() => {
+    void loadLatest();
+    return onChatMessage((m) => {
+      // Only this conversation: the first message tells us its link.
+      if (linkId.current && m.linkId !== linkId.current) return;
+      if (!linkId.current) {
+        void loadLatest();
+        return;
+      }
+      merge([m]);
+    });
+  }, [loadLatest, merge]);
+
+  async function loadOlder() {
+    if (!nextBefore || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await api(`${path}?before=${encodeURIComponent(nextBefore)}`, chatPageSchema);
+      merge(page.messages);
+      setNextBefore(page.nextBefore);
+    } catch {
+      // Scrolling up again retries.
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  async function send() {
+    const body = text.trim();
+    if (!body || sending) return;
+    setSending(true);
+    try {
+      const { message } = await api(path, chatMessageResponseSchema, {
+        method: "POST",
+        body: { body },
+      });
+      linkId.current = message.linkId;
+      merge([message]);
+      setText("");
+    } catch {
+      showMessage(t.common.error);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (state === "loading") return <Loading />;
+  if (state === "error") return <ErrorView onRetry={() => void loadLatest()} />;
+
+  return (
+    <SafeAreaView
+      style={[styles.screen, { direction: rtl ? "rtl" : "ltr" }]}
+      edges={["bottom", "left", "right"]}
+    >
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={90}
+      >
+        <FlatList
+          inverted
+          data={messages}
+          keyExtractor={(m) => m.id}
+          renderItem={({ item }) => <Bubble message={item} mine={item.senderId === me} />}
+          contentContainerStyle={styles.list}
+          onEndReached={() => void loadOlder()}
+          onEndReachedThreshold={0.3}
+          ListFooterComponent={loadingMore ? <ActivityIndicator /> : undefined}
+          ListEmptyComponent={
+            <Text style={[styles.empty, { transform: [{ scaleY: -1 }] }]}>{t.chat.empty}</Text>
+          }
+        />
+        <View style={styles.composer}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder={t.chat.placeholder}
+            placeholderTextColor={colors.textMuted}
+            maxLength={CHAT_MAX_LENGTH}
+            multiline
+            style={styles.input}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void send()}
+            disabled={!text.trim() || sending}
+            style={[styles.send, { opacity: !text.trim() || sending ? 0.5 : 1 }]}
+          >
+            {sending ? (
+              <ActivityIndicator color={colors.primaryText} />
+            ) : (
+              <Text style={styles.sendText}>{t.chat.send}</Text>
+            )}
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+function Bubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
+  const [original, setOriginal] = useState(false);
+  // My own messages are shown as I wrote them; the other side's in my language.
+  const translated = !mine && message.translated !== null;
+  const shown = translated && !original ? message.translated : message.body;
+  return (
+    <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+      <Text style={[styles.text, mine && { color: colors.primaryText }]}>{shown}</Text>
+      <Text style={[styles.meta, mine && { color: colors.primaryText }]}>
+        {formatDateTime(message.createdAt)}
+        {translated ? ` · ${t.chat.translated}` : ""}
+      </Text>
+      {translated ? (
+        <Text style={styles.toggle} onPress={() => setOriginal((o) => !o)}>
+          {original ? t.chat.showTranslation : t.chat.showOriginal}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  list: { padding: spacing.md, gap: spacing.sm, flexGrow: 1 },
+  empty: {
+    color: colors.textMuted,
+    fontFamily: fonts.regular,
+    textAlign: "center",
+    marginTop: spacing.xl,
+  },
+  bubble: { maxWidth: "80%", padding: spacing.sm, borderRadius: radius.md, gap: 2 },
+  mine: { alignSelf: "flex-end", backgroundColor: colors.primary },
+  theirs: { alignSelf: "flex-start", backgroundColor: colors.surface },
+  text: { fontFamily: fonts.regular, fontSize: 16, color: colors.text },
+  meta: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
+  toggle: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary },
+  composer: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.surface,
+  },
+  input: {
+    flex: 1,
+    maxHeight: 120,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    color: colors.text,
+    textAlign: rtl ? "right" : "left",
+  },
+  send: {
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primary,
+    justifyContent: "center",
+  },
+  sendText: { color: colors.primaryText, fontFamily: fonts.semibold },
+});

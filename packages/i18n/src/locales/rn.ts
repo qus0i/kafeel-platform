@@ -69,6 +69,17 @@ export const rn: Messages = {
     invalidCode: "Kode si yo canke yararengeje igihe",
     accept: "Akira ubutumire",
   },
+  chat: {
+    title: "Ikiganiro",
+    open: "Ikiganiro",
+    placeholder: "Andika ubutumwa…",
+    send: "Rungika",
+    showOriginal: "Erekana inyandiko y'intango",
+    showTranslation: "Erekana ihinduro",
+    empty: "Tangura ikiganiro. Ubutumwa bwose bushikira uwundi buhinduwe mu rurimi rwiwe.",
+    translated: "Vyahinduwe n'imashini",
+    notTranslated: "Ntivyahinduwe",
+  },
   reset: {
     title: "Gusubirana ijambo ry'ibanga",
     help: "Andika imeyili ya konti yawe, turakurungikira kode y'ibiharuro 6",
@@ -168,6 +179,8 @@ export const rn: Messages = {
     openMap: "Fungura ku ikarata",
   },
   notify: {
+    chatTitle: "Ubutumwa bushasha",
+    chatBody: "{name} yakurungikiye ubutumwa",
     linkedTitle: "Umukozi yifatanije",
     linkedBody: "{worker} yakiriye ubutumire bwawe, kandi konte zanyu zirafatanye",
     linkEndedTitle: "Ubufatanye bwarahagaze",

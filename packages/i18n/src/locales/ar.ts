@@ -62,6 +62,17 @@ export const ar = {
     invalidCode: "الكود غير صحيح أو منتهي",
     accept: "قبول الدعوة",
   },
+  chat: {
+    title: "المحادثة",
+    open: "محادثة",
+    placeholder: "اكتب رسالة…",
+    send: "إرسال",
+    showOriginal: "عرض النص الأصلي",
+    showTranslation: "عرض الترجمة",
+    empty: "ابدأ المحادثة. كل رسالة تصل للطرف الآخر مترجمة إلى لغته.",
+    translated: "مترجمة آليًا",
+    notTranslated: "لم تُترجم",
+  },
   reset: {
     title: "استعادة كلمة السر",
     help: "اكتب إيميل حسابك وسنرسل لك رمزًا من 6 أرقام",
@@ -157,6 +168,8 @@ export const ar = {
     openMap: "فتح في الخريطة",
   },
   notify: {
+    chatTitle: "رسالة جديدة",
+    chatBody: "أرسل لك {name} رسالة",
     linkedTitle: "انضمت عاملة",
     linkedBody: "قبلت {worker} دعوتك وصار حسابكم مرتبط",
     linkEndedTitle: "انتهى الارتباط",

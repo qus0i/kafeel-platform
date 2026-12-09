@@ -128,6 +128,13 @@ export function startNotifications(
             },
       );
     }),
+    // Only who wrote: the text stays out of Apple's and Google's push services.
+    on("chatMessage", async (e) => {
+      await send([e.recipientId], (m) => ({
+        title: m.notify.chatTitle,
+        body: format(m.notify.chatBody, { name: e.senderName }),
+      }));
+    }),
     on("salaryRecorded", async (e) => {
       const sponsor = await nameOf(db, e.sponsorId);
       await send([e.workerId], (m) => ({

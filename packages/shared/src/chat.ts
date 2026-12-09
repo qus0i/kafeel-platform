@@ -1,0 +1,30 @@
+import { z } from "zod";
+
+/** Text only (annex A-6): no voice or images. */
+export const CHAT_MAX_LENGTH = 2000;
+export const CHAT_PAGE_SIZE = 50;
+
+export const sendMessageSchema = z.object({
+  body: z.string().trim().min(1).max(CHAT_MAX_LENGTH),
+});
+export type SendMessage = z.infer<typeof sendMessageSchema>;
+
+export const chatMessageSchema = z.object({
+  id: z.uuid(),
+  linkId: z.uuid(),
+  senderId: z.uuid(),
+  /** The text as written, in `sourceLang` (the sender's app language). */
+  body: z.string(),
+  sourceLang: z.string(),
+  /** The text in the reader's language; null when the languages match or translation failed. */
+  translated: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+
+export const chatPageSchema = z.object({
+  messages: z.array(chatMessageSchema),
+  /** Pass as `before` to load older messages; null at the start of the conversation. */
+  nextBefore: z.string().nullable(),
+});
+export const chatMessageResponseSchema = z.object({ message: chatMessageSchema });

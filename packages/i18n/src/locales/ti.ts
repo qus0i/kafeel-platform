@@ -69,6 +69,17 @@ export const ti: Messages = {
     invalidCode: "እቲ ኮድ ጌጋ እዩ ወይ ግዜኡ ሓሊፉ",
     accept: "ዕድመ ተቐበል",
   },
+  chat: {
+    title: "ዝርርብ",
+    open: "ዝርርብ",
+    placeholder: "መልእኽቲ ጽሓፍ…",
+    send: "ስደድ",
+    showOriginal: "መበቆል ጽሑፍ ኣርኢ",
+    showTranslation: "ትርጉም ኣርኢ",
+    empty: "ዝርርብ ጀምር። ነፍሲ ወከፍ መልእኽቲ ናብቲ ካልእ ወገን ብቋንቋኡ ተተርጒሙ ይበጽሕ።",
+    translated: "ብማሽን ዝተተርጎመ",
+    notTranslated: "ኣይተተርጎመን",
+  },
   reset: {
     title: "ቃለ-ሕላፍ ምምላስ",
     help: "ኢመይል ሕሳብካ ጽሓፍ፣ ናይ 6 ቁጽሪ ኮድ ክንሰደልካ ኢና",
@@ -162,6 +173,8 @@ export const ti: Messages = {
     openMap: "ኣብ ካርታ ክፈት",
   },
   notify: {
+    chatTitle: "ሓድሽ መልእኽቲ",
+    chatBody: "{name} መልእኽቲ ሰዲዱልካ",
     linkedTitle: "ሰራሕተኛ ተጸንቢራ",
     linkedBody: "{worker} ዕድመኹም ተቐቢላ፣ ሕሳባትኩም ድማ ተኣሳሲሮም",
     linkEndedTitle: "ምትእስሳር ተቋሪጹ",

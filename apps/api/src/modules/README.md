@@ -13,13 +13,13 @@ through exported functions.
 | location | Receive worker location, return latest to linked sponsor    | 3     |
 | salary   | Salary records and receipt images (R2)                      | 3     |
 | notify   | Push tokens and sending (Expo Push)                         | 3     |
-| chat     | Messages, translation (Azure), translation cache            | 4     |
+| chat     | Messages, translation (Azure + Google), translation cache   | 4     |
 | screen   | Screen-share session lifecycle and LiveKit tokens           | 4     |
 | billing  | Plans, checkout, gateway webhook (adapter per gateway)      | 5     |
 | jobs     | Scheduled work on pg-boss                                   | all   |
 
 Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`),
-`consent`, `location`, `salary` and `notify`.
+`consent`, `location`, `salary`, `notify` and `chat`.
 
 Location rules (contract 12.4 to 12.6, annex A-8 and C):
 
@@ -63,3 +63,18 @@ Notification rules:
   receipt or a chat message.
 - Phones register with `PUT /v1/notify/tokens` after sign-in and remove the
   token on sign-out; Expo's `DeviceNotRegistered` answer deletes it.
+
+Chat rules (annex A-6, 12.6):
+
+- Text only, up to 2000 characters, 30 messages a minute per user. A sponsor
+  chats with a worker only over an active link; a worker only with her current
+  sponsor. Admins have no chat route.
+- Each message is stored once in the sender's app language. The reader gets it
+  translated into their own language, with the original always available.
+  Translations are cached in `chat_translations`; a failed translation shows the
+  original and is retried on the next read.
+- Provider: Azure Translator when it supports both languages, otherwise Google
+  (Azure has no Oromo or Twi). Without keys the chat still works, untranslated.
+- New messages reach both sides over Socket.IO (`/realtime`, room `user:<id>`);
+  REST stays the source of truth. The push says who wrote, never the text.
+- Ending a link deletes its messages.

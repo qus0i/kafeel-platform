@@ -37,6 +37,12 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   /** Sign in with Apple from the iOS app: the bundle ids whose Apple tokens are accepted. */
   APPLE_BUNDLE_IDS: csv,
+  /** Chat translation: Azure Translator for most languages ... */
+  AZURE_TRANSLATOR_KEY: z.string().optional(),
+  /** ... with the resource's region (e.g. westeurope) for regional resources. */
+  AZURE_TRANSLATOR_REGION: z.string().optional(),
+  /** ... and Google Cloud Translation for Oromo and Twi, which Azure lacks. */
+  GOOGLE_TRANSLATE_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
