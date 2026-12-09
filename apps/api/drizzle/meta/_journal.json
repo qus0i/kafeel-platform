@@ -15,6 +15,13 @@
       "when": 1796803748089,
       "tag": "0001_plans_one_active",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796805284979,
+      "tag": "0002_consent_location",
+      "breakpoints": true
     }
   ]
 }

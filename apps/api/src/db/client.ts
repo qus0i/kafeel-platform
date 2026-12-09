@@ -9,3 +9,5 @@ export function createDb(databaseUrl: string) {
 }
 
 export type Db = ReturnType<typeof createDb>["db"];
+/** A transaction handle; accepted wherever a query may run inside one. */
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];

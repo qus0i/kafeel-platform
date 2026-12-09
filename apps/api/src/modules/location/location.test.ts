@@ -1,0 +1,172 @@
+import { CONSENT_TEXT_VERSION } from "@kafeel/shared";
+import { sql } from "drizzle-orm";
+import { expect, it } from "vitest";
+import { consents, locationPoints } from "../../db/schema";
+import { describeDb, useTestApp } from "../../test/harness";
+import { purgeOldLocations } from "./service";
+
+describeDb("consent and location", () => {
+  const t = useTestApp();
+
+  async function linkedPair(suffix = "") {
+    const sponsor = await t.signUp(`Sponsor${suffix}`);
+    const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });
+    const worker = await t.signUp(`Worker${suffix}`, { inviteCode: inv.body.invitation.code });
+    return { sponsor, worker };
+  }
+
+  const grant = { granted: true, textVersion: CONSENT_TEXT_VERSION, locale: "am" };
+  const withdraw = { granted: false, textVersion: CONSENT_TEXT_VERSION, locale: "am" };
+  const point = (lat = 31.95) => ({
+    latitude: lat,
+    longitude: 35.91,
+    accuracy: 20,
+    recordedAt: new Date().toISOString(),
+  });
+
+  /** Makes every stored point look older than the gap, so the next report is stored. */
+  async function ageAllPoints(minutes: number) {
+    await t.db.execute(
+      sql`update location_points set created_at = created_at - make_interval(mins => ${minutes}), recorded_at = recorded_at - make_interval(mins => ${minutes})`,
+    );
+  }
+
+  it("no location is stored or shown without consent", async () => {
+    const { sponsor, worker } = await linkedPair();
+    const state = await t.call("GET", "/v1/consent/location", { cookie: worker.cookie });
+    expect(state.body).toEqual({ state: "none", sponsorName: "Sponsor", updatedAt: null });
+
+    const report = await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(report.status).toBe(409);
+    expect(report.body.error).toBe("consent_required");
+
+    const latest = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: sponsor.cookie,
+    });
+    expect(latest.body).toEqual({ consent: "none", location: null });
+  });
+
+  it("acceptance test 4: withdrawal hides the location at once and is logged", async () => {
+    const { sponsor, worker } = await linkedPair();
+    const granted = await t.call("POST", "/v1/consent/location", {
+      cookie: worker.cookie,
+      body: grant,
+    });
+    expect(granted.body.state).toBe("granted");
+
+    const stored = await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(stored.body).toEqual({ stored: true });
+    const seen = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: sponsor.cookie,
+    });
+    expect(seen.body.consent).toBe("granted");
+    expect(seen.body.location.latitude).toBe(31.95);
+
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: withdraw });
+    const hidden = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: sponsor.cookie,
+    });
+    expect(hidden.body).toEqual({ consent: "withdrawn", location: null });
+    const after = await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(after.status).toBe(409);
+
+    // Re-granting does not bring back the old point.
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+    const regranted = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: sponsor.cookie,
+    });
+    expect(regranted.body).toEqual({ consent: "granted", location: null });
+
+    // The log keeps every decision with text version and language.
+    const log = await t.db.select().from(consents);
+    expect(log.map((r) => r.action)).toEqual(["granted", "withdrawn", "granted"]);
+    expect(log.every((r) => r.textVersion === CONSENT_TEXT_VERSION && r.locale === "am")).toBe(
+      true,
+    );
+  });
+
+  it("a grant for an old consent text is refused", async () => {
+    const { worker } = await linkedPair();
+    const res = await t.call("POST", "/v1/consent/location", {
+      cookie: worker.cookie,
+      body: { ...grant, textVersion: "2000-01-01" },
+    });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("consent_text_outdated");
+  });
+
+  it("stores at most one point per gap, and the newest is shown", async () => {
+    const { sponsor, worker } = await linkedPair();
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+
+    const both = await Promise.all([
+      t.call("POST", "/v1/location", { cookie: worker.cookie, body: point(31.9) }),
+      t.call("POST", "/v1/location", { cookie: worker.cookie, body: point(31.8) }),
+    ]);
+    expect(both.map((r) => r.body.stored).sort()).toEqual([false, true]);
+
+    await ageAllPoints(201);
+    const later = await t.call("POST", "/v1/location", {
+      cookie: worker.cookie,
+      body: point(32.5),
+    });
+    expect(later.body.stored).toBe(true);
+
+    const latest = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: sponsor.cookie,
+    });
+    expect(latest.body.location.latitude).toBe(32.5);
+  });
+
+  it("a future phone clock is clamped to now", async () => {
+    const { worker } = await linkedPair();
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    await t.call("POST", "/v1/location", {
+      cookie: worker.cookie,
+      body: { ...point(), recordedAt: future },
+    });
+    const [p] = await t.db.select().from(locationPoints);
+    expect(p?.recordedAt.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("acceptance test 10: another sponsor cannot read the location", async () => {
+    const { worker } = await linkedPair("A");
+    const other = await t.signUp("Sponsor B");
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+    await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    const res = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: other.cookie,
+    });
+    expect(res.status).toBe(404);
+    const asWorker = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: worker.cookie,
+    });
+    expect(asWorker.status).toBe(403);
+  });
+
+  it("ending the link deletes its points but keeps the consent log", async () => {
+    const { sponsor, worker } = await linkedPair();
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+    await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    const links = await t.call("GET", "/v1/links", { cookie: sponsor.cookie });
+    const end = await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, {
+      cookie: sponsor.cookie,
+    });
+    expect(end.status).toBeLessThan(300);
+
+    expect(await t.db.select().from(locationPoints)).toHaveLength(0);
+    expect(await t.db.select().from(consents)).toHaveLength(1);
+    const report = await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(report.body.error).toBe("not_linked");
+  });
+
+  it("the daily purge removes points older than 30 days", async () => {
+    const { worker } = await linkedPair();
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+    await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(await purgeOldLocations(t.db)).toBe(0);
+    await ageAllPoints(31 * 24 * 60);
+    expect(await purgeOldLocations(t.db)).toBe(1);
+  });
+});

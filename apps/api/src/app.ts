@@ -7,7 +7,9 @@ import type { Db } from "./db/client";
 import type { Env } from "./env";
 import { adminRoutes } from "./modules/admin/routes";
 import type { Auth } from "./modules/auth/auth";
+import { consentRoutes } from "./modules/consent/routes";
 import { linksRoutes } from "./modules/links/routes";
+import { locationRoutes } from "./modules/location/routes";
 import { healthRoutes } from "./routes/health";
 
 export type AppServices = { db: Db; auth: Auth };
@@ -30,6 +32,8 @@ export function createApp(
     app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
     app.route("/v1/links", linksRoutes(db, auth));
     app.route("/v1/admin", adminRoutes(db, auth));
+    app.route("/v1/consent", consentRoutes(db, auth));
+    app.route("/v1/location", locationRoutes(db, auth));
   }
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));

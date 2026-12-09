@@ -3,4 +3,6 @@
 export { timestamps } from "./_columns";
 export * from "./auth";
 export * from "./billing";
+export * from "./consent";
 export * from "./links";
+export * from "./location";
