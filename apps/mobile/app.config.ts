@@ -56,6 +56,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         monochromeImage: "./assets/android-icon-monochrome.png",
       },
       predictiveBackGestureEnabled: false,
+      // Firebase client config for push (FCM). One google-services.json from a
+      // Firebase project holding both Android apps (sponsor + worker package
+      // names) covers both variants. On EAS it is a "file" environment variable
+      // named GOOGLE_SERVICES_JSON; it is never committed.
+      ...(variant !== "admin" && process.env.GOOGLE_SERVICES_JSON
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
+        : {}),
       // expo-location is linked on Android for every variant; only the worker app may ask for location.
       ...(variant === "worker" ? {} : { blockedPermissions: LOCATION_PERMISSIONS }),
     },

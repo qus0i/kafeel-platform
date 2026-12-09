@@ -78,8 +78,10 @@ Sign-in with Google, Apple, emailed reset codes: see
 `apps/api/.env.example`. Locally, without Resend, the codes appear in the API log.
 
 Push notifications need the Expo project id (`EAS_PROJECT_ID` when building,
-from `eas init`) and, for Android, Firebase credentials uploaded with
-`eas credentials`. Without them the apps run normally and simply do not
+from `eas init`) and, for Android, a Firebase project with both Android apps
+(sponsor and worker package names): upload its `google-services.json` as the EAS
+file environment variable `GOOGLE_SERVICES_JSON` (never commit it) and the FCM
+service-account key with `eas credentials`. Without them the apps run normally and simply do not
 register for pushes.
 
 Salary receipts go through the files Worker. To try them locally, run it next
