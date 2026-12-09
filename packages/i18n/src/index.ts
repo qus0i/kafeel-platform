@@ -20,7 +20,12 @@ export function isRtl(locale: string): boolean {
   return RTL_LOCALES.has(locale.split("-")[0] ?? locale);
 }
 
-export function getMessages(locale: string): Messages {
+/** Maps a device locale such as "en-US" to a supported locale, falling back to Arabic. */
+export function resolveLocale(locale: string): Locale {
   const base = locale.split("-")[0] ?? locale;
-  return base in messages ? messages[base as Locale] : messages[DEFAULT_LOCALE];
+  return base in messages ? (base as Locale) : DEFAULT_LOCALE;
+}
+
+export function getMessages(locale: string): Messages {
+  return messages[resolveLocale(locale)];
 }

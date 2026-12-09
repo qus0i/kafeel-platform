@@ -8,55 +8,59 @@
       "node": "22.23.0",
       "pnpm": "10.28.0"
     },
-    "sponsor-development": {
-      "extends": "base",
-      "developmentClient": true,
-      "distribution": "internal",
-      "env": { "APP_VARIANT": "sponsor" }
-    },
     "sponsor-preview": {
       "extends": "base",
       "distribution": "internal",
       "channel": "preview",
-      "env": { "APP_VARIANT": "sponsor" }
+      "env": {
+        "APP_VARIANT": "sponsor"
+      }
     },
     "sponsor-production": {
       "extends": "base",
       "channel": "production",
       "autoIncrement": true,
-      "env": { "APP_VARIANT": "sponsor" }
-    },
-    "worker-development": {
-      "extends": "base",
-      "developmentClient": true,
-      "distribution": "internal",
-      "env": { "APP_VARIANT": "worker" }
+      "env": {
+        "APP_VARIANT": "sponsor"
+      }
     },
     "worker-preview": {
       "extends": "base",
       "distribution": "internal",
       "channel": "preview",
-      "android": { "buildType": "apk" },
-      "env": { "APP_VARIANT": "worker" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_VARIANT": "worker"
+      }
     },
     "worker-production": {
       "extends": "base",
       "channel": "production",
       "autoIncrement": true,
-      "android": { "buildType": "apk" },
-      "env": { "APP_VARIANT": "worker" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_VARIANT": "worker"
+      }
     },
     "admin-preview": {
       "extends": "base",
       "distribution": "internal",
       "channel": "preview",
-      "env": { "APP_VARIANT": "admin" }
+      "env": {
+        "APP_VARIANT": "admin"
+      }
     },
     "admin-production": {
       "extends": "base",
       "channel": "production",
       "autoIncrement": true,
-      "env": { "APP_VARIANT": "admin" }
+      "env": {
+        "APP_VARIANT": "admin"
+      }
     }
   },
   "submit": {

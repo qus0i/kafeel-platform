@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getMessages, isRtl, messages } from "./index";
+import { getMessages, isRtl, messages, resolveLocale } from "./index";
 
 function keysOf(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -18,6 +18,12 @@ describe("i18n", () => {
   it("falls back to Arabic for unknown locales", () => {
     expect(getMessages("xx-YY")).toBe(messages.ar);
     expect(getMessages("en-US")).toBe(messages.en);
+  });
+
+  it("resolves unsupported locales to Arabic, so the fallback stays right-to-left", () => {
+    expect(resolveLocale("fr-FR")).toBe("ar");
+    expect(isRtl(resolveLocale("fr-FR"))).toBe(true);
+    expect(resolveLocale("en-GB")).toBe("en");
   });
 
   it("knows Arabic is right-to-left", () => {
