@@ -51,10 +51,18 @@ export default function SponsorScreenShare() {
           setFailed(err instanceof ApiError && err.status === 503 ? "unavailable" : "error");
       }
     })();
+    // The link ended: the session was deleted with it and the room closed.
+    const markEnded = () =>
+      setSession((s) =>
+        s && (s.status === "requested" || s.status === "active")
+          ? { ...s, status: "ended", endedAt: new Date().toISOString() }
+          : s,
+      );
     const off = listen({
       screen: (s) => {
         if (s.id === sessionRef.current?.id) setSession(s);
       },
+      linkEnded: markEnded,
     });
     const poll = setInterval(async () => {
       const current = sessionRef.current;
@@ -62,8 +70,9 @@ export default function SponsorScreenShare() {
       try {
         const res = await api(`/v1/screen/sessions/${current.id}`, screenSessionResponseSchema);
         if (alive) setSession(res.session);
-      } catch {
-        // The next tick retries.
+      } catch (err) {
+        // 404: the session no longer exists (link ended). Anything else: next tick retries.
+        if (alive && err instanceof ApiError && err.status === 404) markEnded();
       }
     }, 4000);
     return () => {
