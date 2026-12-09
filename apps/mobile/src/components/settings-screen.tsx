@@ -8,6 +8,7 @@ import { showMessage } from "../lib/dialog";
 import { locale, setLocale, t } from "../lib/i18n";
 import { stopSharingOnPhone } from "../lib/location-sharing";
 import { unregisterPush } from "../lib/push";
+import { stopScreenShare } from "../lib/screen-share";
 import { variant } from "../lib/variant";
 import { Body, Button, Card, Muted, Row, Screen, Title } from "./ui";
 
@@ -25,6 +26,7 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
   async function signOut() {
     // No location leaves the phone once nobody is signed in on it.
     await stopSharingOnPhone().catch(() => undefined);
+    await stopScreenShare().catch(() => undefined);
     await unregisterPush().catch(() => undefined);
     await authClient.signOut();
   }

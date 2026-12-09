@@ -20,6 +20,15 @@ const LOCATION_PERMISSIONS = [
   "android.permission.FOREGROUND_SERVICE_LOCATION",
 ];
 
+// @livekit/react-native's manifest asks for these for calls; screen sharing
+// sends video only and the sponsor only watches, so no app may use them.
+const CALL_PERMISSIONS = [
+  "android.permission.RECORD_AUDIO",
+  "android.permission.MODIFY_AUDIO_SETTINGS",
+  "android.permission.BLUETOOTH",
+  "android.permission.BLUETOOTH_ADMIN",
+];
+
 function readVariant(): Variant {
   const v = process.env.APP_VARIANT ?? "sponsor";
   if (!(v in VARIANTS)) {
@@ -63,8 +72,22 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(variant !== "admin" && process.env.GOOGLE_SERVICES_JSON
         ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
         : {}),
-      // expo-location is linked on Android for every variant; only the worker app may ask for location.
-      ...(variant === "worker" ? {} : { blockedPermissions: LOCATION_PERMISSIONS }),
+      // expo-location is linked on Android for every variant; only the worker app may ask for
+      // location. Camera stays only in the sponsor app (receipt photos).
+      blockedPermissions: [
+        ...CALL_PERMISSIONS,
+        ...(variant === "worker" ? [] : LOCATION_PERMISSIONS),
+        ...(variant === "sponsor" ? [] : ["android.permission.CAMERA"]),
+      ],
+      // Screen sharing (worker app): Android's foreground service for screen capture.
+      ...(variant === "worker"
+        ? {
+            permissions: [
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+            ],
+          }
+        : {}),
     },
     web: {
       favicon: "./assets/favicon.png",
@@ -78,7 +101,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "@maplibre/maplibre-react-native",
       ...(variant === "admin"
         ? []
-        : [["expo-notifications", { color: "#0F766E" }] as [string, Record<string, unknown>]]),
+        : [
+            ["expo-notifications", { color: "#0F766E" }] as [string, Record<string, unknown>],
+            // Live screen sharing: the worker publishes (with LiveKit's screen-capture
+            // foreground service), the sponsor watches.
+            [
+              "@livekit/react-native-expo-plugin",
+              { android: { enableScreenShareService: variant === "worker" } },
+            ] as [string, Record<string, unknown>],
+          ]),
       // Worker-only native modules stay behind `variant === "worker"` so the
       // sponsor and admin apps stay clean for store review. The worker app ships
       // for Android only (APK), and iOS builds do not link expo-location at all

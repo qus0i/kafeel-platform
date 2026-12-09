@@ -19,7 +19,7 @@ through exported functions.
 | jobs     | Scheduled work on pg-boss                                   | all   |
 
 Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`),
-`consent`, `location`, `salary`, `notify` and `chat`.
+`consent`, `location`, `salary`, `notify`, `chat` and `screen`.
 
 Location rules (contract 12.4 to 12.6, annex A-8 and C):
 
@@ -78,3 +78,37 @@ Chat rules (annex A-6, 12.6):
 - New messages reach both sides over Socket.IO (`/realtime`, room `user:<id>`);
   REST stays the source of truth. The push says who wrote, never the text.
 - Ending a link deletes its messages.
+
+Screen sharing rules (annex A-6, contract 12.4 b, 12.5):
+
+- The sponsor asks (`POST /v1/screen/workers/:workerId/sessions`); the worker
+  gets a push and must accept that one session. Unanswered requests expire after
+  `SCREEN_REQUEST_TTL_SECONDS`. One open session per link.
+- Accepting returns a LiveKit token that can only publish a screen-share track;
+  the sponsor's token can only subscribe. Tokens live 5 minutes (LiveKit renews
+  them for connected participants). Rooms are `screen-<session id>`.
+- Either side ends it at any time; the API then closes the LiveKit room so the
+  stream stops for both. Leaving the viewer ends the session too.
+- Nothing is recorded: no egress, and only the session times are stored.
+  Ending the link deletes the rows and closes any open room.
+- Without `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` new sessions
+  answer 503.
+- Mobile: the worker app (Android) shares with LiveKit's media-projection
+  foreground service; Android shows its own capture prompt and notice. Call
+  permissions that `@livekit/react-native` declares (microphone, Bluetooth)
+  are blocked in `app.config.ts`.
+
+Billing rules (annex A-7, contract 8.3):
+
+- One gateway, chosen by the client, behind `PaymentGateway` in
+  `src/lib/payments.ts`: `createCheckout` returns the gateway's hosted page
+  (card details never touch the app or API) and `parseWebhook` verifies the
+  gateway's signature. Adding the real gateway is one adapter plus a
+  `BILLING_GATEWAY` value.
+- `BILLING_GATEWAY=sandbox` serves a signed fake payment page at
+  `/v1/billing/sandbox/:id` for testing; it is refused in production.
+- A payment moves out of `pending` once (webhooks are retried). Success adds the
+  plan's duration after the sponsor's current paid time, or from now; the
+  amount reported by the gateway must match the payment.
+- Access stops by itself at `endsAt`: every check compares with `now()`, so no
+  expiry job is needed.

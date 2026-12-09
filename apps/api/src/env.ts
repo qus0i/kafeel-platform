@@ -43,13 +43,28 @@ const envSchema = z.object({
   AZURE_TRANSLATOR_REGION: z.string().optional(),
   /** ... and Google Cloud Translation for Oromo and Twi, which Azure lacks. */
   GOOGLE_TRANSLATE_API_KEY: z.string().optional(),
+  /** Screen sharing: the LiveKit server's public URL (wss://rtc.example.com) and an API key pair from its LIVEKIT_KEYS. */
+  LIVEKIT_URL: z.url().optional(),
+  LIVEKIT_API_KEY: z.string().optional(),
+  LIVEKIT_API_SECRET: z.string().optional(),
+  /**
+   * Payment gateway for sponsor subscriptions. "none" hides paying; "sandbox"
+   * is a fake checkout page for testing (refused in production). The client's
+   * real gateway gets its own value once chosen.
+   */
+  BILLING_GATEWAY: z.enum(["none", "sandbox"]).default("none"),
 });
 
 export type Env = z.infer<typeof envSchema>;
 
 /** Parses process.env once at startup and fails fast with a readable message. */
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const parsed = envSchema.safeParse(source);
+  const parsed = envSchema
+    .refine((e) => !(e.NODE_ENV === "production" && e.BILLING_GATEWAY === "sandbox"), {
+      path: ["BILLING_GATEWAY"],
+      message: "the sandbox gateway cannot run in production",
+    })
+    .safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`);
     throw new Error(`Invalid environment variables:\n${issues.join("\n")}`);

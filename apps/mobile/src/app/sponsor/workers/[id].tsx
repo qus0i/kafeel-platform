@@ -50,6 +50,11 @@ export default function WorkerDetail() {
       <Title>{w.name}</Title>
       <Muted>{format(t.links.linkedSince, { date: formatDate(w.linkedAt) })}</Muted>
       <Button label={t.chat.open} onPress={() => router.push(`/sponsor/chat/${w.id}`)} />
+      <Button
+        label={t.screen.request}
+        kind="secondary"
+        onPress={() => router.push(`/sponsor/screen/${w.id}`)}
+      />
       <WorkerLocationCard workerId={w.id} />
       <Title>{t.salary.title}</Title>
       <Button label={t.salary.add} onPress={() => router.push(`/sponsor/salary/${w.id}`)} />

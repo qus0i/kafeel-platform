@@ -2,6 +2,7 @@ import { invitationListResponseSchema, myLinksResponseSchema } from "@kafeel/sha
 import { fonts, spacing } from "@kafeel/ui";
 import { router, Stack } from "expo-router";
 import { RefreshControl, ScrollView, Text } from "react-native";
+import { SubscriptionCard } from "../../components/subscription-card";
 import { Body, Button, Card, ErrorView, Loading, Muted, Row, Title } from "../../components/ui";
 import { api, apiVoid } from "../../lib/api";
 import { format, formatDate, rtl, t } from "../../lib/i18n";
@@ -51,6 +52,8 @@ export default function SponsorHome() {
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => void data.reload()} />}
     >
       {settings}
+      <Title>{t.billing.title}</Title>
+      <SubscriptionCard />
       <Title>{t.links.myWorkers}</Title>
       {links.length === 0 ? <Muted>{t.links.noWorkers}</Muted> : null}
       {links.map((l) => (

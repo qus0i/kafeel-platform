@@ -5,10 +5,13 @@ import { createDb } from "./db/client";
 import { loadEnv } from "./env";
 import { startJobs } from "./jobs/boss";
 import { filesConfig } from "./lib/files";
+import { createScreenRelay } from "./lib/livekit";
 import { createMailer } from "./lib/mailer";
+import { sandboxGateway } from "./lib/payments";
 import { createTranslator } from "./lib/translator";
 import { createAuth } from "./modules/auth/auth";
 import { startNotifications } from "./modules/notify/service";
+import { watchLinkEnds } from "./modules/screen/service";
 import { attachRealtime } from "./realtime/socket";
 
 const env = loadEnv();
@@ -16,7 +19,15 @@ const { db, pool } = createDb(env.DATABASE_URL);
 const auth = createAuth(db, env, createMailer(env));
 const files = filesConfig(env);
 const translator = createTranslator(env);
-const app = createApp(env, { db, auth, files, translator });
+const screen = createScreenRelay(env);
+const billingSecret = `${env.BETTER_AUTH_SECRET}:billing-sandbox`;
+const billing = {
+  gateway:
+    env.BILLING_GATEWAY === "sandbox" ? sandboxGateway(env.BETTER_AUTH_URL, billingSecret) : null,
+  secret: billingSecret,
+};
+const app = createApp(env, { db, auth, files, translator, screen, billing });
+watchLinkEnds(screen);
 if (env.NODE_ENV !== "test") startNotifications(db, { accessToken: env.EXPO_ACCESS_TOKEN });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {

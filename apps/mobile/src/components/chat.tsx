@@ -24,7 +24,7 @@ import { ApiError, api } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { showMessage } from "../lib/dialog";
 import { formatDateTime, rtl, t } from "../lib/i18n";
-import { onChatMessage } from "../lib/realtime";
+import { listen } from "../lib/realtime";
 import { Button, ErrorView, Loading, Muted, Screen } from "./ui";
 
 /**
@@ -93,8 +93,8 @@ export function Chat({ path }: { path: string }) {
 
   useEffect(() => {
     void loadLatest();
-    const off = onChatMessage({
-      message: (m) => {
+    const off = listen({
+      chat: (m) => {
         // Only this conversation: the first message tells us its link.
         if (linkId.current && m.linkId !== linkId.current) return;
         if (!linkId.current) {
