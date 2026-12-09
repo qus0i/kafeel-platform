@@ -70,9 +70,11 @@ export default function WorkerHome() {
   async function unlink(linkId: string) {
     try {
       await apiVoid(`/v1/links/${linkId}/end`, { method: "POST" });
-      await links.reload();
     } catch {
       showMessage(t.common.error);
+    } finally {
+      // Also refresh on failure: the sponsor may already have ended the link.
+      await links.reload();
     }
   }
 
