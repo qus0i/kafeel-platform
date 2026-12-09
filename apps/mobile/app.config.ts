@@ -13,6 +13,13 @@ const VARIANTS: Record<Variant, { name: string; id: string; scheme: string }> = 
   admin: { name: "Kafeel Admin", id: "com.kafeel.admin", scheme: "kafeel-admin" },
 };
 
+const LOCATION_PERMISSIONS = [
+  "android.permission.ACCESS_COARSE_LOCATION",
+  "android.permission.ACCESS_FINE_LOCATION",
+  "android.permission.ACCESS_BACKGROUND_LOCATION",
+  "android.permission.FOREGROUND_SERVICE_LOCATION",
+];
+
 function readVariant(): Variant {
   const v = process.env.APP_VARIANT ?? "sponsor";
   if (!(v in VARIANTS)) {
@@ -47,6 +54,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         monochromeImage: "./assets/android-icon-monochrome.png",
       },
       predictiveBackGestureEnabled: false,
+      // expo-location is linked on Android for every variant; only the worker app may ask for location.
+      ...(variant === "worker" ? {} : { blockedPermissions: LOCATION_PERMISSIONS }),
     },
     web: {
       favicon: "./assets/favicon.png",
@@ -55,9 +64,22 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-router",
       "expo-localization",
       "expo-secure-store",
-      // Worker-only native modules (background location, screen capture) are
-      // added here behind `variant === "worker"` so the sponsor app stays clean
-      // for store review.
+      // Worker-only native modules stay behind `variant === "worker"` so the
+      // sponsor and admin apps stay clean for store review. The worker app ships
+      // for Android only (APK), and iOS builds do not link expo-location at all
+      // (see "expo.autolinking" in package.json).
+      ...(variant === "worker"
+        ? [
+            [
+              "expo-location",
+              {
+                isAndroidBackgroundLocationEnabled: true,
+                isAndroidForegroundServiceEnabled: true,
+                isAndroidMotionActivityEnabled: false,
+              },
+            ] as [string, Record<string, unknown>],
+          ]
+        : []),
     ],
     experiments: {
       typedRoutes: true,

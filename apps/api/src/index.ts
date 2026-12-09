@@ -17,7 +17,7 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
 });
 
 const io = attachRealtime(server as HttpServer, env.CORS_ORIGINS);
-const boss = await startJobs(env.DATABASE_URL);
+const boss = await startJobs(env.DATABASE_URL, db);
 
 async function shutdown(signal: string) {
   console.log(`[api] ${signal} received, shutting down`);

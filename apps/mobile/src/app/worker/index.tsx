@@ -2,6 +2,7 @@ import { inviteCodeSchema, linkResponseSchema, myLinksResponseSchema } from "@ka
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
+import { LocationConsentSection } from "../../components/location-consent";
 import {
   Body,
   Button,
@@ -88,6 +89,7 @@ export default function WorkerHome() {
             <Body bold>{link.other.name}</Body>
             <Muted>{format(t.links.linkedSince, { date: formatDate(link.linkedAt) })}</Muted>
           </Card>
+          <LocationConsentSection key={link.id} />
           <Button
             label={t.links.unlink}
             kind="secondary"

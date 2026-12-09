@@ -168,7 +168,7 @@ export function Row({ children }: { children: ReactNode }) {
 }
 
 // `direction` flips layout but not text alignment, so align text to the start explicitly.
-const start = rtl ? "right" : "left";
+export const start = rtl ? "right" : "left";
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },

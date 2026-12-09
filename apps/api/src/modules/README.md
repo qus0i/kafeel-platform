@@ -18,7 +18,20 @@ through exported functions.
 | billing  | Plans, checkout, gateway webhook (adapter per gateway)      | 5     |
 | jobs     | Scheduled work on pg-boss                                   | all   |
 
-Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`).
+Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`),
+`consent` and `location`.
+
+Location rules (contract 12.4 to 12.6, annex A-8 and C):
+
+- The phone reports every 4 hours; the server keeps at most one point per
+  200 minutes per link, and only while the latest consent row is `granted` for
+  the current consent text (`CONSENT_TEXT_VERSION` in `packages/shared`).
+- Consent rows are append-only. Withdrawal deletes that link's points in the
+  same transaction; a sponsor sees nothing unless consent is granted now.
+- Ending a link deletes its points (`onLinkEnded` in `links/events.ts`). Points
+  older than 30 days go in the daily `location.purge` job (03:15 Amman).
+- Writes for a link lock the link row first, so reports, withdrawal and ending
+  the link never interleave.
 
 Rules that every module follows:
 

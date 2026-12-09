@@ -41,3 +41,14 @@ export async function setLocale(next: Locale) {
   else await SecureStore.setItemAsync(STORAGE_KEY, next);
   if (next !== locale) await reloadAppAsync("language changed");
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-JO-u-nu-latn" : locale, {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+export function formatDateTime(iso: string): string {
+  return dateTimeFormat.format(new Date(iso));
+}

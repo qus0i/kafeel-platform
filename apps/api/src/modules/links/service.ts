@@ -1,9 +1,10 @@
 import { INVITE_TTL_DAYS, type Invitation, type Link } from "@kafeel/shared";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
-import type { Db } from "../../db/client";
+import type { Db, Tx } from "../../db/client";
 import { invitations, sponsorWorkerLinks, users } from "../../db/schema";
 import { ApiError, conflict, notFound } from "../../lib/http";
 import { generateInviteCode } from "./code";
+import { runLinkEnded } from "./events";
 
 /** A sponsor may keep this many pending invitations at once. */
 export const MAX_PENDING_INVITATIONS = 5;
@@ -195,22 +196,45 @@ export async function listMyLinks(
 }
 
 /**
- * Ends an active link; either side may do it. Stage 3 modules (location,
- * salary, consent) hook in here to delete the worker's data, per contract 12.6.
+ * Ends an active link; either side may do it. Modules registered with
+ * onLinkEnded delete the worker's data for this link in the same transaction
+ * (contract 12.6).
  */
 export async function endLink(db: Db, linkId: string, userId: string) {
-  const rows = await db
-    .update(sponsorWorkerLinks)
-    .set({ status: "ended", endedAt: new Date(), endedBy: userId })
-    .where(
-      and(
-        eq(sponsorWorkerLinks.id, linkId),
-        eq(sponsorWorkerLinks.status, "active"),
-        sql`(${sponsorWorkerLinks.sponsorId} = ${userId} or ${sponsorWorkerLinks.workerId} = ${userId})`,
-      ),
-    )
-    .returning({ id: sponsorWorkerLinks.id });
-  if (!rows[0]) throw notFound("link_not_found");
+  await db.transaction(async (tx) => {
+    const [link] = await tx
+      .update(sponsorWorkerLinks)
+      .set({ status: "ended", endedAt: new Date(), endedBy: userId })
+      .where(
+        and(
+          eq(sponsorWorkerLinks.id, linkId),
+          eq(sponsorWorkerLinks.status, "active"),
+          sql`(${sponsorWorkerLinks.sponsorId} = ${userId} or ${sponsorWorkerLinks.workerId} = ${userId})`,
+        ),
+      )
+      .returning();
+    if (!link) throw notFound("link_not_found");
+    await runLinkEnded(tx, link);
+  });
+}
+
+/**
+ * The worker's active link with the sponsor's name, or null. With `lock` (inside
+ * a transaction) the link row is locked, so endLink waits until the caller's
+ * writes for this link are committed and then removes them with the link.
+ */
+export async function findActiveLinkForWorker(
+  db: Db | Tx,
+  workerId: string,
+  opts: { lock?: boolean } = {},
+) {
+  const query = db
+    .select({ link: sponsorWorkerLinks, sponsorName: users.name })
+    .from(sponsorWorkerLinks)
+    .innerJoin(users, eq(users.id, sponsorWorkerLinks.sponsorId))
+    .where(and(eq(sponsorWorkerLinks.workerId, workerId), eq(sponsorWorkerLinks.status, "active")));
+  const [row] = opts.lock ? await query.for("update", { of: sponsorWorkerLinks }) : await query;
+  return row ?? null;
 }
 
 function toInvitation(row: typeof invitations.$inferSelect): Invitation {
