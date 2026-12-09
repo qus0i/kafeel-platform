@@ -1,8 +1,8 @@
 import { format, getMessages, type Messages, resolveLocale } from "@kafeel/i18n";
 import { formatMinor } from "@kafeel/shared";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { pushTokens, users } from "../../db/schema";
+import { pushTokens, sessions, users } from "../../db/schema";
 import { on } from "../../lib/events";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
@@ -13,15 +13,16 @@ export type PushTransport = typeof fetch;
 export async function registerToken(
   db: Db,
   userId: string,
+  sessionId: string,
   token: string,
   platform: "ios" | "android",
 ) {
   await db
     .insert(pushTokens)
-    .values({ token, userId, platform })
+    .values({ token, userId, sessionId, platform })
     .onConflictDoUpdate({
       target: pushTokens.token,
-      set: { userId, platform, updatedAt: new Date() },
+      set: { userId, sessionId, platform, updatedAt: new Date() },
     });
 }
 
@@ -48,7 +49,9 @@ export async function sendPush(
     .select({ token: pushTokens.token, locale: users.locale })
     .from(pushTokens)
     .innerJoin(users, eq(users.id, pushTokens.userId))
-    .where(inArray(pushTokens.userId, userIds));
+    // Only devices still signed in: an expired session's phone shows the sign-in screen.
+    .innerJoin(sessions, eq(sessions.id, pushTokens.sessionId))
+    .where(and(inArray(pushTokens.userId, userIds), gt(sessions.expiresAt, sql`now()`)));
   if (rows.length === 0) return;
 
   const pushes = rows.map((r) => {

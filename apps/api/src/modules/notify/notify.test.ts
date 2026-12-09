@@ -120,4 +120,13 @@ describeDb("notifications", () => {
     });
     expect(await t.db.select().from(pushTokens)).toHaveLength(0);
   });
+
+  it("signing out removes the device's token on the server, even if the phone never sent DELETE", async () => {
+    const { sponsor } = await linkedPair();
+    expect(await t.db.select().from(pushTokens)).toHaveLength(2);
+    const out = await t.call("POST", "/api/auth/sign-out", { cookie: sponsor.cookie, body: {} });
+    expect(out.status).toBe(200);
+    const left = await t.db.select().from(pushTokens);
+    expect(left.map((r) => r.token)).toEqual([token("w")]);
+  });
 });

@@ -12,7 +12,7 @@ export function notifyRoutes(db: Db, auth: Auth) {
     .use(requireUser(auth, ["sponsor", "worker"]))
     .put("/tokens", async (c) => {
       const { token, platform } = await parseJson(c, registerPushTokenSchema);
-      await registerToken(db, c.var.user.id, token, platform);
+      await registerToken(db, c.var.user.id, c.var.sessionId, token, platform);
       return c.body(null, 204);
     })
     .delete("/tokens", async (c) => {

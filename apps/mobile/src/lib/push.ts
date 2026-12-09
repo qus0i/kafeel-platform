@@ -49,7 +49,11 @@ export async function registerForPush() {
   await SecureStore.setItemAsync(STORED_TOKEN, token);
 }
 
-/** Called before signing out, so this phone stops getting the account's notifications. */
+/**
+ * Called before signing out. Best effort: the server also drops the token when
+ * this session ends (push_tokens.session_id cascades), so a failed DELETE here
+ * does not leave the phone receiving the account's notifications.
+ */
 export async function unregisterPush() {
   if (!enabled) return;
   const token = await SecureStore.getItemAsync(STORED_TOKEN);
