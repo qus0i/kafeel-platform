@@ -19,6 +19,10 @@ import { listen } from "../../../lib/realtime";
  * Sponsor asks to see the worker's screen and watches it once she accepts.
  * Leaving this page ends the session, so she is never sharing to nobody.
  */
+function endQuietly(id: string) {
+  return apiVoid(`/v1/screen/sessions/${id}/end`, { method: "POST" }).catch(() => undefined);
+}
+
 export default function SponsorScreenShare() {
   const { workerId } = useLocalSearchParams<{ workerId: string }>();
   const [session, setSession] = useState<ScreenSession | null>(null);
@@ -40,6 +44,8 @@ export default function SponsorScreenShare() {
           },
         );
         if (alive) setSession(res.session);
+        // Left before the request was answered: do not leave it open for her to accept.
+        else void endQuietly(res.session.id);
       } catch (err) {
         if (alive)
           setFailed(err instanceof ApiError && err.status === 503 ? "unavailable" : "error");
@@ -65,18 +71,20 @@ export default function SponsorScreenShare() {
       off();
       clearInterval(poll);
       const s = sessionRef.current;
-      if (s && (s.status === "requested" || s.status === "active")) {
-        void apiVoid(`/v1/screen/sessions/${s.id}/end`, { method: "POST" }).catch(() => undefined);
-      }
+      if (s && (s.status === "requested" || s.status === "active")) void endQuietly(s.id);
     };
   }, [workerId]);
 
-  // Watch while the session is active.
+  // Watch while the session is active. A failed join is retried (`attempt`)
+  // until it works or the session stops being active.
   const activeId = session?.status === "active" ? session.id : null;
+  const [attempt, setAttempt] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is the retry trigger, not read inside
   useEffect(() => {
     if (!activeId) return;
     let room: Room | null = null;
     let alive = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
     void (async () => {
       try {
         const join = await api(`/v1/screen/sessions/${activeId}/watch`, screenJoinResponseSchema);
@@ -97,15 +105,17 @@ export default function SponsorScreenShare() {
           for (const pub of p.trackPublications.values()) if (pub.track) show(pub.track);
         }
       } catch {
-        // The session state (ended by her or the server) explains it.
+        void room?.disconnect();
+        if (alive) retry = setTimeout(() => setAttempt((n) => n + 1), 3000);
       }
     })();
     return () => {
       alive = false;
+      if (retry) clearTimeout(retry);
       setTrack(null);
       void room?.disconnect();
     };
-  }, [activeId]);
+  }, [activeId, attempt]);
 
   async function end() {
     const s = session;

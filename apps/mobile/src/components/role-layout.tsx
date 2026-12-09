@@ -5,6 +5,7 @@ import { type ReactNode, useEffect } from "react";
 import { useSession } from "../lib/auth";
 import { rtl, t } from "../lib/i18n";
 import { registerForPush } from "../lib/push";
+import { stopScreenShare } from "../lib/screen-share";
 import { variant } from "../lib/variant";
 import { Loading } from "./ui";
 
@@ -14,7 +15,9 @@ export function RoleStack({ only: role, children }: { only: Role; children: Reac
   const userId = session?.user.role === role ? session.user.id : null;
   useEffect(() => {
     if (userId) void registerForPush().catch(() => undefined);
-  }, [userId]);
+    // Signed out (or the session expired): nothing may keep streaming her screen.
+    if (!userId && !isPending) void stopScreenShare();
+  }, [userId, isPending]);
 
   if (variant !== role) return <Redirect href="/" />;
   if (isPending) return <Loading />;
