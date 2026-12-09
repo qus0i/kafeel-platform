@@ -56,6 +56,10 @@ variant is running and whether it can reach the API.
 | `pnpm test`      | Vitest in every package     |
 | `pnpm db:down`   | Stop the local database     |
 
+Fill the local database with made-up accounts (admin `admin@example.com`,
+password `password123`): `pnpm --filter @kafeel/api db:seed`. Then
+`pnpm --filter @kafeel/mobile start:admin` and sign in.
+
 Create an admin account for the admin app:
 `pnpm --filter @kafeel/api admin:create --email you@example.com --name "Admin"`.
 

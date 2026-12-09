@@ -1,15 +1,27 @@
 import { colors, radius, spacing } from "@kafeel/ui";
+import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Button, Loading } from "../components/ui";
 import { API_URL, fetchHealth } from "../lib/api";
+import { authClient, useSession } from "../lib/auth";
 import { rtl, t } from "../lib/i18n";
 import { variant } from "../lib/variant";
 
 type ApiState = { kind: "loading" } | { kind: "ok"; version: string } | { kind: "error" };
 
-/** Placeholder home screen: shows which app this is and whether the API is reachable. */
+/** Entry: signed out → sign-in; admin app → dashboard; sponsor/worker → placeholder until stage 3. */
 export default function Home() {
+  const { data: session, isPending } = useSession();
+
+  if (isPending) return <Loading />;
+  if (!session) return <Redirect href="/sign-in" />;
+  if (variant === "admin") return <Redirect href="/admin" />;
+  return <Placeholder />;
+}
+
+function Placeholder() {
   const [api, setApi] = useState<ApiState>({ kind: "loading" });
 
   useEffect(() => {
@@ -30,6 +42,7 @@ export default function Home() {
           {api.kind === "error" && `✗ ${API_URL}`}
         </Text>
       </View>
+      <Button label={t.auth.signOut} kind="secondary" onPress={() => void authClient.signOut()} />
     </SafeAreaView>
   );
 }

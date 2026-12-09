@@ -31,3 +31,10 @@ describe("i18n", () => {
     expect(isRtl("en")).toBe(false);
   });
 });
+
+describe("format", () => {
+  it("fills placeholders and leaves unknown ones", async () => {
+    const { format } = await import("./index");
+    expect(format("Workers: {count} {x}", { count: 3 })).toBe("Workers: 3 {x}");
+  });
+});
