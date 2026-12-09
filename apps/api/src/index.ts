@@ -4,11 +4,13 @@ import { createApp } from "./app";
 import { createDb } from "./db/client";
 import { loadEnv } from "./env";
 import { startJobs } from "./jobs/boss";
+import { createAuth } from "./modules/auth/auth";
 import { attachRealtime } from "./realtime/socket";
 
 const env = loadEnv();
-const { pool } = createDb(env.DATABASE_URL);
-const app = createApp(env);
+const { db, pool } = createDb(env.DATABASE_URL);
+const auth = createAuth(db, env);
+const app = createApp(env, { db, auth });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`[api] listening on :${info.port} (${env.NODE_ENV})`);

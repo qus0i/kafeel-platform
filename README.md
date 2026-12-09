@@ -56,6 +56,13 @@ variant is running and whether it can reach the API.
 | `pnpm test`      | Vitest in every package     |
 | `pnpm db:down`   | Stop the local database     |
 
+Create an admin account for the admin app:
+`pnpm --filter @kafeel/api admin:create --email you@example.com --name "Admin"`.
+
+API integration tests need a throwaway database: create `kafeel_test` in the
+local Postgres and set `TEST_DATABASE_URL` (see `apps/api/.env.example`).
+Without it, those tests are skipped.
+
 Database changes: edit `apps/api/src/db/schema/*`, then
 `pnpm --filter @kafeel/api db:generate` and commit the generated SQL in
 `apps/api/drizzle/`.

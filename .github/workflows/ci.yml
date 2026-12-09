@@ -13,6 +13,22 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # Throwaway database for the API integration tests.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: kafeel
+          POSTGRES_PASSWORD: kafeel
+          POSTGRES_DB: kafeel_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kafeel"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://kafeel:kafeel@localhost:5432/kafeel_test
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -24,6 +40,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Migrations match the schema
+        run: |
+          pnpm --filter @kafeel/api db:generate --name ci-check
+          git diff --exit-code --stat -- apps/api/drizzle || (echo "Run pnpm --filter @kafeel/api db:generate and commit the migration" && exit 1)
+          test -z "$(git status --porcelain -- apps/api/drizzle)" || (git status --porcelain -- apps/api/drizzle; echo "Uncommitted migration: run db:generate and commit it" && exit 1)
       - run: pnpm --filter @kafeel/api build
 
   api-image:

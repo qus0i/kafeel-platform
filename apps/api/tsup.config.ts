@@ -1,7 +1,11 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: { index: "src/index.ts", migrate: "src/db/migrate.ts" },
+  entry: {
+    index: "src/index.ts",
+    migrate: "src/db/migrate.ts",
+    "create-admin": "src/cli/create-admin.ts",
+  },
   format: ["esm"],
   target: "node22",
   platform: "node",
