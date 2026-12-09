@@ -73,6 +73,11 @@ API integration tests need a throwaway database: create `kafeel_test` in the
 local Postgres and set `TEST_DATABASE_URL` (see `apps/api/.env.example`).
 Without it, those tests are skipped.
 
+Push notifications need the Expo project id (`EAS_PROJECT_ID` when building,
+from `eas init`) and, for Android, Firebase credentials uploaded with
+`eas credentials`. Without them the apps run normally and simply do not
+register for pushes.
+
 Salary receipts go through the files Worker. To try them locally, run it next
 to the API with a shared key:
 

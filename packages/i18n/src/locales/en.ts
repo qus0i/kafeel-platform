@@ -123,6 +123,18 @@ export const en: Messages = {
     consentWithdrawn: "The worker stopped sharing her location",
     openMap: "Open in maps",
   },
+  notify: {
+    linkedTitle: "A worker joined",
+    linkedBody: "{worker} accepted your invitation and your accounts are linked",
+    linkEndedTitle: "Link ended",
+    linkEndedBody: "{name} ended the link between you",
+    consentGrantedTitle: "Location sharing",
+    consentGrantedBody: "{worker} agreed to share her location",
+    consentWithdrawnTitle: "Location sharing",
+    consentWithdrawnBody: "{worker} stopped sharing her location",
+    salaryTitle: "Salary recorded",
+    salaryBody: "{sponsor} recorded the salary for {month}: {amount} {currency}",
+  },
   admin: {
     dashboard: "Dashboard",
     sponsors: "Sponsors",

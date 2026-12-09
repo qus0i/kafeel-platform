@@ -26,6 +26,8 @@ const envSchema = z.object({
   FILES_URL: z.url().optional(),
   /** Shared with the files Worker (`wrangler secret put FILES_SIGNING_KEY`). */
   FILES_SIGNING_KEY: z.string().min(32).optional(),
+  /** Optional Expo access token, required only if "enhanced push security" is on in Expo. */
+  EXPO_ACCESS_TOKEN: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

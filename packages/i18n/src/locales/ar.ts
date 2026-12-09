@@ -120,6 +120,18 @@ export const ar = {
     consentWithdrawn: "أوقفت العاملة مشاركة موقعها",
     openMap: "فتح في الخريطة",
   },
+  notify: {
+    linkedTitle: "انضمت عاملة",
+    linkedBody: "قبلت {worker} دعوتك وصار حسابكم مرتبط",
+    linkEndedTitle: "انتهى الارتباط",
+    linkEndedBody: "أنهى {name} الارتباط بينكم",
+    consentGrantedTitle: "مشاركة الموقع",
+    consentGrantedBody: "وافقت {worker} على مشاركة موقعها",
+    consentWithdrawnTitle: "مشاركة الموقع",
+    consentWithdrawnBody: "أوقفت {worker} مشاركة موقعها",
+    salaryTitle: "تم تسجيل راتب",
+    salaryBody: "سجّل {sponsor} راتب شهر {month}: {amount} {currency}",
+  },
   admin: {
     dashboard: "الرئيسية",
     sponsors: "الكفلاء",

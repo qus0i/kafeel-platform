@@ -4,6 +4,7 @@ export * from "./links";
 export * from "./locales";
 export * from "./location";
 export * from "./money";
+export * from "./notify";
 export * from "./receipts";
 export * from "./roles";
 export * from "./salary";

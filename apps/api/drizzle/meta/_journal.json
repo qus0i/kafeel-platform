@@ -29,6 +29,13 @@
       "when": 1796806649385,
       "tag": "0003_salary",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796807260303,
+      "tag": "0004_push_tokens",
+      "breakpoints": true
     }
   ]
 }

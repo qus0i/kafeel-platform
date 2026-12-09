@@ -2,6 +2,7 @@ import { INVITE_TTL_DAYS, type Invitation, type Link } from "@kafeel/shared";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
 import type { Db, Tx } from "../../db/client";
 import { invitations, sponsorWorkerLinks, users } from "../../db/schema";
+import { emit } from "../../lib/events";
 import { ApiError, conflict, notFound } from "../../lib/http";
 import { generateInviteCode } from "./code";
 import { runLinkEnded } from "./events";
@@ -116,7 +117,7 @@ export async function findUsableInvitation(db: Db, code: string) {
  * active link, atomically. Fails if the worker already has an active link.
  */
 export async function acceptInvitation(db: Db, code: string, workerId: string): Promise<Link> {
-  return db.transaction(async (tx) => {
+  const link = await db.transaction(async (tx): Promise<Link> => {
     const [invitation] = await tx
       .update(invitations)
       .set({ status: "accepted", acceptedBy: workerId, acceptedAt: new Date() })
@@ -155,6 +156,8 @@ export async function acceptInvitation(db: Db, code: string, workerId: string): 
       linkedAt: link.createdAt.toISOString(),
     };
   });
+  void emit("linked", { linkId: link.id, sponsorId: link.other.id, workerId });
+  return link;
 }
 
 /** Used by the sign-up hook. A lost race (code used meanwhile) leaves an unlinked worker who can enter a new code. */
@@ -201,7 +204,7 @@ export async function listMyLinks(
  * (contract 12.6).
  */
 export async function endLink(db: Db, linkId: string, userId: string) {
-  await db.transaction(async (tx) => {
+  const ended = await db.transaction(async (tx) => {
     const [link] = await tx
       .update(sponsorWorkerLinks)
       .set({ status: "ended", endedAt: new Date(), endedBy: userId })
@@ -215,6 +218,13 @@ export async function endLink(db: Db, linkId: string, userId: string) {
       .returning();
     if (!link) throw notFound("link_not_found");
     await runLinkEnded(tx, link);
+    return link;
+  });
+  void emit("linkEnded", {
+    linkId: ended.id,
+    sponsorId: ended.sponsorId,
+    workerId: ended.workerId,
+    endedBy: userId,
   });
 }
 

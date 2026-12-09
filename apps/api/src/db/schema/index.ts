@@ -6,4 +6,5 @@ export * from "./billing";
 export * from "./consent";
 export * from "./links";
 export * from "./location";
+export * from "./notify";
 export * from "./salary";

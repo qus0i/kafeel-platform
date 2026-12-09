@@ -6,6 +6,7 @@ import { authClient } from "../lib/auth";
 import { showMessage } from "../lib/dialog";
 import { locale, setLocale, t } from "../lib/i18n";
 import { stopSharingOnPhone } from "../lib/location-sharing";
+import { unregisterPush } from "../lib/push";
 import { Body, Button, Card, Row, Screen, Title } from "./ui";
 
 /** Language and sign-out, shared by all three apps. The language is also saved on the account for chat translation. */
@@ -21,6 +22,7 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
   async function signOut() {
     // No location leaves the phone once nobody is signed in on it.
     await stopSharingOnPhone().catch(() => undefined);
+    await unregisterPush().catch(() => undefined);
     await authClient.signOut();
   }
 

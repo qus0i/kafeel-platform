@@ -67,6 +67,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Map of the worker's last location (sponsor app, OpenFreeMap tiles). The
       // module is autolinked into every build, so its native setup runs for all.
       "@maplibre/maplibre-react-native",
+      ...(variant === "admin"
+        ? []
+        : [["expo-notifications", { color: "#0F766E" }] as [string, Record<string, unknown>]]),
       // Worker-only native modules stay behind `variant === "worker"` so the
       // sponsor and admin apps stay clean for store review. The worker app ships
       // for Android only (APK), and iOS builds do not link expo-location at all
@@ -101,6 +104,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     extra: {
       variant,
+      // Needed for push tokens. Set EAS_PROJECT_ID once the Expo project exists (`eas init`).
+      ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
       supportsRTL: true,
     },
   };

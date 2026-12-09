@@ -9,6 +9,7 @@ import {
 import { and, desc, eq, lt } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { receiptUploads, salaryRecords } from "../../db/schema";
+import { emit } from "../../lib/events";
 import {
   deleteFile,
   type FilesConfig,
@@ -78,6 +79,13 @@ export async function createSalaryRecord(
     return inserted;
   });
   if (!row) throw new Error("salary insert returned nothing");
+  void emit("salaryRecorded", {
+    sponsorId,
+    workerId,
+    month: row.month,
+    amountMinor: row.amountMinor,
+    currency: row.currency,
+  });
   return toRecord(files, row);
 }
 
