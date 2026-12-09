@@ -29,3 +29,8 @@ export function resolveLocale(locale: string): Locale {
 export function getMessages(locale: string): Messages {
   return messages[resolveLocale(locale)];
 }
+
+/** Fills `{name}` placeholders: format("Ends {date}", { date: "1/2" }). */
+export function format(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (m, key: string) => (key in values ? String(values[key]) : m));
+}

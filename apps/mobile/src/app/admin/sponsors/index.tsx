@@ -1,0 +1,110 @@
+import { type AdminSponsor, adminSponsorListSchema, type SubscriptionStatus } from "@kafeel/shared";
+import { spacing } from "@kafeel/ui";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { FlatList, View } from "react-native";
+import { SponsorBadges } from "../../../components/status-badge";
+import { Body, Button, Card, Chip, ErrorView, Field, Loading, Muted } from "../../../components/ui";
+import { api } from "../../../lib/api";
+import { format, formatDate, rtl, t } from "../../../lib/i18n";
+
+type Filter = SubscriptionStatus | "all";
+const FILTERS: Filter[] = ["all", "active", "expired", "none"];
+
+/** Subscribers with their subscription status (annex A-5). */
+export default function SponsorsList() {
+  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [items, setItems] = useState<AdminSponsor[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [state, setState] = useState<"loading" | "ok" | "error" | "more">("loading");
+
+  // Debounce typing so every keystroke is not a request.
+  useEffect(() => {
+    const id = setTimeout(() => setQuery(q.trim()), 300);
+    return () => clearTimeout(id);
+  }, [q]);
+
+  async function load(nextPage: number, replace: boolean) {
+    setState(replace ? "loading" : "more");
+    try {
+      const params = new URLSearchParams({ page: String(nextPage) });
+      if (query) params.set("q", query);
+      if (filter !== "all") params.set("status", filter);
+      const res = await api(`/v1/admin/sponsors?${params}`, adminSponsorListSchema);
+      setItems((prev) => (replace ? res.items : [...prev, ...res.items]));
+      setPage(res.page);
+      setTotal(res.total);
+      setState("ok");
+    } catch {
+      setState("error");
+    }
+  }
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload when the search or filter changes
+  useEffect(() => {
+    void load(1, true);
+  }, [query, filter]);
+
+  return (
+    <View style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}>
+      <View style={{ padding: spacing.md, gap: spacing.sm }}>
+        <Field label={t.admin.list.search} value={q} onChangeText={setQ} autoCapitalize="none" />
+        <View style={{ flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" }}>
+          {FILTERS.map((f) => (
+            <Chip
+              key={f}
+              label={f === "all" ? t.admin.list.all : t.admin.status[f]}
+              selected={filter === f}
+              onPress={() => setFilter(f)}
+            />
+          ))}
+        </View>
+      </View>
+      {state === "loading" ? (
+        <Loading />
+      ) : state === "error" && items.length === 0 ? (
+        <ErrorView onRetry={() => void load(1, true)} />
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={(s) => s.id}
+          contentContainerStyle={{ padding: spacing.md, paddingTop: 0, gap: spacing.sm }}
+          ListEmptyComponent={<Muted>{t.admin.list.empty}</Muted>}
+          renderItem={({ item }) => <SponsorRow sponsor={item} />}
+          ListFooterComponent={
+            items.length < total ? (
+              <Button
+                label={t.common.loadMore}
+                kind="secondary"
+                busy={state === "more"}
+                onPress={() => void load(page + 1, false)}
+              />
+            ) : undefined
+          }
+        />
+      )}
+    </View>
+  );
+}
+
+function SponsorRow({ sponsor }: { sponsor: AdminSponsor }) {
+  const { endsAt, status } = sponsor.subscription;
+  return (
+    <Card
+      onPress={() => router.push({ pathname: "/admin/sponsors/[id]", params: { id: sponsor.id } })}
+    >
+      <Body bold>{sponsor.name}</Body>
+      <Muted>{sponsor.email}</Muted>
+      <SponsorBadges sponsor={sponsor} />
+      <Muted>
+        {format(t.admin.list.workerCount, { count: sponsor.workerCount })}
+        {endsAt
+          ? ` · ${format(status === "active" ? t.admin.list.endsAt : t.admin.list.endedAt, { date: formatDate(endsAt) })}`
+          : ""}
+      </Muted>
+    </Card>
+  );
+}
