@@ -36,10 +36,14 @@ export function useTestApp() {
     },
   );
   /** Fake translator: "[to] text". Set `translation.fail` to make it throw. */
-  const translation = { calls: 0, fail: false };
+  const translation: { calls: number; fail: boolean; during?: () => Promise<void> } = {
+    calls: 0,
+    fail: false,
+  };
   const translator: Translator = {
     async translate(texts, _from, to) {
       translation.calls++;
+      await translation.during?.();
       if (translation.fail) throw new Error("translator down");
       return { texts: texts.map((t) => `[${to}] ${t}`), provider: "azure" };
     },
@@ -53,6 +57,7 @@ export function useTestApp() {
     sentEmails.length = 0;
     translation.calls = 0;
     translation.fail = false;
+    translation.during = undefined;
     await pool.query(
       "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations cascade",
     );

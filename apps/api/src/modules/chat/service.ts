@@ -188,6 +188,14 @@ export async function sendMessage(
   const [forSender] = await withTranslations(db, null, [row], sourceLang);
   if (!forRecipient || !forSender) throw new Error("unreachable");
 
+  // Translating takes time: if the link ended meanwhile, the message is already
+  // deleted with it, so it must not be delivered or pushed.
+  const [still] = await db
+    .select({ id: chatMessages.id })
+    .from(chatMessages)
+    .where(eq(chatMessages.id, row.id));
+  if (!still) throw notFound("link_not_found");
+
   void emit("chatMessage", {
     recipientId,
     senderId: sender.id,

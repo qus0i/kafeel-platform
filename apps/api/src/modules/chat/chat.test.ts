@@ -2,6 +2,7 @@ import { CHAT_PAGE_SIZE } from "@kafeel/shared";
 import { eq, sql } from "drizzle-orm";
 import { expect, it } from "vitest";
 import { chatMessages, users } from "../../db/schema";
+import { on } from "../../lib/events";
 import { describeDb, useTestApp } from "../../test/harness";
 
 describeDb("chat", () => {
@@ -157,5 +158,26 @@ describeDb("chat", () => {
       before = page.body.nextBefore;
     } while (before);
     expect(seen.size).toBe(CHAT_PAGE_SIZE + 5);
+  });
+
+  it("a message whose link ends during translation is neither delivered nor pushed", async () => {
+    const { sponsor, worker } = await pair();
+    const delivered: unknown[] = [];
+    const off = on("chatMessage", async (e) => {
+      delivered.push(e);
+    });
+    const links = await t.call("GET", "/v1/links", { cookie: worker.cookie });
+    t.translation.during = async () => {
+      t.translation.during = undefined;
+      await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, { cookie: worker.cookie });
+    };
+    const sent = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+      body: { body: "late" },
+    });
+    off();
+    expect(sent.status).toBe(404);
+    expect(delivered).toHaveLength(0);
+    expect(await t.db.select().from(chatMessages)).toHaveLength(0);
   });
 });
