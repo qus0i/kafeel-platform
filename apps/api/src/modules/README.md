@@ -1,0 +1,25 @@
+# API modules
+
+The API is a modular monolith. Each module owns its routes, its tables
+(`src/db/schema/<module>.ts`) and its jobs, and talks to other modules only
+through exported functions.
+
+| Module   | Responsibility                                              | Stage |
+| -------- | ----------------------------------------------------------- | ----- |
+| auth     | Sign-up, sign-in, sessions, roles (Better Auth)             | 2     |
+| links    | Sponsor invites worker by code or link, accept, unlink      | 2     |
+| admin    | Numbers, subscribers, suspend/activate, plan price/duration | 2     |
+| consent  | Location consent and withdrawal, versioned, never deleted   | 3     |
+| location | Receive worker location, return latest to linked sponsor    | 3     |
+| salary   | Salary records and receipt images (R2)                      | 3     |
+| notify   | Push tokens and sending (Expo Push)                         | 3     |
+| chat     | Messages, translation (Azure), translation cache            | 4     |
+| screen   | Screen-share session lifecycle and LiveKit tokens           | 4     |
+| billing  | Plans, checkout, gateway webhook (adapter per gateway)      | 5     |
+| jobs     | Scheduled work on pg-boss                                   | all   |
+
+Rules that every module follows:
+
+- A sponsor only ever reaches a worker with an active link to them.
+- The admin module never reads locations, messages or screen sessions.
+- Deleting a worker or their locations is a hard delete.

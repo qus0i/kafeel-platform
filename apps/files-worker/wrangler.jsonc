@@ -1,0 +1,21 @@
+// Cloudflare Worker in front of R2 for salary receipt images.
+// Bucket names and routes are placeholders until the Cloudflare account exists.
+// Secrets (e.g. the shared signing key) are set with `wrangler secret put`, never here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kafeel-files",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "kafeel-files-dev" }],
+  "env": {
+    "staging": {
+      "name": "kafeel-files-staging",
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "kafeel-files-staging" }]
+    },
+    "production": {
+      "name": "kafeel-files-production",
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "kafeel-files-production" }]
+    }
+  }
+}

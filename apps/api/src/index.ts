@@ -1,0 +1,29 @@
+import type { Server as HttpServer } from "node:http";
+import { serve } from "@hono/node-server";
+import { createApp } from "./app";
+import { createDb } from "./db/client";
+import { loadEnv } from "./env";
+import { startJobs } from "./jobs/boss";
+import { attachRealtime } from "./realtime/socket";
+
+const env = loadEnv();
+const { pool } = createDb(env.DATABASE_URL);
+const app = createApp(env);
+
+const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
+  console.log(`[api] listening on :${info.port} (${env.NODE_ENV})`);
+});
+
+const io = attachRealtime(server as HttpServer, env.CORS_ORIGINS);
+const boss = await startJobs(env.DATABASE_URL);
+
+async function shutdown(signal: string) {
+  console.log(`[api] ${signal} received, shutting down`);
+  io.close();
+  await boss.stop({ graceful: true });
+  await pool.end();
+  server.close(() => process.exit(0));
+}
+
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));

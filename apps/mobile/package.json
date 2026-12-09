@@ -1,0 +1,39 @@
+{
+  "name": "@kafeel/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start --clear",
+    "start:sponsor": "cross-env APP_VARIANT=sponsor expo start --clear",
+    "start:worker": "cross-env APP_VARIANT=worker expo start --clear",
+    "start:admin": "cross-env APP_VARIANT=admin expo start --clear",
+    "typecheck": "tsc --noEmit",
+    "doctor": "expo-doctor",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.19",
+    "@kafeel/i18n": "workspace:*",
+    "@kafeel/shared": "workspace:*",
+    "@kafeel/ui": "workspace:*",
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
+    "expo-router": "~58.0.35",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "cross-env": "^10.1.0",
+    "typescript": "~6.0.3"
+  }
+}
