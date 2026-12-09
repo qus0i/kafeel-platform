@@ -112,3 +112,12 @@ Billing rules (annex A-7, contract 8.3):
   amount reported by the gateway must match the payment.
 - Access stops by itself at `endsAt`: every check compares with `now()`, so no
   expiry job is needed.
+- Without paid time a sponsor can only pay (decided 2026-12-09, no free trial).
+  `requireSubscription` (`billing/middleware.ts`, after `requireUser`) answers
+  402 `subscription_required` on every other sponsor feature: invitations,
+  worker profile, location, salary, chat and screen sharing. Still open to an
+  unpaid sponsor: billing, push registration, listing their links and pending
+  invitations, revoking an invitation and ending a link. Realtime chat messages
+  are not sent to them either. Workers are never locked by their sponsor's
+  billing. The app sends a 402 back to the sponsor home, which then shows only
+  the subscription card.

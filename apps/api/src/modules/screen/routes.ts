@@ -6,6 +6,7 @@ import type { ScreenRelay } from "../../lib/livekit";
 import { rateLimit } from "../../lib/rate-limit";
 import type { Auth } from "../auth/auth";
 import { type AuthVariables, requireUser } from "../auth/middleware";
+import { requireSubscription } from "../billing/middleware";
 import { assertSponsorCanAccessWorker } from "../links/service";
 import {
   acceptSession,
@@ -27,6 +28,7 @@ const sessionParam = z.object({ id: z.uuid() });
  */
 export function screenRoutes(db: Db, auth: Auth, relay: ScreenRelay | null) {
   const sponsor = requireUser(auth, ["sponsor"]);
+  const paid = requireSubscription(db);
   const worker = requireUser(auth, ["worker"]);
   const either = requireUser(auth, ["sponsor", "worker"]);
   // A request pushes a notification to the worker: keep it from becoming spam.
@@ -37,7 +39,7 @@ export function screenRoutes(db: Db, auth: Auth, relay: ScreenRelay | null) {
   });
 
   return new Hono<{ Variables: AuthVariables }>()
-    .post("/workers/:workerId/sessions", sponsor, requestLimit, async (c) => {
+    .post("/workers/:workerId/sessions", sponsor, paid, requestLimit, async (c) => {
       const { workerId } = parseWith(workerParam, c.req.param());
       const link = await assertSponsorCanAccessWorker(db, c.var.user.id, workerId);
       return c.json({ session: await requestSession(db, relay, link) }, 201);
@@ -53,7 +55,7 @@ export function screenRoutes(db: Db, auth: Auth, relay: ScreenRelay | null) {
       const { id } = parseWith(sessionParam, c.req.param());
       return c.json(await acceptSession(db, relay, id, c.var.user));
     })
-    .get("/sessions/:id/watch", sponsor, async (c) => {
+    .get("/sessions/:id/watch", sponsor, paid, async (c) => {
       const { id } = parseWith(sessionParam, c.req.param());
       return c.json(await watchSession(db, relay, id, c.var.user));
     })

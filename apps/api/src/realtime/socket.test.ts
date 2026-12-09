@@ -4,7 +4,7 @@ import { getRequestListener } from "@hono/node-server";
 import { eq } from "drizzle-orm";
 import { io as connect, type Socket } from "socket.io-client";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { sessions } from "../db/schema";
+import { sessions, subscriptions } from "../db/schema";
 import { describeDb, useTestApp } from "../test/harness";
 import { attachRealtime } from "./socket";
 
@@ -92,5 +92,29 @@ describeDb("realtime", () => {
     const links = await t.call("GET", "/v1/links", { cookie: worker.cookie });
     await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, { cookie: worker.cookie });
     expect((await got).linkId).toBe(links.body.links[0].id);
+  });
+
+  it("keeps chat messages from a sponsor without a subscription", async () => {
+    const sponsor = await t.signUp("Np Sponsor");
+    const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });
+    const worker = await t.signUp("Np Worker", { inviteCode: inv.body.invitation.code });
+    await t.db.delete(subscriptions).where(eq(subscriptions.sponsorId, sponsor.id));
+    const s = open(sponsor.cookie);
+    await new Promise<void>((r) => s.on("connect", () => r()));
+    let received = false;
+    s.on("chat:message", () => {
+      received = true;
+    });
+    // The worker's own socket still gets their copy, so delivery has happened.
+    const w = open(worker.cookie);
+    await new Promise<void>((r) => w.on("connect", () => r()));
+    const own = new Promise<void>((r) => w.on("chat:message", () => r()));
+    await t.call("POST", "/v1/chat/mine/messages", {
+      cookie: worker.cookie,
+      body: { body: "hello" },
+    });
+    await own;
+    await new Promise((r) => setTimeout(r, 100));
+    expect(received).toBe(false);
   });
 });
