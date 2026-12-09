@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe } from "vitest";
 import { createApp } from "../app";
 import { createDb } from "../db/client";
-import { users } from "../db/schema";
+import { subscriptions, users } from "../db/schema";
 import { createScreenRelay, type ScreenRelay } from "../lib/livekit";
 import type { Email } from "../lib/mailer";
 import { sandboxGateway } from "../lib/payments";
@@ -124,15 +124,35 @@ export function useTestApp() {
     };
   }
 
-  /** Signs up through Better Auth and returns the session cookie and user id. */
-  async function signUp(name: string, extra: Record<string, unknown> = {}) {
+  /**
+   * Signs up through Better Auth and returns the session cookie and user id.
+   * A sponsor (no invite code) gets 30 paid days unless `paid: false`, since
+   * almost every sponsor feature needs an active subscription.
+   */
+  async function signUp(
+    name: string,
+    extra: Record<string, unknown> = {},
+    { paid = true }: { paid?: boolean } = {},
+  ) {
     const email = `${name.toLowerCase().replace(/\s+/g, ".")}@example.test`;
     const res = await call("POST", "/api/auth/sign-up/email", {
       body: { name, email, password: "correct-horse-battery", ...extra },
     });
     if (res.status !== 200)
       throw new Error(`sign-up failed ${res.status}: ${JSON.stringify(res.body)}`);
-    return { cookie: cookieFrom(res.headers), id: res.body.user.id as string, email };
+    const id = res.body.user.id as string;
+    if (paid && !extra.inviteCode) await subscribe(id);
+    return { cookie: cookieFrom(res.headers), id, email };
+  }
+
+  /** Gives the sponsor paid time from now (negative days = already expired). */
+  async function subscribe(sponsorId: string, days = 30) {
+    const endsAt = Date.now() + days * 86_400_000;
+    await db.insert(subscriptions).values({
+      sponsorId,
+      startsAt: new Date(endsAt - 30 * 86_400_000),
+      endsAt: new Date(endsAt),
+    });
   }
 
   async function signIn(email: string) {
@@ -142,7 +162,7 @@ export function useTestApp() {
   }
 
   async function makeAdmin(name = "Admin") {
-    const u = await signUp(name);
+    const u = await signUp(name, {}, { paid: false });
     await db.update(users).set({ role: "admin" }).where(eq(users.id, u.id));
     return u;
   }
@@ -154,11 +174,13 @@ export function useTestApp() {
     call,
     signUp,
     signIn,
+    subscribe,
     makeAdmin,
     sentEmails,
     translation,
     closedRooms,
     openedRooms,
+    screen,
   };
 }
 

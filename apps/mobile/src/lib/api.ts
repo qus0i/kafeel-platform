@@ -1,8 +1,11 @@
 import { type HealthResponse, healthResponseSchema } from "@kafeel/shared";
+import { router } from "expo-router";
 import { Platform } from "react-native";
 import type { z } from "zod";
 import { authClient } from "./auth";
 import { API_URL } from "./config";
+import { showMessage } from "./dialog";
+import { t } from "./i18n";
 
 export { API_URL };
 
@@ -49,9 +52,24 @@ async function send(path: string, init: { method?: string; body?: unknown }) {
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     if (res.status === 401) await authClient.signOut().catch(() => undefined);
+    if (res.status === 402) subscriptionRequired();
     throw new ApiError(res.status, body.error ?? "unknown");
   }
   return res;
+}
+
+let lastLockNotice = 0;
+
+/**
+ * A sponsor without an active subscription can only pay: any locked feature
+ * sends them back home, where the subscription card is all that is shown.
+ */
+function subscriptionRequired() {
+  const now = Date.now();
+  if (now - lastLockNotice < 5_000) return;
+  lastLockNotice = now;
+  showMessage(t.billing.required);
+  router.replace("/sponsor");
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {

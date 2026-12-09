@@ -8,6 +8,7 @@ import { notFound, parseJson, parseWith } from "../../lib/http";
 import { rateLimit } from "../../lib/rate-limit";
 import type { Auth } from "../auth/auth";
 import { type AuthVariables, requireUser } from "../auth/middleware";
+import { requireSubscription } from "../billing/middleware";
 import {
   acceptInvitation,
   assertSponsorCanAccessWorker,
@@ -23,6 +24,7 @@ const idParam = z.object({ id: z.uuid() });
 
 export function linksRoutes(db: Db, auth: Auth) {
   const sponsor = requireUser(auth, ["sponsor"]);
+  const paid = requireSubscription(db);
   const worker = requireUser(auth, ["worker"]);
   const either = requireUser(auth, ["sponsor", "worker"]);
 
@@ -39,7 +41,7 @@ export function linksRoutes(db: Db, auth: Auth) {
         });
       })
 
-      .post("/invitations", sponsor, async (c) => {
+      .post("/invitations", sponsor, paid, async (c) => {
         return c.json({ invitation: await createInvitation(db, c.var.user.id) }, 201);
       })
       .get("/invitations", sponsor, async (c) => {
@@ -68,7 +70,7 @@ export function linksRoutes(db: Db, auth: Auth) {
       })
 
       // A linked worker's basic profile. Unlinked → 404 (acceptance test 10).
-      .get("/workers/:id", sponsor, async (c) => {
+      .get("/workers/:id", sponsor, paid, async (c) => {
         const { id } = parseWith(idParam, c.req.param());
         const link = await assertSponsorCanAccessWorker(db, c.var.user.id, id);
         const [w] = await db

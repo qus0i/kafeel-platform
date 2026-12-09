@@ -11,9 +11,9 @@ describeDb("admin", () => {
 
   async function seed() {
     const admin = await t.makeAdmin();
-    const active = await t.signUp("Active Sponsor");
-    const expired = await t.signUp("Expired Sponsor");
-    const none = await t.signUp("New Sponsor");
+    const active = await t.signUp("Active Sponsor", {}, { paid: false });
+    const expired = await t.signUp("Expired Sponsor", {}, { paid: false });
+    const none = await t.signUp("New Sponsor", {}, { paid: false });
     await t.db.insert(subscriptions).values([
       {
         sponsorId: active.id,
@@ -36,7 +36,7 @@ describeDb("admin", () => {
     });
     const invite = await t.call("POST", "/v1/links/invitations", { cookie: active.cookie });
     const worker = await t.signUp("Worker", { inviteCode: invite.body.invitation.code });
-    await t.signUp("Unlinked Sponsor Two");
+    await t.signUp("Unlinked Sponsor Two", {}, { paid: false });
     return { admin, active, expired, none, worker };
   }
 

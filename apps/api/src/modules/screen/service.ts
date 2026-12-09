@@ -1,8 +1,8 @@
 import { SCREEN_REQUEST_TTL_SECONDS, type ScreenJoin, type ScreenSession } from "@kafeel/shared";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, notExists, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db, Tx } from "../../db/client";
-import { screenSessions, sponsorWorkerLinks, users } from "../../db/schema";
+import { screenSessions, sponsorWorkerLinks, subscriptions, users } from "../../db/schema";
 import { emit, on } from "../../lib/events";
 import { ApiError, conflict, notFound } from "../../lib/http";
 import type { ScreenRelay } from "../../lib/livekit";
@@ -253,4 +253,35 @@ export async function endSession(
     if (relay) await relay.closeRoom(roomOf(session.id));
   }
   return session;
+}
+
+/**
+ * Ends every open session whose sponsor has no paid time left (run each
+ * minute by a job). New requests and viewer tokens are already refused, but a
+ * viewer that is connected keeps its stream until the room is closed.
+ */
+export async function endUnpaidSessions(db: Db, relay: ScreenRelay | null) {
+  const open = await db
+    .select({ id: screenSessions.id, sponsorId: sponsorWorkerLinks.sponsorId })
+    .from(screenSessions)
+    .innerJoin(sponsorWorkerLinks, eq(sponsorWorkerLinks.id, screenSessions.linkId))
+    .where(
+      and(
+        inArray(screenSessions.status, ["requested", "active"]),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(subscriptions)
+            .where(
+              and(
+                eq(subscriptions.sponsorId, sponsorWorkerLinks.sponsorId),
+                eq(subscriptions.status, "active"),
+                gt(subscriptions.endsAt, sql`now()`),
+              ),
+            ),
+        ),
+      ),
+    );
+  for (const s of open) await endSession(db, relay, s.id, s.sponsorId).catch(() => undefined);
+  return open.length;
 }

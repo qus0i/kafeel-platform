@@ -5,6 +5,7 @@ import type { Db } from "../db/client";
 import { sessions, users } from "../db/schema";
 import { on } from "../lib/events";
 import type { Auth } from "../modules/auth/auth";
+import { hasActiveSubscription } from "../modules/billing/service";
 
 /**
  * Real-time channel (path /realtime). The phone connects with its session
@@ -72,11 +73,17 @@ export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], au
     }
   }
 
+  /** Chat content stays out of reach of a sponsor without a subscription, as in the REST API. */
+  async function mayReadChat(userId: string) {
+    const [u] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+    return u?.role !== "sponsor" || hasActiveSubscription(db, userId);
+  }
+
   const off = on("chatMessage", async (e) => {
-    await Promise.all([
-      deliver(e.recipientId, "chat:message", e.forRecipient),
-      deliver(e.senderId, "chat:message", e.forSender),
-    ]);
+    const send = async (userId: string, message: unknown) => {
+      if (await mayReadChat(userId)) await deliver(userId, "chat:message", message);
+    };
+    await Promise.all([send(e.recipientId, e.forRecipient), send(e.senderId, e.forSender)]);
   });
   // Lets an open chat close at once when either side ends the link.
   const offLink = on("linkEnded", async (e) => {

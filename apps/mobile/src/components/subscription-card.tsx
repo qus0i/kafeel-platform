@@ -1,21 +1,24 @@
-import { billingStatusSchema, checkoutResponseSchema, formatMinor } from "@kafeel/shared";
+import { type BillingStatus, checkoutResponseSchema, formatMinor } from "@kafeel/shared";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { api } from "../lib/api";
 import { showMessage } from "../lib/dialog";
 import { format, formatDate, t } from "../lib/i18n";
-import { useQuery } from "../lib/use-query";
 import { Body, Button, Card, Muted } from "./ui";
 
 /**
  * Sponsor home: subscription status and the pay button (annex A-7). Paying
- * opens the gateway's own page; the status refreshes when the app regains focus.
+ * opens the gateway's own page; `onChanged` reloads the status afterwards (the
+ * home screen also reloads when the app regains focus).
  */
-export function SubscriptionCard() {
-  const status = useQuery(() => api("/v1/billing/me", billingStatusSchema));
+export function SubscriptionCard({
+  status: s,
+  onChanged,
+}: {
+  status: BillingStatus;
+  onChanged: () => void;
+}) {
   const [busy, setBusy] = useState(false);
-  if (status.status !== "ok") return null;
-  const s = status.data;
 
   async function pay() {
     setBusy(true);
@@ -28,7 +31,7 @@ export function SubscriptionCard() {
       showMessage(t.billing.unavailable);
     } finally {
       setBusy(false);
-      void status.reload();
+      onChanged();
     }
   }
 

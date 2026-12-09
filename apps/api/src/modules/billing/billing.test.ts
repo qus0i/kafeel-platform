@@ -15,7 +15,7 @@ describeDb("billing", () => {
       cookie: admin.cookie,
       body: { priceMinor: 5000, currency: "JOD", durationDays },
     });
-    return t.signUp("Payer");
+    return t.signUp("Payer", {}, { paid: false });
   }
 
   /** Follows the checkout link like a browser and presses a button on the sandbox page. */
@@ -99,7 +99,7 @@ describeDb("billing", () => {
   });
 
   it("only sponsors reach billing; no plan means no checkout", async () => {
-    const sponsor = await t.signUp("No Plan");
+    const sponsor = await t.signUp("No Plan", {}, { paid: false });
     const res = await t.call("POST", "/v1/billing/checkout", { cookie: sponsor.cookie });
     expect(res.status).toBe(409);
     expect((await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie })).body.canPay).toBe(
@@ -107,5 +107,49 @@ describeDb("billing", () => {
     );
     const admin = await t.makeAdmin();
     expect((await t.call("GET", "/v1/billing/me", { cookie: admin.cookie })).status).toBe(403);
+  });
+
+  it("without paid time a sponsor can only pay and see or end links", async () => {
+    const sponsor = await t.signUp("Locked", {}, { paid: false });
+    await t.subscribe(sponsor.id);
+    const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });
+    const worker = await t.signUp("Locked Worker", { inviteCode: inv.body.invitation.code });
+    await t.db.delete(subscriptions).where(eq(subscriptions.sponsorId, sponsor.id));
+    await t.subscribe(sponsor.id, -1); // expired yesterday
+
+    const as = { cookie: sponsor.cookie };
+    const w = worker.id;
+    const locked = [
+      await t.call("POST", "/v1/links/invitations", as),
+      await t.call("GET", `/v1/links/workers/${w}`, as),
+      await t.call("GET", `/v1/location/workers/${w}/latest`, as),
+      await t.call("GET", `/v1/salary/workers/${w}`, as),
+      await t.call("POST", "/v1/salary/receipts", { ...as, body: { contentType: "image/jpeg" } }),
+      await t.call("GET", `/v1/chat/workers/${w}/messages`, as),
+      await t.call("POST", `/v1/chat/workers/${w}/messages`, { ...as, body: { body: "hi" } }),
+      await t.call("POST", `/v1/screen/workers/${w}/sessions`, as),
+    ];
+    for (const res of locked) {
+      expect(res.status).toBe(402);
+      expect(res.body).toEqual({ error: "subscription_required" });
+    }
+
+    expect((await t.call("GET", "/v1/billing/me", as)).body.status).toBe("expired");
+    expect((await t.call("GET", "/v1/links/invitations", as)).status).toBe(200);
+    const links = await t.call("GET", "/v1/links", as);
+    expect(links.status).toBe(200);
+
+    // The worker side is never locked by the sponsor's billing.
+    const sent = await t.call("POST", "/v1/chat/mine/messages", {
+      cookie: worker.cookie,
+      body: { body: "hello" },
+    });
+    expect(sent.status).toBe(201);
+
+    // Paying unlocks at once.
+    await t.subscribe(sponsor.id);
+    expect((await t.call("GET", `/v1/chat/workers/${w}/messages`, as)).status).toBe(200);
+
+    expect((await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, as)).status).toBe(204);
   });
 });
