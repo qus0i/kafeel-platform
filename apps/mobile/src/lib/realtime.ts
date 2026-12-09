@@ -4,7 +4,11 @@ import { io, type Socket } from "socket.io-client";
 import { authClient } from "./auth";
 import { API_URL } from "./config";
 
-type Listener = (message: ChatMessage) => void;
+type Listener = {
+  message: (message: ChatMessage) => void;
+  /** Called on every (re)connection: events sent while offline are not replayed, so reload. */
+  connected: () => void;
+};
 
 let socket: Socket | null = null;
 const listeners = new Set<Listener>();
@@ -25,11 +29,14 @@ function connect() {
   });
   socket.on("chat:message", (raw: unknown) => {
     const parsed = chatMessageSchema.safeParse(raw);
-    if (parsed.success) for (const l of listeners) l(parsed.data);
+    if (parsed.success) for (const l of listeners) l.message(parsed.data);
+  });
+  socket.io.on("reconnect", () => {
+    for (const l of listeners) l.connected();
   });
 }
 
-/** Calls `listener` for every chat message sent or received; returns an unsubscribe. */
+/** Calls `listener` for every chat message sent or received and on reconnection; returns an unsubscribe. */
 export function onChatMessage(listener: Listener) {
   listeners.add(listener);
   connect();

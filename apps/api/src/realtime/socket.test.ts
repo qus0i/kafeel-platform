@@ -1,8 +1,10 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { getRequestListener } from "@hono/node-server";
+import { eq } from "drizzle-orm";
 import { io as connect, type Socket } from "socket.io-client";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { sessions } from "../db/schema";
 import { describeDb, useTestApp } from "../test/harness";
 import { attachRealtime } from "./socket";
 
@@ -14,7 +16,7 @@ describeDb("realtime", () => {
   const sockets: Socket[] = [];
 
   beforeAll(async () => {
-    io = attachRealtime(server, ["http://localhost:8081"], t.auth);
+    io = attachRealtime(server, ["http://localhost:8081"], t.auth, t.db);
     await new Promise<void>((r) => server.listen(0, r));
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
@@ -57,5 +59,26 @@ describeDb("realtime", () => {
       body: { body: "أهلا" },
     });
     expect(await got).toMatchObject({ body: "أهلا", translated: "[en] أهلا" });
+  });
+
+  it("drops a socket whose session was revoked instead of sending to it", async () => {
+    const sponsor = await t.signUp("Rv Sponsor");
+    const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });
+    const worker = await t.signUp("Rv Worker", { inviteCode: inv.body.invitation.code });
+    const s = open(worker.cookie);
+    await new Promise<void>((r) => s.on("connect", () => r()));
+    let received = false;
+    s.on("chat:message", () => {
+      received = true;
+    });
+    const dropped = new Promise<void>((r) => s.on("disconnect", () => r()));
+    // Suspension deletes the user's sessions; signing out does the same for one.
+    await t.db.delete(sessions).where(eq(sessions.userId, worker.id));
+    await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+      body: { body: "private" },
+    });
+    await dropped;
+    expect(received).toBe(false);
   });
 });

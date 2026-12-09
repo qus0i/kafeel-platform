@@ -8,6 +8,7 @@ import { colors, fonts, radius, spacing } from "@kafeel/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -68,15 +69,27 @@ export function Chat({ path }: { path: string }) {
 
   useEffect(() => {
     void loadLatest();
-    return onChatMessage((m) => {
-      // Only this conversation: the first message tells us its link.
-      if (linkId.current && m.linkId !== linkId.current) return;
-      if (!linkId.current) {
-        void loadLatest();
-        return;
-      }
-      merge([m]);
+    const off = onChatMessage({
+      message: (m) => {
+        // Only this conversation: the first message tells us its link.
+        if (linkId.current && m.linkId !== linkId.current) return;
+        if (!linkId.current) {
+          void loadLatest();
+          return;
+        }
+        merge([m]);
+      },
+      // Messages sent while the phone was offline or in the background are not
+      // replayed by the socket, so fetch the latest page again.
+      connected: () => void loadLatest(),
     });
+    const app = AppState.addEventListener("change", (s) => {
+      if (s === "active") void loadLatest();
+    });
+    return () => {
+      off();
+      app.remove();
+    };
   }, [loadLatest, merge]);
 
   async function loadOlder() {

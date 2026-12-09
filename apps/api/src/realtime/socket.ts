@@ -1,5 +1,8 @@
 import type { Server as HttpServer } from "node:http";
+import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { Server } from "socket.io";
+import type { Db } from "../db/client";
+import { sessions, users } from "../db/schema";
 import { on } from "../lib/events";
 import type { Auth } from "../modules/auth/auth";
 
@@ -7,10 +10,14 @@ import type { Auth } from "../modules/auth/auth";
  * Real-time channel (path /realtime). The phone connects with its session
  * cookie in `auth.cookie` (or a Cookie header on the web) and joins its own
  * room, `user:<id>`. Today it carries new chat messages, each already in the
- * receiving user's language; the REST API stays the source of truth, so a
+ * receiving user's language. The REST API stays the source of truth, so a
  * missed event is only a delay until the next reload.
+ *
+ * A socket outlives the request that opened it, so before anything private is
+ * sent, each receiving socket's session is checked again: signed out, expired,
+ * or suspended (which deletes sessions) means it is disconnected instead.
  */
-export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], auth: Auth) {
+export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], auth: Auth, db: Db) {
   const io = new Server(httpServer, {
     path: "/realtime",
     cors: { origin: corsOrigins, credentials: true },
@@ -28,6 +35,7 @@ export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], au
         return next(new Error("unauthorized"));
       }
       socket.data.userId = user.id;
+      socket.data.sessionId = session.session.id;
       next();
     } catch {
       next(new Error("unauthorized"));
@@ -38,9 +46,36 @@ export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], au
     void socket.join(`user:${socket.data.userId}`);
   });
 
+  /** Sends `payload` to the user's sockets whose session is still valid; drops the rest. */
+  async function deliver(userId: string, event: string, payload: unknown) {
+    const targets = await io.in(`user:${userId}`).fetchSockets();
+    if (!targets.length) return;
+    const valid = await db
+      .select({ id: sessions.id })
+      .from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId))
+      .where(
+        and(
+          inArray(
+            sessions.id,
+            targets.map((s) => s.data.sessionId as string),
+          ),
+          gt(sessions.expiresAt, new Date()),
+          isNull(users.suspendedAt),
+        ),
+      );
+    const ok = new Set(valid.map((v) => v.id));
+    for (const s of targets) {
+      if (ok.has(s.data.sessionId)) s.emit(event, payload);
+      else s.disconnect(true);
+    }
+  }
+
   const off = on("chatMessage", async (e) => {
-    io.to(`user:${e.recipientId}`).emit("chat:message", e.forRecipient);
-    io.to(`user:${e.senderId}`).emit("chat:message", e.forSender);
+    await Promise.all([
+      deliver(e.recipientId, "chat:message", e.forRecipient),
+      deliver(e.senderId, "chat:message", e.forSender),
+    ]);
   });
   io.on("close", off);
 

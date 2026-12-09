@@ -23,7 +23,7 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`[api] listening on :${info.port} (${env.NODE_ENV})`);
 });
 
-const io = attachRealtime(server as HttpServer, env.CORS_ORIGINS, auth);
+const io = attachRealtime(server as HttpServer, env.CORS_ORIGINS, auth, db);
 const boss = await startJobs(env.DATABASE_URL, db, files);
 
 async function shutdown(signal: string) {
