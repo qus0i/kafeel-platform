@@ -158,6 +158,18 @@ describeDb("links", () => {
     expect(results.filter((r) => r.status === 409)).toHaveLength(3);
   });
 
+  it("stores only supported languages", async () => {
+    const s = await t.signUp("Lang Sponsor", { locale: "fr-FR" });
+    let session = await t.call("GET", "/api/auth/get-session", { cookie: s.cookie });
+    expect(session.body.user.locale).toBe("ar");
+    await t.call("POST", "/api/auth/update-user", { cookie: s.cookie, body: { locale: "am" } });
+    session = await t.call("GET", "/api/auth/get-session", { cookie: s.cookie });
+    expect(session.body.user.locale).toBe("am");
+    await t.call("POST", "/api/auth/update-user", { cookie: s.cookie, body: { locale: "xx" } });
+    session = await t.call("GET", "/api/auth/get-session", { cookie: s.cookie });
+    expect(session.body.user.locale).toBe("ar");
+  });
+
   it("requires a session", async () => {
     expect((await t.call("GET", "/v1/links")).status).toBe(401);
   });

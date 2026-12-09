@@ -41,3 +41,17 @@ export type Link = z.infer<typeof linkSchema>;
 
 export const myLinksResponseSchema = z.object({ links: z.array(linkSchema) });
 export type MyLinksResponse = z.infer<typeof myLinksResponseSchema>;
+
+export const invitationResponseSchema = z.object({ invitation: invitationSchema });
+export const invitationListResponseSchema = z.object({ invitations: z.array(invitationSchema) });
+export const linkResponseSchema = z.object({ link: linkSchema });
+
+/** What a sponsor sees about a linked worker. Stage 3 modules add location and salary next to it. */
+export const linkedWorkerSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  locale: z.string(),
+  linkedAt: z.iso.datetime(),
+});
+export const linkedWorkerResponseSchema = z.object({ worker: linkedWorkerSchema });
+export type LinkedWorker = z.infer<typeof linkedWorkerSchema>;

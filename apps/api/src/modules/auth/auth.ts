@@ -1,4 +1,5 @@
 import { expo } from "@better-auth/expo";
+import { normalizeLocale } from "@kafeel/shared";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
@@ -59,8 +60,9 @@ export function createAuth(db: Db, env: AuthEnv) {
       user: {
         create: {
           before: async (user, ctx) => {
+            const locale = normalizeLocale(user.locale);
             const code = readInviteCode(ctx?.body);
-            if (!code) return { data: { ...user, role: "sponsor" } };
+            if (!code) return { data: { ...user, locale, role: "sponsor" } };
             const invitation = await findUsableInvitation(db, code);
             if (!invitation) {
               throw new APIError("BAD_REQUEST", {
@@ -68,13 +70,20 @@ export function createAuth(db: Db, env: AuthEnv) {
                 message: "Invitation code is invalid or expired",
               });
             }
-            return { data: { ...user, role: "worker" } };
+            return { data: { ...user, locale, role: "worker" } };
           },
           after: async (user, ctx) => {
             const code = readInviteCode(ctx?.body);
             if (code && user.role === "worker") {
               await acceptInvitationForNewWorker(db, code, user.id);
             }
+          },
+        },
+        update: {
+          // The chosen language drives chat translation, so only supported codes are stored.
+          before: async (data) => {
+            if (!("locale" in data)) return;
+            return { data: { ...data, locale: normalizeLocale(data.locale) } };
           },
         },
       },

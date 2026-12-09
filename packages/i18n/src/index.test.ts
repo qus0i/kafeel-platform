@@ -32,6 +32,13 @@ describe("i18n", () => {
   });
 });
 
+describe("locale names", () => {
+  it("every locale has a display name", async () => {
+    const { LOCALES, LOCALE_NAMES } = await import("./index");
+    for (const l of LOCALES) expect(LOCALE_NAMES[l], l).toBeTruthy();
+  });
+});
+
 describe("format", () => {
   it("fills placeholders and leaves unknown ones", async () => {
     const { format } = await import("./index");
