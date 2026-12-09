@@ -5,6 +5,7 @@ import {
   chatPageSchema,
 } from "@kafeel/shared";
 import { colors, fonts, radius, spacing } from "@kafeel/ui";
+import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -19,12 +20,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { api } from "../lib/api";
+import { ApiError, api } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { showMessage } from "../lib/dialog";
 import { formatDateTime, rtl, t } from "../lib/i18n";
 import { onChatMessage } from "../lib/realtime";
-import { ErrorView, Loading } from "./ui";
+import { Button, ErrorView, Loading, Muted, Screen } from "./ui";
 
 /**
  * Sponsor-worker chat (annex A-6): text only, each message shown in the
@@ -36,7 +37,8 @@ export function Chat({ path }: { path: string }) {
   const me = session?.user.id;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
-  const [state, setState] = useState<"loading" | "error" | "ok">("loading");
+  // "gone": the link ended, so the conversation was deleted and cannot continue.
+  const [state, setState] = useState<"loading" | "error" | "ok" | "gone">("loading");
   const [loadingMore, setLoadingMore] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -55,6 +57,12 @@ export function Chat({ path }: { path: string }) {
     });
   }, []);
 
+  const endConversation = useCallback(() => {
+    setMessages([]);
+    setNextBefore(null);
+    setState("gone");
+  }, []);
+
   const loadLatest = useCallback(async () => {
     try {
       const page = await api(path, chatPageSchema);
@@ -62,10 +70,11 @@ export function Chat({ path }: { path: string }) {
       merge(page.messages);
       setNextBefore((n) => n ?? page.nextBefore);
       setState("ok");
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return endConversation();
       setState((s) => (s === "ok" ? s : "error"));
     }
-  }, [path, merge]);
+  }, [path, merge, endConversation]);
 
   useEffect(() => {
     void loadLatest();
@@ -82,6 +91,10 @@ export function Chat({ path }: { path: string }) {
       // Messages sent while the phone was offline or in the background are not
       // replayed by the socket, so fetch the latest page again.
       connected: () => void loadLatest(),
+      // Reloading answers 404 for an ended link, which closes the conversation.
+      linkEnded: (id) => {
+        if (!linkId.current || id === linkId.current) void loadLatest();
+      },
     });
     const app = AppState.addEventListener("change", (s) => {
       if (s === "active") void loadLatest();
@@ -119,7 +132,8 @@ export function Chat({ path }: { path: string }) {
       });
       linkId.current = message.linkId;
       merge([message]);
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return endConversation();
       setText((current) => (current ? current : body));
       showMessage(t.common.error);
     } finally {
@@ -129,6 +143,14 @@ export function Chat({ path }: { path: string }) {
 
   if (state === "loading") return <Loading />;
   if (state === "error") return <ErrorView onRetry={() => void loadLatest()} />;
+  if (state === "gone") {
+    return (
+      <Screen>
+        <Muted>{t.notify.linkEndedTitle}</Muted>
+        <Button label={t.common.back} kind="secondary" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
 
   return (
     <SafeAreaView

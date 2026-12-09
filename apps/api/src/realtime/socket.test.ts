@@ -81,4 +81,16 @@ describeDb("realtime", () => {
     await dropped;
     expect(received).toBe(false);
   });
+
+  it("tells both sides when their link ends", async () => {
+    const sponsor = await t.signUp("Le Sponsor");
+    const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });
+    const worker = await t.signUp("Le Worker", { inviteCode: inv.body.invitation.code });
+    const s = open(sponsor.cookie);
+    await new Promise<void>((r) => s.on("connect", () => r()));
+    const got = new Promise<{ linkId: string }>((r) => s.on("link:ended", r));
+    const links = await t.call("GET", "/v1/links", { cookie: worker.cookie });
+    await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, { cookie: worker.cookie });
+    expect((await got).linkId).toBe(links.body.links[0].id);
+  });
 });

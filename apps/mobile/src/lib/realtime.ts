@@ -6,6 +6,8 @@ import { API_URL } from "./config";
 
 type Listener = {
   message: (message: ChatMessage) => void;
+  /** A link of this user ended (its chat is gone). */
+  linkEnded?: (linkId: string) => void;
   /** Called on every (re)connection: events sent while offline are not replayed, so reload. */
   connected: () => void;
 };
@@ -30,6 +32,9 @@ function connect() {
   socket.on("chat:message", (raw: unknown) => {
     const parsed = chatMessageSchema.safeParse(raw);
     if (parsed.success) for (const l of listeners) l.message(parsed.data);
+  });
+  socket.on("link:ended", (raw: { linkId?: unknown }) => {
+    if (typeof raw?.linkId === "string") for (const l of listeners) l.linkEnded?.(raw.linkId);
   });
   socket.io.on("reconnect", () => {
     for (const l of listeners) l.connected();

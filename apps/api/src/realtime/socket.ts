@@ -10,7 +10,7 @@ import type { Auth } from "../modules/auth/auth";
  * Real-time channel (path /realtime). The phone connects with its session
  * cookie in `auth.cookie` (or a Cookie header on the web) and joins its own
  * room, `user:<id>`. Today it carries new chat messages, each already in the
- * receiving user's language. The REST API stays the source of truth, so a
+ * receiving user's language, and link endings. The REST API stays the source of truth, so a
  * missed event is only a delay until the next reload.
  *
  * A socket outlives the request that opened it, so before anything private is
@@ -77,7 +77,17 @@ export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], au
       deliver(e.senderId, "chat:message", e.forSender),
     ]);
   });
-  io.on("close", off);
+  // Lets an open chat close at once when either side ends the link.
+  const offLink = on("linkEnded", async (e) => {
+    await Promise.all([
+      deliver(e.sponsorId, "link:ended", { linkId: e.linkId }),
+      deliver(e.workerId, "link:ended", { linkId: e.linkId }),
+    ]);
+  });
+  io.on("close", () => {
+    off();
+    offLink();
+  });
 
   return io;
 }
