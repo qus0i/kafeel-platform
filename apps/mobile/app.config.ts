@@ -64,14 +64,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-router",
       "expo-localization",
       "expo-secure-store",
+      // Map of the worker's last location (sponsor app, OpenFreeMap tiles). The
+      // module is autolinked into every build, so its native setup runs for all.
+      "@maplibre/maplibre-react-native",
       // Worker-only native modules stay behind `variant === "worker"` so the
       // sponsor and admin apps stay clean for store review. The worker app ships
       // for Android only (APK), and iOS builds do not link expo-location at all
       // (see "expo.autolinking" in package.json).
       ...(variant === "sponsor"
         ? [
-            // The worker's last location on a map (OpenFreeMap tiles, no API key).
-            "@maplibre/maplibre-react-native",
             [
               "expo-image-picker",
               {
