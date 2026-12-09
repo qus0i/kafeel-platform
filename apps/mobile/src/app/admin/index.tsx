@@ -2,9 +2,8 @@ import { adminStatsSchema } from "@kafeel/shared";
 import { spacing } from "@kafeel/ui";
 import { router } from "expo-router";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { Body, Button, Card, ErrorView, Loading, Muted, Row, Title } from "../../components/ui";
+import { Body, Card, ErrorView, Loading, Muted, Row, Title } from "../../components/ui";
 import { api } from "../../lib/api";
-import { authClient } from "../../lib/auth";
 import { rtl, t } from "../../lib/i18n";
 import { useQuery } from "../../lib/use-query";
 
@@ -55,7 +54,12 @@ export default function AdminDashboard() {
         </Row>
       </Card>
 
-      <Button label={t.auth.signOut} kind="secondary" onPress={() => void authClient.signOut()} />
+      <Card onPress={() => router.push("/admin/settings")}>
+        <Row>
+          <Body bold>{t.settings.title}</Body>
+          <Text style={{ fontSize: 20 }}>›</Text>
+        </Row>
+      </Card>
     </ScrollView>
   );
 }

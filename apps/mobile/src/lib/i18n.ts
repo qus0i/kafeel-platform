@@ -1,9 +1,25 @@
-import { format, getMessages, isRtl, resolveLocale } from "@kafeel/i18n";
+import { format, getMessages, isRtl, type Locale, resolveLocale } from "@kafeel/i18n";
+import { reloadAppAsync } from "expo";
 import { getLocales } from "expo-localization";
+import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
-// Resolve once so the text and the layout direction always agree
-// (an unsupported device language falls back to Arabic, right-to-left).
-export const locale = resolveLocale(getLocales()[0]?.languageTag ?? "ar");
+const STORAGE_KEY = "kafeel-locale";
+
+function readSaved(): string | null {
+  try {
+    return Platform.OS === "web"
+      ? globalThis.localStorage?.getItem(STORAGE_KEY)
+      : SecureStore.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+// Resolved once per app start so the text and the layout direction always agree
+// (an unsupported language falls back to Arabic, right-to-left). Changing the
+// language saves it and restarts the JS app, see setLocale.
+export const locale: Locale = resolveLocale(readSaved() ?? getLocales()[0]?.languageTag ?? "ar");
 
 export const t = getMessages(locale);
 export const rtl = isRtl(locale);
@@ -17,4 +33,11 @@ const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-JO-u-nu-latn" :
 
 export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso));
+}
+
+/** Saves the chosen language and restarts the app so every screen and the layout direction follow it. */
+export async function setLocale(next: Locale) {
+  if (Platform.OS === "web") globalThis.localStorage?.setItem(STORAGE_KEY, next);
+  else await SecureStore.setItemAsync(STORAGE_KEY, next);
+  if (next !== locale) await reloadAppAsync("language changed");
 }

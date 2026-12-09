@@ -10,7 +10,7 @@ import { variant } from "../lib/variant";
 /**
  * Email + password sign-in for all three apps. An account whose role does not
  * match this app (e.g. a sponsor in the admin app) is signed straight out.
- * Sponsor sign-up and the worker's invite-code sign-up arrive with stage 3.
+ * Sponsors create accounts in sign-up.tsx, workers with an invitation code in join.tsx.
  */
 export default function SignIn() {
   const { data: session } = useSession();
@@ -72,6 +72,16 @@ export default function SignIn() {
           busy={busy}
           disabled={!email.trim() || !password}
         />
+        {variant === "sponsor" ? (
+          <Button
+            label={t.signUp.noAccount}
+            kind="secondary"
+            onPress={() => router.push("/sign-up")}
+          />
+        ) : null}
+        {variant === "worker" ? (
+          <Button label={t.join.haveCode} kind="secondary" onPress={() => router.push("/join")} />
+        ) : null}
       </View>
     </Screen>
   );

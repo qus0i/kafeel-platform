@@ -12,6 +12,11 @@ export const messages = { ar, en } satisfies Record<string, Messages>;
 
 export type Locale = keyof typeof messages;
 
+export const LOCALES = Object.keys(messages) as Locale[];
+
+/** Each language's name in itself, for the language picker. */
+export const LOCALE_NAMES: Record<Locale, string> = { ar: "العربية", en: "English" };
+
 export const DEFAULT_LOCALE: Locale = "ar";
 
 const RTL_LOCALES = new Set<string>(["ar", "ur", "fa", "he"]);

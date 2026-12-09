@@ -1,7 +1,6 @@
 import { adminSponsorDetailSchema, formatMinor } from "@kafeel/shared";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform } from "react-native";
 import { z } from "zod";
 import { SponsorBadges } from "../../../components/status-badge";
 import {
@@ -16,6 +15,7 @@ import {
   Title,
 } from "../../../components/ui";
 import { api, apiVoid } from "../../../lib/api";
+import { confirmDestructive, showMessage } from "../../../lib/dialog";
 import { format, formatDate, t } from "../../../lib/i18n";
 import { useQuery } from "../../../lib/use-query";
 
@@ -42,7 +42,7 @@ export default function SponsorDetail() {
       });
       await sponsor.reload();
     } catch {
-      alertMessage(t.common.error);
+      showMessage(t.common.error);
     } finally {
       setBusy(false);
     }
@@ -50,7 +50,7 @@ export default function SponsorDetail() {
 
   function confirmToggle() {
     if (s.suspended) return void toggle();
-    confirm(t.admin.detail.suspendConfirm, () => void toggle());
+    confirmDestructive(t.admin.detail.suspendConfirm, () => void toggle());
   }
 
   return (
@@ -117,20 +117,4 @@ export default function SponsorDetail() {
       />
     </Screen>
   );
-}
-
-function confirm(message: string, onConfirm: () => void) {
-  if (Platform.OS === "web") {
-    if (window.confirm(message)) onConfirm();
-    return;
-  }
-  Alert.alert("", message, [
-    { text: t.common.cancel, style: "cancel" },
-    { text: t.common.confirm, style: "destructive", onPress: onConfirm },
-  ]);
-}
-
-function alertMessage(message: string) {
-  if (Platform.OS === "web") window.alert(message);
-  else Alert.alert("", message);
 }

@@ -1,0 +1,68 @@
+import { useState } from "react";
+import { authClient } from "../lib/auth";
+import { signUpErrorMessage } from "../lib/auth-errors";
+import { locale, t } from "../lib/i18n";
+import { Button, Field, Muted } from "./ui";
+
+/**
+ * Name, email and password, then Better Auth sign-up. With `inviteCode` the
+ * server makes the account a worker linked to the inviting sponsor.
+ */
+export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDone: () => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    setBusy(true);
+    setError(null);
+    try {
+      // inviteCode is read by the server's sign-up hook; it is not a user field.
+      const body = { name: name.trim(), email: email.trim(), password, locale, inviteCode };
+      const res = await authClient.signUp.email(
+        body as Parameters<typeof authClient.signUp.email>[0],
+      );
+      if (res.error) {
+        setError(signUpErrorMessage(res.error));
+        return;
+      }
+      onDone();
+    } catch {
+      setError(t.common.offline);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Field label={t.signUp.name} value={name} onChangeText={setName} autoComplete="name" />
+      <Field
+        label={t.auth.email}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        inputMode="email"
+      />
+      <Field
+        label={t.auth.password}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="new-password"
+        placeholder={t.signUp.passwordHint}
+      />
+      {error ? <Muted>{error}</Muted> : null}
+      <Button
+        label={t.signUp.create}
+        onPress={() => void submit()}
+        busy={busy}
+        disabled={!name.trim() || !email.trim() || password.length < 8}
+      />
+    </>
+  );
+}

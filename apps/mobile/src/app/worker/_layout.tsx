@@ -1,0 +1,12 @@
+import { Stack } from "expo-router";
+import { RoleStack } from "../../components/role-layout";
+import { t } from "../../lib/i18n";
+
+export default function WorkerLayout() {
+  return (
+    <RoleStack only="worker">
+      <Stack.Screen name="index" options={{ title: t.app.worker }} />
+      <Stack.Screen name="settings" options={{ title: t.settings.title }} />
+    </RoleStack>
+  );
+}
