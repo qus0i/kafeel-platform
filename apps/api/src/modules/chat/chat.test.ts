@@ -180,4 +180,21 @@ describeDb("chat", () => {
     expect(delivered).toHaveLength(0);
     expect(await t.db.select().from(chatMessages)).toHaveLength(0);
   });
+
+  it("history read while the link ends is refused, not returned", async () => {
+    const { sponsor, worker } = await pair();
+    t.translation.fail = true;
+    await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+      body: { body: "hello" },
+    });
+    t.translation.fail = false;
+    const links = await t.call("GET", "/v1/links", { cookie: worker.cookie });
+    t.translation.during = async () => {
+      t.translation.during = undefined;
+      await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, { cookie: sponsor.cookie });
+    };
+    const read = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
+    expect(read.status).toBe(404);
+  });
 });

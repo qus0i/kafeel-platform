@@ -31,6 +31,14 @@ export async function resolveChatLink(
   return row.link;
 }
 
+async function assertLinkActive(db: Db, linkId: string) {
+  const [row] = await db
+    .select({ id: sponsorWorkerLinks.id })
+    .from(sponsorWorkerLinks)
+    .where(and(eq(sponsorWorkerLinks.id, linkId), eq(sponsorWorkerLinks.status, "active")));
+  if (!row) throw notFound("link_not_found");
+}
+
 const otherSide = (link: ChatLink, userId: string) =>
   link.sponsorId === userId ? link.workerId : link.sponsorId;
 
@@ -141,8 +149,11 @@ export async function listMessages(
     .limit(CHAT_PAGE_SIZE + 1);
   const page = rows.slice(0, CHAT_PAGE_SIZE);
   const last = page.at(-1);
+  const messages = await withTranslations(db, translator, page, normalizeLocale(reader.locale));
+  // Translating takes time: if the link ended meanwhile, its messages are gone.
+  await assertLinkActive(db, link.id);
   return {
-    messages: await withTranslations(db, translator, page, normalizeLocale(reader.locale)),
+    messages,
     nextBefore:
       rows.length > CHAT_PAGE_SIZE && last ? `${last.createdAt.toISOString()}_${last.id}` : null,
   };
@@ -190,11 +201,7 @@ export async function sendMessage(
 
   // Translating takes time: if the link ended meanwhile, the message is already
   // deleted with it, so it must not be delivered or pushed.
-  const [still] = await db
-    .select({ id: chatMessages.id })
-    .from(chatMessages)
-    .where(eq(chatMessages.id, row.id));
-  if (!still) throw notFound("link_not_found");
+  await assertLinkActive(db, link.id);
 
   void emit("chatMessage", {
     recipientId,

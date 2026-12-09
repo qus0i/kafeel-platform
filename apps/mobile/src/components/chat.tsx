@@ -43,6 +43,8 @@ export function Chat({ path }: { path: string }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const linkId = useRef<string | null>(null);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
 
   // Newest first, no duplicates (a sent message comes back over the socket too).
   const merge = useCallback((incoming: ChatMessage[]) => {
@@ -57,7 +59,9 @@ export function Chat({ path }: { path: string }) {
     });
   }, []);
 
+  const gone = useRef(false);
   const endConversation = useCallback(() => {
+    gone.current = true;
     setMessages([]);
     setNextBefore(null);
     setState("gone");
@@ -66,9 +70,20 @@ export function Chat({ path }: { path: string }) {
   const loadLatest = useCallback(async () => {
     try {
       const page = await api(path, chatPageSchema);
+      // A slower request must not bring back a conversation that already ended.
+      if (gone.current) return;
       if (page.messages[0]) linkId.current = page.messages[0].linkId;
+      const current = messagesRef.current;
+      const known = new Set(current.map((m) => m.id));
+      if (!current.length) {
+        setNextBefore(page.nextBefore);
+      } else if (page.nextBefore && !page.messages.some((m) => known.has(m.id))) {
+        // After a long outage the newest page may not reach what we hold: start
+        // over from it so older pages load without a gap.
+        setMessages([]);
+        setNextBefore(page.nextBefore);
+      }
       merge(page.messages);
-      setNextBefore((n) => n ?? page.nextBefore);
       setState("ok");
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) return endConversation();
