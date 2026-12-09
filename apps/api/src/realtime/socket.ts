@@ -9,9 +9,10 @@ import type { Auth } from "../modules/auth/auth";
 /**
  * Real-time channel (path /realtime). The phone connects with its session
  * cookie in `auth.cookie` (or a Cookie header on the web) and joins its own
- * room, `user:<id>`. Today it carries new chat messages, each already in the
- * receiving user's language, and link endings. The REST API stays the source of truth, so a
- * missed event is only a delay until the next reload.
+ * room, `user:<id>`. It carries new chat messages, each already in the
+ * receiving user's language, link endings and screen-share session changes.
+ * The REST API stays the source of truth, so a missed event is only a delay
+ * until the next reload.
  *
  * A socket outlives the request that opened it, so before anything private is
  * sent, each receiving socket's session is checked again: signed out, expired,
@@ -84,9 +85,16 @@ export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], au
       deliver(e.workerId, "link:ended", { linkId: e.linkId }),
     ]);
   });
+  const offScreen = on("screenSession", async ({ session }) => {
+    await Promise.all([
+      deliver(session.sponsorId, "screen:session", session),
+      deliver(session.workerId, "screen:session", session),
+    ]);
+  });
   io.on("close", () => {
     off();
     offLink();
+    offScreen();
   });
 
   return io;

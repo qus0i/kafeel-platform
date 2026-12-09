@@ -3,9 +3,12 @@ import { afterAll, beforeEach, describe } from "vitest";
 import { createApp } from "../app";
 import { createDb } from "../db/client";
 import { users } from "../db/schema";
+import { createScreenRelay, type ScreenRelay } from "../lib/livekit";
 import type { Email } from "../lib/mailer";
+import { sandboxGateway } from "../lib/payments";
 import type { Translator } from "../lib/translator";
 import { createAuth } from "../modules/auth/auth";
+import { watchLinkEnds } from "../modules/screen/service";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -14,6 +17,8 @@ export const describeDb = url ? describe : describe.skip;
 
 export const TEST_ORIGIN = "http://localhost:8081";
 export const TEST_FILES = { baseUrl: "http://files.test", secret: "f".repeat(32) };
+export const TEST_BILLING_SECRET = "b".repeat(32);
+export const TEST_LIVEKIT = { key: "devkey", secret: "l".repeat(32) };
 
 /** A real app on the test database, truncated before each test. */
 export function useTestApp() {
@@ -48,9 +53,33 @@ export function useTestApp() {
       return { texts: texts.map((t) => `[${to}] ${t}`), provider: "azure" };
     },
   };
+  /** Real LiveKit tokens; rooms closed are recorded instead of calling a server. */
+  const closedRooms: string[] = [];
+  const real = createScreenRelay({
+    LIVEKIT_URL: "wss://rtc.test",
+    LIVEKIT_API_KEY: TEST_LIVEKIT.key,
+    LIVEKIT_API_SECRET: TEST_LIVEKIT.secret,
+  }) as ScreenRelay;
+  const screen: ScreenRelay = {
+    ...real,
+    async closeRoom(room) {
+      closedRooms.push(room);
+    },
+  };
+  const offLinkEnds = watchLinkEnds(screen);
   const app = createApp(
     { CORS_ORIGINS: [TEST_ORIGIN], APP_VERSION: "test", NODE_ENV: "test" },
-    { db, auth, files: TEST_FILES, translator },
+    {
+      db,
+      auth,
+      files: TEST_FILES,
+      translator,
+      screen,
+      billing: {
+        gateway: sandboxGateway("http://localhost:3000", TEST_BILLING_SECRET),
+        secret: TEST_BILLING_SECRET,
+      },
+    },
   );
 
   beforeEach(async () => {
@@ -58,11 +87,13 @@ export function useTestApp() {
     translation.calls = 0;
     translation.fail = false;
     translation.during = undefined;
+    closedRooms.length = 0;
     await pool.query(
-      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations cascade",
+      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations, screen_sessions cascade",
     );
   });
   afterAll(async () => {
+    offLinkEnds();
     await pool.end();
   });
 
@@ -111,7 +142,7 @@ export function useTestApp() {
     return u;
   }
 
-  return { app, db, auth, call, signUp, signIn, makeAdmin, sentEmails, translation };
+  return { app, db, auth, call, signUp, signIn, makeAdmin, sentEmails, translation, closedRooms };
 }
 
 export function cookieFrom(headers: Headers): string {

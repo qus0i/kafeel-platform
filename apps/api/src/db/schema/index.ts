@@ -9,3 +9,4 @@ export * from "./links";
 export * from "./location";
 export * from "./notify";
 export * from "./salary";
+export * from "./screen";

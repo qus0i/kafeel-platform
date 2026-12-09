@@ -59,6 +59,8 @@ export const payments = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     subscriptionId: uuid().references(() => subscriptions.id, { onDelete: "set null" }),
+    /** The plan the sponsor was charged for; its duration is what the payment buys. */
+    planId: uuid().references(() => plans.id, { onDelete: "set null" }),
     amountMinor: integer().notNull(),
     currency: text().notNull(),
     status: text({ enum: ["pending", "succeeded", "failed", "refunded"] }).notNull(),
@@ -68,5 +70,8 @@ export const payments = pgTable(
     paidAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
-  (t) => [index("payments_sponsor_id_idx").on(t.sponsorId)],
+  (t) => [
+    index("payments_sponsor_id_idx").on(t.sponsorId),
+    uniqueIndex("payments_gateway_ref_idx").on(t.gateway, t.gatewayRef),
+  ],
 );

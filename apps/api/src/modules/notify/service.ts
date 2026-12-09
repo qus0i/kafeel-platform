@@ -135,6 +135,20 @@ export function startNotifications(
         body: format(m.notify.chatBody, { name: e.senderName }),
       }));
     }),
+    // Only the request needs a push: the worker may not have the app open.
+    on("screenSession", async ({ session }) => {
+      if (session.status !== "requested") return;
+      await send([session.workerId], (m) => ({
+        title: m.notify.screenTitle,
+        body: format(m.notify.screenBody, { name: session.sponsorName }),
+      }));
+    }),
+    on("subscriptionActivated", async (e) => {
+      await send([e.sponsorId], (m) => ({
+        title: m.notify.subscriptionTitle,
+        body: format(m.notify.subscriptionBody, { date: e.endsAt.toISOString().slice(0, 10) }),
+      }));
+    }),
     on("salaryRecorded", async (e) => {
       const sponsor = await nameOf(db, e.sponsorId);
       await send([e.workerId], (m) => ({

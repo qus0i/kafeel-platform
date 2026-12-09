@@ -24,6 +24,10 @@ export type AppEvents = {
     forRecipient: import("@kafeel/shared").ChatMessage;
     forSender: import("@kafeel/shared").ChatMessage;
   };
+  /** A payment succeeded and the sponsor's paid time now runs until `endsAt`. */
+  subscriptionActivated: { sponsorId: string; endsAt: Date };
+  /** A screen-share session was requested, started, declined or ended. */
+  screenSession: { session: import("@kafeel/shared").ScreenSession };
 };
 
 type Handler<K extends keyof AppEvents> = (event: AppEvents[K]) => Promise<void>;

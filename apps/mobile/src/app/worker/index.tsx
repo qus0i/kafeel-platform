@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Text } from "react-native";
 import { LocationConsentSection } from "../../components/location-consent";
 import { SalaryList } from "../../components/salary-list";
+import { ScreenRequestSection } from "../../components/screen-request";
 import {
   Body,
   Button,
@@ -95,6 +96,7 @@ export default function WorkerHome() {
             <Body bold>{link.other.name}</Body>
             <Muted>{format(t.links.linkedSince, { date: formatDate(link.linkedAt) })}</Muted>
           </Card>
+          <ScreenRequestSection key={`screen-${link.id}`} />
           <Button label={t.chat.open} onPress={() => router.push("/worker/chat")} />
           <LocationConsentSection key={link.id} />
           <WorkerSalaries key={`salary-${link.id}`} />

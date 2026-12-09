@@ -1,0 +1,169 @@
+import {
+  type ScreenSession,
+  screenJoinResponseSchema,
+  screenSessionResponseSchema,
+} from "@kafeel/shared";
+import { colors, spacing } from "@kafeel/ui";
+import { router, useLocalSearchParams } from "expo-router";
+import { type RemoteTrack, Room, RoomEvent, Track, type VideoTrack } from "livekit-client";
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import { ScreenView } from "../../../components/screen-view";
+import { Body, Button, Loading, Muted, Screen } from "../../../components/ui";
+import { ApiError, api, apiVoid } from "../../../lib/api";
+import { format, t } from "../../../lib/i18n";
+import { ensureLiveKit } from "../../../lib/livekit";
+import { listen } from "../../../lib/realtime";
+
+/**
+ * Sponsor asks to see the worker's screen and watches it once she accepts.
+ * Leaving this page ends the session, so she is never sharing to nobody.
+ */
+export default function SponsorScreenShare() {
+  const { workerId } = useLocalSearchParams<{ workerId: string }>();
+  const [session, setSession] = useState<ScreenSession | null>(null);
+  const [failed, setFailed] = useState<"unavailable" | "error" | null>(null);
+  const [track, setTrack] = useState<VideoTrack | null>(null);
+  const sessionRef = useRef<ScreenSession | null>(null);
+  sessionRef.current = session;
+
+  // Ask once, then follow the session over the socket (and by polling as a fallback).
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const res = await api(
+          `/v1/screen/workers/${workerId}/sessions`,
+          screenSessionResponseSchema,
+          {
+            method: "POST",
+          },
+        );
+        if (alive) setSession(res.session);
+      } catch (err) {
+        if (alive)
+          setFailed(err instanceof ApiError && err.status === 503 ? "unavailable" : "error");
+      }
+    })();
+    const off = listen({
+      screen: (s) => {
+        if (s.id === sessionRef.current?.id) setSession(s);
+      },
+    });
+    const poll = setInterval(async () => {
+      const current = sessionRef.current;
+      if (!current || (current.status !== "requested" && current.status !== "active")) return;
+      try {
+        const res = await api(`/v1/screen/sessions/${current.id}`, screenSessionResponseSchema);
+        if (alive) setSession(res.session);
+      } catch {
+        // The next tick retries.
+      }
+    }, 4000);
+    return () => {
+      alive = false;
+      off();
+      clearInterval(poll);
+      const s = sessionRef.current;
+      if (s && (s.status === "requested" || s.status === "active")) {
+        void apiVoid(`/v1/screen/sessions/${s.id}/end`, { method: "POST" }).catch(() => undefined);
+      }
+    };
+  }, [workerId]);
+
+  // Watch while the session is active.
+  const activeId = session?.status === "active" ? session.id : null;
+  useEffect(() => {
+    if (!activeId) return;
+    let room: Room | null = null;
+    let alive = true;
+    void (async () => {
+      try {
+        const join = await api(`/v1/screen/sessions/${activeId}/watch`, screenJoinResponseSchema);
+        if (!alive) return;
+        ensureLiveKit();
+        room = new Room({ adaptiveStream: false });
+        const show = (t: RemoteTrack) => {
+          if (t.source === Track.Source.ScreenShare && t.kind === Track.Kind.Video) {
+            setTrack(t as VideoTrack);
+          }
+        };
+        room.on(RoomEvent.TrackSubscribed, show);
+        room.on(RoomEvent.TrackUnsubscribed, (t) => {
+          if (t.source === Track.Source.ScreenShare) setTrack(null);
+        });
+        await room.connect(join.url, join.token);
+        for (const p of room.remoteParticipants.values()) {
+          for (const pub of p.trackPublications.values()) if (pub.track) show(pub.track);
+        }
+      } catch {
+        // The session state (ended by her or the server) explains it.
+      }
+    })();
+    return () => {
+      alive = false;
+      setTrack(null);
+      void room?.disconnect();
+    };
+  }, [activeId]);
+
+  async function end() {
+    const s = session;
+    if (!s) return router.back();
+    try {
+      const res = await api(`/v1/screen/sessions/${s.id}/end`, screenSessionResponseSchema, {
+        method: "POST",
+      });
+      setSession(res.session);
+    } catch {
+      router.back();
+    }
+  }
+
+  if (failed) {
+    return (
+      <Screen>
+        <Muted>{failed === "unavailable" ? t.screen.unavailable : t.common.error}</Muted>
+        <Button label={t.common.back} kind="secondary" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+  if (!session) return <Loading />;
+
+  const name = session.workerName;
+  if (session.status === "active") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#000" }}>
+        {track ? (
+          <ScreenView track={track} />
+        ) : (
+          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+            <Muted>{t.screen.noVideo}</Muted>
+          </View>
+        )}
+        <View style={{ padding: spacing.md, backgroundColor: colors.background }}>
+          <Button label={t.screen.stop} kind="danger" onPress={() => void end()} />
+        </View>
+      </View>
+    );
+  }
+
+  const message =
+    session.status === "requested"
+      ? format(t.screen.waiting, { name })
+      : session.status === "declined"
+        ? format(t.screen.declined, { name })
+        : session.status === "expired"
+          ? t.screen.expired
+          : t.screen.ended;
+  return (
+    <Screen>
+      <Body>{message}</Body>
+      {session.status === "requested" ? (
+        <Button label={t.screen.cancel} kind="secondary" onPress={() => void end()} />
+      ) : (
+        <Button label={t.common.back} kind="secondary" onPress={() => router.back()} />
+      )}
+    </Screen>
+  );
+}
