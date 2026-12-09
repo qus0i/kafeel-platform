@@ -1,7 +1,7 @@
 import { type AdminSponsor, adminSponsorListSchema, type SubscriptionStatus } from "@kafeel/shared";
 import { spacing } from "@kafeel/ui";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
 import { SponsorBadges } from "../../../components/status-badge";
 import { Body, Button, Card, Chip, ErrorView, Field, Loading, Muted } from "../../../components/ui";
@@ -19,7 +19,7 @@ export default function SponsorsList() {
   const [items, setItems] = useState<AdminSponsor[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
-  const [state, setState] = useState<"loading" | "ok" | "error" | "more">("loading");
+  const [state, setState] = useState<"loading" | "ok" | "error" | "more" | "moreError">("loading");
 
   // Debounce typing so every keystroke is not a request.
   useEffect(() => {
@@ -27,19 +27,28 @@ export default function SponsorsList() {
     return () => clearTimeout(id);
   }, [q]);
 
+  // Each search/filter change starts a new generation; replies from older ones are dropped.
+  const generation = useRef(0);
+
   async function load(nextPage: number, replace: boolean) {
+    if (replace) generation.current++;
+    const gen = generation.current;
     setState(replace ? "loading" : "more");
     try {
       const params = new URLSearchParams({ page: String(nextPage) });
       if (query) params.set("q", query);
       if (filter !== "all") params.set("status", filter);
       const res = await api(`/v1/admin/sponsors?${params}`, adminSponsorListSchema);
+      if (gen !== generation.current) return;
       setItems((prev) => (replace ? res.items : [...prev, ...res.items]));
       setPage(res.page);
       setTotal(res.total);
       setState("ok");
     } catch {
-      setState("error");
+      if (gen !== generation.current) return;
+      // A failed new search must not leave the old results on screen as if they were current.
+      if (replace) setItems([]);
+      setState(replace ? "error" : "moreError");
     }
   }
 
@@ -65,7 +74,7 @@ export default function SponsorsList() {
       </View>
       {state === "loading" ? (
         <Loading />
-      ) : state === "error" && items.length === 0 ? (
+      ) : state === "error" ? (
         <ErrorView onRetry={() => void load(1, true)} />
       ) : (
         <FlatList
@@ -77,7 +86,7 @@ export default function SponsorsList() {
           ListFooterComponent={
             items.length < total ? (
               <Button
-                label={t.common.loadMore}
+                label={state === "moreError" ? t.common.retry : t.common.loadMore}
                 kind="secondary"
                 busy={state === "more"}
                 onPress={() => void load(page + 1, false)}
