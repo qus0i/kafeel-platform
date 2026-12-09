@@ -1,5 +1,5 @@
 import { CHAT_PAGE_SIZE } from "@kafeel/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { expect, it } from "vitest";
 import { chatMessages, users } from "../../db/schema";
 import { describeDb, useTestApp } from "../../test/harness";
@@ -134,5 +134,28 @@ describeDb("chat", () => {
     );
     expect(second.body.messages.map((m: { body: string }) => m.body)).toEqual(["m2", "m1", "m0"]);
     expect(second.body.nextBefore).toBeNull();
+  });
+
+  it("does not skip messages written within the same millisecond across pages", async () => {
+    const { sponsor, worker } = await pair();
+    const links = await t.call("GET", "/v1/links", { cookie: sponsor.cookie });
+    const linkId = links.body.links[0].id as string;
+    // All messages in one millisecond, apart only in microseconds.
+    await t.db.execute(sql`
+      insert into chat_messages (link_id, sender_id, body, source_lang, created_at)
+      select ${linkId}, ${worker.id}, 'u' || g, 'ar',
+             timestamptz '2026-12-01 10:00:00.123000+00' + make_interval(secs => g / 1000000.0)
+      from generate_series(1, ${CHAT_PAGE_SIZE + 5}) g`);
+    const seen = new Set<string>();
+    let before: string | null = null;
+    do {
+      const q: string = before ? `?before=${encodeURIComponent(before)}` : "";
+      const page = await t.call("GET", `/v1/chat/workers/${worker.id}/messages${q}`, {
+        cookie: sponsor.cookie,
+      });
+      for (const m of page.body.messages) seen.add(m.body);
+      before = page.body.nextBefore;
+    } while (before);
+    expect(seen.size).toBe(CHAT_PAGE_SIZE + 5);
   });
 });

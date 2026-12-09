@@ -110,6 +110,8 @@ export function Chat({ path }: { path: string }) {
     const body = text.trim();
     if (!body || sending) return;
     setSending(true);
+    // Clear now so anything typed while sending is kept; put the text back on failure.
+    setText("");
     try {
       const { message } = await api(path, chatMessageResponseSchema, {
         method: "POST",
@@ -117,8 +119,8 @@ export function Chat({ path }: { path: string }) {
       });
       linkId.current = message.linkId;
       merge([message]);
-      setText("");
     } catch {
+      setText((current) => (current ? current : body));
       showMessage(t.common.error);
     } finally {
       setSending(false);

@@ -1,5 +1,5 @@
 import { CHAT_PAGE_SIZE, type ChatMessage, normalizeLocale } from "@kafeel/shared";
-import { and, desc, eq, inArray, lt, or } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { chatMessages, chatTranslations, sponsorWorkerLinks, users } from "../../db/schema";
 import { emit } from "../../lib/events";
@@ -123,6 +123,9 @@ export async function listMessages(
   before?: string,
 ) {
   const cursor = parseBefore(before);
+  // Postgres keeps microseconds but the cursor (a JS Date) only milliseconds, so
+  // order and compare on the millisecond, with the id as tie-breaker.
+  const ms = sql<Date>`date_trunc('milliseconds', ${chatMessages.createdAt})`;
   const rows = await db
     .select()
     .from(chatMessages)
@@ -130,14 +133,11 @@ export async function listMessages(
       and(
         eq(chatMessages.linkId, link.id),
         cursor
-          ? or(
-              lt(chatMessages.createdAt, cursor.at),
-              and(eq(chatMessages.createdAt, cursor.at), lt(chatMessages.id, cursor.id)),
-            )
+          ? or(lt(ms, cursor.at), and(eq(ms, cursor.at), lt(chatMessages.id, cursor.id)))
           : undefined,
       ),
     )
-    .orderBy(desc(chatMessages.createdAt), desc(chatMessages.id))
+    .orderBy(desc(ms), desc(chatMessages.id))
     .limit(CHAT_PAGE_SIZE + 1);
   const page = rows.slice(0, CHAT_PAGE_SIZE);
   const last = page.at(-1);
