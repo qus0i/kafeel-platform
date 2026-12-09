@@ -7,6 +7,7 @@ import {
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db, Tx } from "../../db/client";
 import { consents } from "../../db/schema";
+import { emit } from "../../lib/events";
 import { conflict } from "../../lib/http";
 import { findActiveLinkForWorker } from "../links/service";
 
@@ -59,7 +60,7 @@ export async function setMyLocationConsent(
   if (input.granted && input.textVersion !== CONSENT_TEXT_VERSION) {
     throw conflict("consent_text_outdated");
   }
-  await db.transaction(async (tx) => {
+  const sponsorId = await db.transaction(async (tx) => {
     // The lock orders this with location reports and with endLink for the same link.
     const active = await findActiveLinkForWorker(tx, workerId, { lock: true });
     if (!active) throw conflict("not_linked");
@@ -78,6 +79,8 @@ export async function setMyLocationConsent(
     if (!input.granted) {
       for (const h of withdrawnHandlers) await h(tx, active.link.id);
     }
+    return active.link.sponsorId;
   });
+  void emit("consentChanged", { sponsorId, workerId, granted: input.granted });
   return getMyLocationConsent(db, workerId);
 }

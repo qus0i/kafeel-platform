@@ -11,6 +11,7 @@ import type { Auth } from "./modules/auth/auth";
 import { consentRoutes } from "./modules/consent/routes";
 import { linksRoutes } from "./modules/links/routes";
 import { locationRoutes } from "./modules/location/routes";
+import { notifyRoutes } from "./modules/notify/routes";
 import { salaryRoutes } from "./modules/salary/routes";
 import { healthRoutes } from "./routes/health";
 
@@ -37,6 +38,7 @@ export function createApp(
     app.route("/v1/admin", adminRoutes(db, auth));
     app.route("/v1/consent", consentRoutes(db, auth));
     app.route("/v1/location", locationRoutes(db, auth));
+    app.route("/v1/notify", notifyRoutes(db, auth));
     app.route("/v1/salary", salaryRoutes(db, auth, services.files ?? null));
   }
 

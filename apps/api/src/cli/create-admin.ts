@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { createDb } from "../db/client";
 import { sessions, users } from "../db/schema";
 import { loadEnv } from "../env";
+import { createMailer } from "../lib/mailer";
 import { createAuth } from "../modules/auth/auth";
 
 /**
@@ -34,7 +35,7 @@ if (password.length < 12) {
 
 const env = loadEnv();
 const { db, pool } = createDb(env.DATABASE_URL);
-const auth = createAuth(db, env);
+const auth = createAuth(db, env, createMailer(env));
 
 try {
   const email = values.email.toLowerCase();

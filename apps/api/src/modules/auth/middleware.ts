@@ -10,7 +10,7 @@ export type CurrentUser = {
   locale: string;
 };
 
-export type AuthVariables = { user: CurrentUser };
+export type AuthVariables = { user: CurrentUser; sessionId: string };
 
 /**
  * Lets the request through only with a valid session whose user has one of
@@ -32,6 +32,7 @@ export function requireUser(auth: Auth, roles: readonly Role[]) {
       role: u.role as Role,
       locale: u.locale ?? "ar",
     });
+    c.set("sessionId", result.session.id);
     await next();
   });
 }

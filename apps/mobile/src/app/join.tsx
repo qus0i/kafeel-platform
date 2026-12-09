@@ -4,6 +4,7 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { AccountForm } from "../components/account-form";
+import { SocialButtons } from "../components/social-buttons";
 import { Body, Button, Card, Field, Muted, Screen, Title } from "../components/ui";
 import { api } from "../lib/api";
 import { format, t } from "../lib/i18n";
@@ -59,6 +60,7 @@ export default function Join() {
               <Muted>{checked.code}</Muted>
             </Card>
             <AccountForm inviteCode={checked.code} onDone={() => router.replace("/")} />
+            <SocialButtons signUp inviteCode={checked.code} />
           </>
         ) : (
           <>

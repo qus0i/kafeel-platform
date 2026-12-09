@@ -17,7 +17,7 @@ if (env.NODE_ENV !== "development") {
 }
 
 const { db, pool } = createDb(env.DATABASE_URL);
-const auth = createAuth(db, env);
+const auth = createAuth(db, env, async () => {});
 const DAY = 24 * 60 * 60 * 1000;
 const password = "password123";
 

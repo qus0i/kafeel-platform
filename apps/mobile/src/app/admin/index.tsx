@@ -1,5 +1,5 @@
 import { adminStatsSchema } from "@kafeel/shared";
-import { spacing } from "@kafeel/ui";
+import { fonts, spacing } from "@kafeel/ui";
 import { router } from "expo-router";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { Body, Card, ErrorView, Loading, Muted, Row, Title } from "../../components/ui";
@@ -68,7 +68,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <View style={{ flexBasis: "47%", flexGrow: 1 }}>
       <Card>
-        <Text style={{ fontSize: 28, fontWeight: "700", textAlign: rtl ? "right" : "left" }}>
+        <Text style={{ fontSize: 28, fontFamily: fonts.bold, textAlign: rtl ? "right" : "left" }}>
           {value}
         </Text>
         <Muted>{label}</Muted>

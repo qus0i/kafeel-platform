@@ -1,5 +1,5 @@
 import { type Invitation, invitationResponseSchema } from "@kafeel/shared";
-import { colors, spacing } from "@kafeel/ui";
+import { colors, fonts, spacing } from "@kafeel/ui";
 import { useEffect, useState } from "react";
 import { Share, Text } from "react-native";
 import { Button, Card, ErrorView, Loading, Muted, Screen } from "../../components/ui";
@@ -49,7 +49,7 @@ export default function Invite() {
           selectable
           style={{
             fontSize: 40,
-            fontWeight: "700",
+            fontFamily: fonts.bold,
             letterSpacing: 6,
             textAlign: "center",
             color: colors.primary,

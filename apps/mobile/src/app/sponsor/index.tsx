@@ -1,5 +1,5 @@
 import { invitationListResponseSchema, myLinksResponseSchema } from "@kafeel/shared";
-import { spacing } from "@kafeel/ui";
+import { fonts, spacing } from "@kafeel/ui";
 import { router, Stack } from "expo-router";
 import { RefreshControl, ScrollView, Text } from "react-native";
 import { Body, Button, Card, ErrorView, Loading, Muted, Row, Title } from "../../components/ui";
@@ -75,7 +75,10 @@ export default function SponsorHome() {
         <Card key={inv.id}>
           <Row>
             <Body bold>{inv.code}</Body>
-            <Text onPress={() => void revoke(inv.id)} style={{ color: "#DC2626" }}>
+            <Text
+              onPress={() => void revoke(inv.id)}
+              style={{ fontFamily: fonts.regular, color: "#DC2626" }}
+            >
               {t.links.revoke}
             </Text>
           </Row>

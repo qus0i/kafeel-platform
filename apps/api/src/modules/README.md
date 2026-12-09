@@ -19,7 +19,7 @@ through exported functions.
 | jobs     | Scheduled work on pg-boss                                   | all   |
 
 Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`),
-`consent`, `location` and `salary`.
+`consent`, `location`, `salary` and `notify`.
 
 Location rules (contract 12.4 to 12.6, annex A-8 and C):
 
@@ -52,3 +52,14 @@ Salary rules (annex A-3, A-4, 12.6):
 - Records stay after the link ends and are deleted with their image two years
   after creation (daily `salary.purge`, 03:30 Amman). The image is deleted
   first, so a failure leaves the record for the next run.
+
+Notification rules:
+
+- Modules announce what happened through `src/lib/events.ts` after their
+  transaction commits; `notify` turns those into Expo pushes. A failed push
+  never fails the request.
+- Text is built per recipient in their own language from `packages/i18n`
+  (`notify.*`). A push says that something happened, never a location, a
+  receipt or a chat message.
+- Phones register with `PUT /v1/notify/tokens` after sign-in and remove the
+  token on sign-out; Expo's `DeviceNotRegistered` answer deletes it.

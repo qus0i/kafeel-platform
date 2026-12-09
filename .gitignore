@@ -24,3 +24,7 @@ apps/mobile/android/
 *.key
 *.mobileprovision
 *.pem
+
+# Firebase client config (EAS file env var GOOGLE_SERVICES_JSON)
+google-services*.json
+GoogleService-Info*.plist
