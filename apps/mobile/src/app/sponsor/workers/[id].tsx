@@ -2,12 +2,13 @@ import { linkedWorkerResponseSchema, myLinksResponseSchema } from "@kafeel/share
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Button, ErrorView, Loading, Muted, Screen, Title } from "../../../components/ui";
+import { WorkerLocationCard } from "../../../components/worker-location-card";
 import { api, apiVoid } from "../../../lib/api";
 import { confirmDestructive, showMessage } from "../../../lib/dialog";
 import { format, formatDate, t } from "../../../lib/i18n";
 import { useQuery } from "../../../lib/use-query";
 
-/** One linked worker. Location and salary sections are added here in the next steps. */
+/** One linked worker: last location; the salary section is added in the next step. */
 export default function WorkerDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const worker = useQuery(
@@ -39,6 +40,7 @@ export default function WorkerDetail() {
       <Stack.Screen options={{ title: w.name }} />
       <Title>{w.name}</Title>
       <Muted>{format(t.links.linkedSince, { date: formatDate(w.linkedAt) })}</Muted>
+      <WorkerLocationCard workerId={w.id} />
       <Button
         label={t.links.unlink}
         kind="danger"

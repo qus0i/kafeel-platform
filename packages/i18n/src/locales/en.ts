@@ -76,6 +76,31 @@ export const en: Messages = {
     title: "Settings",
     language: "Language",
   },
+  location: {
+    consentTitle: "Sharing your location",
+    consentBody:
+      'Your sponsor ({sponsor}) asks to know your location once every 4 hours. Only your sponsor sees the last recorded location and its time; no one else sees it. This data is deleted after 30 days. You can stop sharing your location at any time from Settings. Nothing from your screen is recorded, and screen sharing starts only if you press "Agree" on each request, and you can end it at any moment.',
+    agree: "Agree",
+    notNow: "Not now",
+    sharing: "Your location is shared with {sponsor} once every 4 hours",
+    notSharing: "Your location is not shared with your sponsor",
+    start: "Share my location",
+    stop: "Stop sharing location",
+    stopConfirm:
+      "Your sponsor will stop seeing your location and the last saved location is deleted. You can share again whenever you want.",
+    permissionNeeded:
+      'For sharing every 4 hours to work, allow the app to access your location "all the time" in the phone settings.',
+    openSettings: "Open settings",
+    notificationTitle: "Location sharing is on",
+    notificationBody:
+      "Your sponsor sees your location once every 4 hours. You can stop it in Settings.",
+    title: "Location",
+    lastUpdate: "Last update: {date}",
+    noneYet: "No location received yet",
+    consentNone: "The worker has not agreed to share her location yet",
+    consentWithdrawn: "The worker stopped sharing her location",
+    openMap: "Open in maps",
+  },
   admin: {
     dashboard: "Dashboard",
     sponsors: "Sponsors",
