@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.expo
+**/.env
+**/.env.*
+.git
+apps/mobile
+apps/files-worker

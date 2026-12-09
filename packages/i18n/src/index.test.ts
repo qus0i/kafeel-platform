@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { getMessages, isRtl, messages, resolveLocale } from "./index";
+
+function keysOf(obj: object, prefix = ""): string[] {
+  return Object.entries(obj).flatMap(([k, v]) =>
+    typeof v === "object" && v !== null ? keysOf(v, `${prefix}${k}.`) : [`${prefix}${k}`],
+  );
+}
+
+describe("i18n", () => {
+  it("every locale has exactly the Arabic keys", () => {
+    const reference = keysOf(messages.ar).sort();
+    for (const [locale, m] of Object.entries(messages)) {
+      expect(keysOf(m).sort(), locale).toEqual(reference);
+    }
+  });
+
+  it("falls back to Arabic for unknown locales", () => {
+    expect(getMessages("xx-YY")).toBe(messages.ar);
+    expect(getMessages("en-US")).toBe(messages.en);
+  });
+
+  it("resolves unsupported locales to Arabic, so the fallback stays right-to-left", () => {
+    expect(resolveLocale("fr-FR")).toBe("ar");
+    expect(isRtl(resolveLocale("fr-FR"))).toBe(true);
+    expect(resolveLocale("en-GB")).toBe("en");
+  });
+
+  it("knows Arabic is right-to-left", () => {
+    expect(isRtl("ar-JO")).toBe(true);
+    expect(isRtl("en")).toBe(false);
+  });
+});

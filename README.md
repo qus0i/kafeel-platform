@@ -1,5 +1,67 @@
 # kafeel-platform
 
-Mobile apps (sponsor, worker, admin), API and file worker for the Kafeel platform.
-
+Code for the Kafeel platform: three mobile apps (sponsor, worker, admin) built
+from one Expo codebase, the API, and a Cloudflare Worker for private files.
 `kafeel` is a working name.
+
+```
+apps/
+  mobile/        Expo app, 3 variants via APP_VARIANT: sponsor, worker, admin
+  api/           Hono + Drizzle + Socket.IO + pg-boss on Node.js 22
+  files-worker/  Cloudflare Worker in front of R2 (receipt images)
+packages/
+  shared/        Zod schemas, types and constants used by app and API
+  i18n/          UI text per language (Arabic is the reference)
+  ui/            Colours, spacing and shared UI pieces
+docs/            Decision records
+```
+
+Server setup (Docker Compose, Caddy, LiveKit, backups) is in the separate
+`kafeel-infra` repository.
+
+## Requirements
+
+- Node.js 22 (see `.nvmrc`) and pnpm 10: `corepack enable`
+- Docker Desktop, for the local database
+- Expo Go on your phone, or an Android emulator
+
+## First run
+
+```bash
+pnpm install
+pnpm db:up                                  # Postgres 17 + LiveKit (dev mode) in Docker
+cp apps/api/.env.example apps/api/.env
+pnpm --filter @kafeel/api dev               # API on http://localhost:3000/health
+```
+
+In a second terminal, start one of the apps:
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env.local
+pnpm --filter @kafeel/mobile start:sponsor  # or start:worker / start:admin
+```
+
+Scan the QR code with Expo Go. On a real phone, set `EXPO_PUBLIC_API_URL` in
+`apps/mobile/.env.local` to your computer's LAN IP (for example
+`http://192.168.1.20:3000`), not `localhost`. The home screen shows which app
+variant is running and whether it can reach the API.
+
+## Everyday commands
+
+| Command          | What it does                |
+| ---------------- | --------------------------- |
+| `pnpm lint`      | Biome lint + format check   |
+| `pnpm format`    | Fix formatting              |
+| `pnpm typecheck` | TypeScript in every package |
+| `pnpm test`      | Vitest in every package     |
+| `pnpm db:down`   | Stop the local database     |
+
+Database changes: edit `apps/api/src/db/schema/*`, then
+`pnpm --filter @kafeel/api db:generate` and commit the generated SQL in
+`apps/api/drizzle/`.
+
+## Rules
+
+- No secrets in the repository. Real values go in `.env` files (ignored by git),
+  GitHub Actions secrets, or `wrangler secret put`.
+- Every change goes through a pull request; CI must pass before merge.

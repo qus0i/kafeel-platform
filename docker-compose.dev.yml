@@ -1,0 +1,29 @@
+# Local development only: Postgres and LiveKit on your machine.
+# Staging/production compose files live in the kafeel-infra repository.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: kafeel
+      POSTGRES_PASSWORD: kafeel
+      POSTGRES_DB: kafeel
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kafeel"]
+      interval: 5s
+      retries: 10
+
+  livekit:
+    image: livekit/livekit-server:latest
+    # --dev uses the fixed dev key pair devkey/secret. Never use this outside your machine.
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+
+volumes:
+  pgdata:
