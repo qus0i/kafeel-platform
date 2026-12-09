@@ -103,6 +103,9 @@ importers:
       '@better-auth/expo':
         specifier: ^1.7.30
         version: 1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261207.1)(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.2)(react@19.3.0))(expo-secure-store@58.0.4(expo@58.1.2))(expo-web-browser@58.1.0(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)))
+      '@expo-google-fonts/ibm-plex-sans-arabic':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo/metro-runtime':
         specifier: ~58.0.19
         version: 58.0.19(@expo/log-box@58.0.16)(expo@58.1.2)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
@@ -133,6 +136,9 @@ importers:
       expo-dev-client:
         specifier: ~58.0.22
         version: 58.0.22(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))
+      expo-font:
+        specifier: ~58.0.12
+        version: 58.0.12(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       expo-image-manipulator:
         specifier: ~58.0.16
         version: 58.0.16(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
@@ -1310,6 +1316,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@expo-google-fonts/ibm-plex-sans-arabic@0.4.2':
+    resolution: {integrity: sha512-Cx24iSo/4pWBKHVf69tbVLDUiHWCSTHrhKPw/+SYWLDnyiX10WXh+amNWRSo9N3ruwd+qk9AQgDaIY1KO0u1Ig==}
 
   '@expo/cli@58.1.24':
     resolution: {integrity: sha512-NqK77SSO+kse8s8QQpQPLzySuvp2Ja6tx1ROoCc/H05SwD0DngiCPvMhi0KiNH90D/X8y7eRfHKcEelVgKlwkg==}
@@ -5799,6 +5808,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@expo-google-fonts/ibm-plex-sans-arabic@0.4.2': {}
 
   '@expo/cli@58.1.24(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-router@58.0.35)(expo@58.1.2)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)':
     dependencies:

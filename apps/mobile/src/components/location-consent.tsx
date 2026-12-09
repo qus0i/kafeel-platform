@@ -1,5 +1,5 @@
 import { type ConsentResponse, consentResponseSchema } from "@kafeel/shared";
-import { colors, radius } from "@kafeel/ui";
+import { colors, fonts, radius } from "@kafeel/ui";
 import { useEffect, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { api } from "../lib/api";
@@ -56,7 +56,7 @@ export function LocationConsentSection() {
     return (
       <>
         <View style={{ backgroundColor: colors.primary, borderRadius: radius.md, padding: 12 }}>
-          <Text style={{ color: colors.primaryText, fontWeight: "600", textAlign: start }}>
+          <Text style={{ color: colors.primaryText, fontFamily: fonts.semibold, textAlign: start }}>
             {`📍 ${format(t.location.sharing, { sponsor })}`}
           </Text>
         </View>

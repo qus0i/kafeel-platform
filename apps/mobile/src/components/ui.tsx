@@ -1,4 +1,4 @@
-import { colors, radius, spacing } from "@kafeel/ui";
+import { colors, fonts, radius, spacing } from "@kafeel/ui";
 import type { ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -41,7 +41,7 @@ export function Muted({ children }: { children: ReactNode }) {
 }
 
 export function Body({ children, bold }: { children: ReactNode; bold?: boolean }) {
-  return <Text style={[styles.body, bold && { fontWeight: "600" }]}>{children}</Text>;
+  return <Text style={[styles.body, bold && { fontFamily: fonts.semibold }]}>{children}</Text>;
 }
 
 export function Card({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
@@ -126,7 +126,11 @@ export function Chip({
         selected && { backgroundColor: colors.primary, borderColor: colors.primary },
       ]}
     >
-      <Text style={{ color: selected ? colors.primaryText : colors.text }}>{label}</Text>
+      <Text
+        style={{ fontFamily: fonts.regular, color: selected ? colors.primaryText : colors.text }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -178,9 +182,9 @@ export const start = rtl ? "right" : "left";
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.md },
-  title: { fontSize: 22, fontWeight: "700", color: colors.text, textAlign: start },
-  muted: { color: colors.textMuted, textAlign: start },
-  body: { color: colors.text, fontSize: 16, textAlign: start },
+  title: { fontSize: 22, fontFamily: fonts.bold, color: colors.text, textAlign: start },
+  muted: { fontFamily: fonts.regular, color: colors.textMuted, textAlign: start },
+  body: { fontFamily: fonts.regular, color: colors.text, fontSize: 16, textAlign: start },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -194,8 +198,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { fontSize: 16, fontWeight: "600" },
-  label: { fontWeight: "600", color: colors.text, textAlign: start },
+  buttonText: { fontSize: 16, fontFamily: fonts.semibold },
+  label: { fontFamily: fonts.semibold, color: colors.text, textAlign: start },
   input: {
     borderWidth: 1,
     borderColor: "#D4D4D8",
@@ -203,10 +207,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     minHeight: 44,
     fontSize: 16,
+    fontFamily: fonts.regular,
     color: colors.text,
     textAlign: start,
   },
-  error: { color: colors.danger, textAlign: start },
+  error: { fontFamily: fonts.regular, color: colors.danger, textAlign: start },
   chip: {
     borderWidth: 1,
     borderColor: "#D4D4D8",
@@ -220,7 +225,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
   },
-  badgeText: { fontSize: 12, fontWeight: "600", color: colors.text },
+  badgeText: { fontSize: 12, fontFamily: fonts.semibold, color: colors.text },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.lg },
   row: {
     flexDirection: "row",

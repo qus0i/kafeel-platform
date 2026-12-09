@@ -1,5 +1,5 @@
 import type { Role } from "@kafeel/shared";
-import { colors } from "@kafeel/ui";
+import { colors, fonts } from "@kafeel/ui";
 import { Redirect, Stack } from "expo-router";
 import { type ReactNode, useEffect } from "react";
 import { useSession } from "../lib/auth";
@@ -26,6 +26,7 @@ export function RoleStack({ only: role, children }: { only: Role; children: Reac
         headerShown: true,
         headerBackTitle: t.common.back,
         headerTitleAlign: "center",
+        headerTitleStyle: { fontFamily: fonts.semibold },
         contentStyle: { direction: rtl ? "rtl" : "ltr", backgroundColor: colors.background },
       }}
     >

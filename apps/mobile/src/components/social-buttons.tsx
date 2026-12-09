@@ -1,4 +1,4 @@
-import { colors, spacing } from "@kafeel/ui";
+import { colors, fonts, spacing } from "@kafeel/ui";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -32,7 +32,9 @@ export function SocialButtons({ signUp, inviteCode }: { signUp: boolean; inviteC
 
   return (
     <View style={{ gap: spacing.md }}>
-      <Text style={{ textAlign: "center", color: colors.textMuted }}>{t.auth.or}</Text>
+      <Text style={{ fontFamily: fonts.regular, textAlign: "center", color: colors.textMuted }}>
+        {t.auth.or}
+      </Text>
       {providers.map((p) =>
         p === "apple" ? (
           <AppleAuthentication.AppleAuthenticationButton

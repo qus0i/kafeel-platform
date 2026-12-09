@@ -1,3 +1,10 @@
+import {
+  IBMPlexSansArabic_400Regular,
+  IBMPlexSansArabic_500Medium,
+  IBMPlexSansArabic_600SemiBold,
+  IBMPlexSansArabic_700Bold,
+  useFonts,
+} from "@expo-google-fonts/ibm-plex-sans-arabic";
 import { colors } from "@kafeel/ui";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -8,6 +15,16 @@ import { registerLocationTask } from "../lib/location-sharing";
 registerLocationTask();
 
 export default function RootLayout() {
+  // The app font (IBM Plex Sans Arabic, see `fonts` in @kafeel/ui). If loading
+  // fails the system font is used rather than blocking the app.
+  const [loaded, error] = useFonts({
+    IBMPlexSansArabic_400Regular,
+    IBMPlexSansArabic_500Medium,
+    IBMPlexSansArabic_600SemiBold,
+    IBMPlexSansArabic_700Bold,
+  });
+  if (!loaded && !error) return null;
+
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
