@@ -100,6 +100,11 @@ export default function SponsorScreenShare() {
         room.on(RoomEvent.TrackUnsubscribed, (t) => {
           if (t.source === Track.Source.ScreenShare) setTrack(null);
         });
+        // Gave up reconnecting (or the room closed): join again while still active.
+        room.on(RoomEvent.Disconnected, () => {
+          setTrack(null);
+          if (alive) retry = setTimeout(() => setAttempt((n) => n + 1), 3000);
+        });
         await room.connect(join.url, join.token);
         for (const p of room.remoteParticipants.values()) {
           for (const pub of p.trackPublications.values()) if (pub.track) show(pub.track);

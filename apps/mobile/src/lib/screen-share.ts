@@ -17,6 +17,8 @@ type State =
 
 let state: State = { status: "idle" };
 let room: Room | null = null;
+/** Bumped by every stop: a start that sees a newer value was cancelled and cleans up. */
+let generation = 0;
 const subscribers = new Set<() => void>();
 
 function set(next: State) {
@@ -37,26 +39,39 @@ export function useScreenShare() {
 /** Accepts the request and starts sending her screen. Throws if she cancels the system prompt. */
 export async function acceptScreenShare(sessionId: string) {
   if (state.status !== "idle") return;
+  const gen = generation;
+  const cancelled = () => gen !== generation;
   set({ status: "starting", sessionId });
+  let r: Room | null = null;
   try {
     const join = await api(`/v1/screen/sessions/${sessionId}/accept`, screenJoinResponseSchema, {
       method: "POST",
     });
+    if (cancelled()) throw new Error("cancelled");
     ensureLiveKit();
-    const r = new Room();
-    room = r;
+    const created = new Room();
+    r = created;
+    room = created;
     // The sponsor or the server ended it, or the connection dropped for good.
-    r.on(RoomEvent.Disconnected, () => {
-      if (room === r) void stopScreenShare();
+    created.on(RoomEvent.Disconnected, () => {
+      if (room === created) void stopScreenShare();
     });
     // She stopped it from Android's own notification.
-    r.on(RoomEvent.LocalTrackUnpublished, (pub) => {
-      if (pub.source === Track.Source.ScreenShare && room === r) void stopScreenShare();
+    created.on(RoomEvent.LocalTrackUnpublished, (pub) => {
+      if (pub.source === Track.Source.ScreenShare && room === created) void stopScreenShare();
     });
-    await r.connect(join.url, join.token);
-    await r.localParticipant.setScreenShareEnabled(true, { audio: false });
+    await created.connect(join.url, join.token);
+    if (cancelled()) throw new Error("cancelled");
+    await created.localParticipant.setScreenShareEnabled(true, { audio: false });
+    if (cancelled()) throw new Error("cancelled");
     set({ status: "sharing", session: join.session });
   } catch (err) {
+    // A stop that already ran has reset the state and told the server; only the
+    // room this start created is left to close.
+    if (cancelled()) {
+      await r?.disconnect().catch(() => undefined);
+      return;
+    }
     await stopScreenShare(sessionId);
     throw err;
   }
@@ -73,6 +88,7 @@ export async function stopScreenShare(sessionId?: string) {
         : null);
   const r = room;
   room = null;
+  generation++;
   set({ status: "idle" });
   await r?.disconnect().catch(() => undefined);
   if (id) await apiVoid(`/v1/screen/sessions/${id}/end`, { method: "POST" }).catch(() => undefined);
