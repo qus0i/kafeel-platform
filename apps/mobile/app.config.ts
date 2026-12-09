@@ -13,6 +13,16 @@ const VARIANTS: Record<Variant, { name: string; id: string; scheme: string }> = 
   admin: { name: "Kafeel Admin", id: "com.kafeel.admin", scheme: "kafeel-admin" },
 };
 
+/**
+ * Each variant is its own Expo project (one slug each). Fill these after
+ * `eas init` for each variant (see docs/test-builds.md); they are not secret.
+ */
+const EAS_PROJECT_IDS: Record<Variant, string> = {
+  sponsor: "",
+  worker: "",
+  admin: "",
+};
+
 const LOCATION_PERMISSIONS = [
   "android.permission.ACCESS_COARSE_LOCATION",
   "android.permission.ACCESS_FINE_LOCATION",
@@ -40,6 +50,7 @@ function readVariant(): Variant {
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variant = readVariant();
   const v = VARIANTS[variant];
+  const projectId = process.env.EAS_PROJECT_ID || EAS_PROJECT_IDS[variant];
 
   return {
     ...config,
@@ -144,8 +155,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     extra: {
       variant,
-      // Needed for push tokens. Set EAS_PROJECT_ID once the Expo project exists (`eas init`).
-      ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
+      // Needed for EAS builds and push tokens.
+      ...(projectId ? { eas: { projectId } } : {}),
       supportsRTL: true,
     },
   };

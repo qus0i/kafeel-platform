@@ -1,0 +1,46 @@
+# Installable test builds (EAS)
+
+The three apps are separate Expo projects (`kafeel-sponsor`, `kafeel-worker`,
+`kafeel-admin`). Preview builds are Android APKs you install from a link or QR
+code, pointed at the staging API. Builds run on Expo's servers (free tier: a
+queue, about 15 builds a month per account).
+
+## Once
+
+Run from `apps/mobile` on a machine with the repository and `pnpm install` done.
+
+```bash
+npx eas-cli login                       # the Expo account owner types the password
+for v in sponsor worker admin; do
+  APP_VARIANT=$v npx eas-cli init --non-interactive --force   # creates the project, prints its id
+done
+```
+
+Copy the three ids into `EAS_PROJECT_IDS` in `app.config.ts` (they are not
+secret) and commit.
+
+The API address stays out of the repository (staging may live on an address
+that includes the server IP). Store it per project as an EAS environment
+variable:
+
+```bash
+for v in sponsor worker admin; do
+  APP_VARIANT=$v npx eas-cli env:create --environment preview \
+    --name EXPO_PUBLIC_API_URL --value "https://staging-api.<domain>" \
+    --visibility plaintext --non-interactive
+done
+```
+
+## Each time
+
+```bash
+APP_VARIANT=sponsor npx eas-cli build -p android --profile sponsor-preview --non-interactive --no-wait
+APP_VARIANT=worker  npx eas-cli build -p android --profile worker-preview  --non-interactive --no-wait
+APP_VARIANT=admin   npx eas-cli build -p android --profile admin-preview   --non-interactive --no-wait
+```
+
+Each build page on expo.dev has an install link and QR code. On the phone,
+allow "install unknown apps" for the browser once.
+
+Push notifications additionally need the Firebase `google-services.json` (see
+README); without it everything else works.

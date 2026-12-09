@@ -77,8 +77,8 @@ Sign-in with Google, Apple, emailed reset codes: see
 `docs/decisions/0003-social-sign-in-and-codes.md` and the variables in
 `apps/api/.env.example`. Locally, without Resend, the codes appear in the API log.
 
-Push notifications need the Expo project id (`EAS_PROJECT_ID` when building,
-from `eas init`) and, for Android, a Firebase project with both Android apps
+Push notifications need the Expo project id (`EAS_PROJECT_IDS` in
+`apps/mobile/app.config.ts`, from `eas init`; see `docs/test-builds.md`) and, for Android, a Firebase project with both Android apps
 (sponsor and worker package names): upload its `google-services.json` as the EAS
 file environment variable `GOOGLE_SERVICES_JSON` (never commit it) and the FCM
 service-account key with `eas credentials`. Without them the apps run normally and simply do not
