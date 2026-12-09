@@ -1,6 +1,8 @@
 // Cloudflare Worker in front of R2 for salary receipt images.
 // Bucket names and routes are placeholders until the Cloudflare account exists.
-// Secrets (e.g. the shared signing key) are set with `wrangler secret put`, never here.
+// FILES_SIGNING_KEY (shared with the API) is set per environment with
+// `wrangler secret put FILES_SIGNING_KEY --env <staging|production>`, never here.
+// Locally it comes from .dev.vars (git-ignored).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kafeel-files",

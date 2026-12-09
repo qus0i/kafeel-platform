@@ -68,6 +68,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // sponsor and admin apps stay clean for store review. The worker app ships
       // for Android only (APK), and iOS builds do not link expo-location at all
       // (see "expo.autolinking" in package.json).
+      ...(variant === "sponsor"
+        ? [
+            [
+              "expo-image-picker",
+              {
+                photosPermission: "Choose a photo of a salary receipt.",
+                cameraPermission: "Take a photo of a salary receipt.",
+                microphonePermission: false,
+              },
+            ] as [string, Record<string, unknown>],
+          ]
+        : []),
       ...(variant === "worker"
         ? [
             [

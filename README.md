@@ -41,7 +41,10 @@ cp apps/mobile/.env.example apps/mobile/.env.local
 pnpm --filter @kafeel/mobile start:sponsor  # or start:worker / start:admin
 ```
 
-Scan the QR code with Expo Go. On a real phone, set `EXPO_PUBLIC_API_URL` in
+Scan the QR code with Expo Go for the sponsor and admin apps. The worker app
+uses native background location, so it needs a development build
+(`eas build --profile worker-development -p android`, once) instead of Expo Go.
+On a real phone, set `EXPO_PUBLIC_API_URL` in
 `apps/mobile/.env.local` to your computer's LAN IP (for example
 `http://192.168.1.20:3000`), not `localhost`. The home screen shows which app
 variant is running and whether it can reach the API.
@@ -66,6 +69,18 @@ Create an admin account for the admin app:
 API integration tests need a throwaway database: create `kafeel_test` in the
 local Postgres and set `TEST_DATABASE_URL` (see `apps/api/.env.example`).
 Without it, those tests are skipped.
+
+Salary receipts go through the files Worker. To try them locally, run it next
+to the API with a shared key:
+
+```bash
+echo "FILES_SIGNING_KEY=$(openssl rand -base64 24)" > apps/files-worker/.dev.vars
+pnpm --filter @kafeel/files-worker dev       # http://127.0.0.1:8787, local R2
+```
+
+and set `FILES_URL=http://127.0.0.1:8787` plus the same `FILES_SIGNING_KEY` in
+`apps/api/.env`. Without them the API answers `503 files_unavailable` to
+receipt uploads; salaries without a receipt still work.
 
 Database changes: edit `apps/api/src/db/schema/*`, then
 `pnpm --filter @kafeel/api db:generate` and commit the generated SQL in

@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // file-signing.ts uses Web Crypto, URL and TextEncoder (Node 22 and Workers both have them).
+    "lib": ["ES2023", "DOM"]
+  },
   "include": ["src"]
 }

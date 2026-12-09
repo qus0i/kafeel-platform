@@ -5,14 +5,17 @@ import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import type { Db } from "./db/client";
 import type { Env } from "./env";
+import type { FilesConfig } from "./lib/files";
 import { adminRoutes } from "./modules/admin/routes";
 import type { Auth } from "./modules/auth/auth";
 import { consentRoutes } from "./modules/consent/routes";
 import { linksRoutes } from "./modules/links/routes";
 import { locationRoutes } from "./modules/location/routes";
+import { salaryRoutes } from "./modules/salary/routes";
 import { healthRoutes } from "./routes/health";
 
-export type AppServices = { db: Db; auth: Auth };
+/** `files` is null until the files Worker is configured; receipt uploads then answer 503. */
+export type AppServices = { db: Db; auth: Auth; files?: FilesConfig | null };
 
 export function createApp(
   env: Pick<Env, "CORS_ORIGINS" | "APP_VERSION" | "NODE_ENV">,
@@ -34,6 +37,7 @@ export function createApp(
     app.route("/v1/admin", adminRoutes(db, auth));
     app.route("/v1/consent", consentRoutes(db, auth));
     app.route("/v1/location", locationRoutes(db, auth));
+    app.route("/v1/salary", salaryRoutes(db, auth, services.files ?? null));
   }
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));

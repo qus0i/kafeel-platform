@@ -167,6 +167,11 @@ export function Row({ children }: { children: ReactNode }) {
   return <View style={styles.row}>{children}</View>;
 }
 
+/** Chips or small buttons that wrap onto the next line on narrow screens. */
+export function Wrap({ children }: { children: ReactNode }) {
+  return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{children}</View>;
+}
+
 // `direction` flips layout but not text alignment, so align text to the start explicitly.
 export const start = rtl ? "right" : "left";
 

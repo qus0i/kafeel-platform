@@ -8,6 +8,7 @@ export default function SponsorLayout() {
       <Stack.Screen name="index" options={{ title: t.app.sponsor }} />
       <Stack.Screen name="invite" options={{ title: t.links.inviteTitle }} />
       <Stack.Screen name="workers/[id]" options={{ title: "" }} />
+      <Stack.Screen name="salary/[workerId]" options={{ title: t.salary.add }} />
       <Stack.Screen name="settings" options={{ title: t.settings.title }} />
     </RoleStack>
   );

@@ -11,6 +11,7 @@ const url = process.env.TEST_DATABASE_URL;
 export const describeDb = url ? describe : describe.skip;
 
 export const TEST_ORIGIN = "http://localhost:8081";
+export const TEST_FILES = { baseUrl: "http://files.test", secret: "f".repeat(32) };
 
 /** A real app on the test database, truncated before each test. */
 export function useTestApp() {
@@ -24,12 +25,12 @@ export function useTestApp() {
   });
   const app = createApp(
     { CORS_ORIGINS: [TEST_ORIGIN], APP_VERSION: "test", NODE_ENV: "test" },
-    { db, auth },
+    { db, auth, files: TEST_FILES },
   );
 
   beforeEach(async () => {
     await pool.query(
-      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points cascade",
+      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads cascade",
     );
   });
   afterAll(async () => {

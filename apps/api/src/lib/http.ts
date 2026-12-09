@@ -32,7 +32,7 @@ export function parseWith<T extends z.ZodType>(schema: T, raw: unknown): z.infer
 /** An error the client can act on: `{ error: code }` with the given status. */
 export class ApiError extends HTTPException {
   constructor(
-    status: 400 | 403 | 404 | 409 | 410,
+    status: 400 | 403 | 404 | 409 | 410 | 503,
     readonly code: string,
   ) {
     super(status, { res: Response.json({ error: code }, { status }) });
