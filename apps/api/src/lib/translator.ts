@@ -87,9 +87,39 @@ export function createTranslator(
     async translate(texts, from, to) {
       const azureCan = !!azureKey && from in AZURE && to in AZURE;
       const googleCan = !!googleKey && from in GOOGLE && to in GOOGLE;
-      if (azureCan) return { texts: await azure(texts, from, to), provider: "azure" };
-      if (googleCan) return { texts: await google(texts, from, to), provider: "google" };
-      throw new Error(`no translator for ${from}->${to}`);
+      const provider = azureCan ? "azure" : googleCan ? "google" : null;
+      if (!provider) throw new Error(`no translator for ${from}->${to}`);
+      const call = provider === "azure" ? azure : google;
+      const out: string[] = [];
+      for (const batch of batches(texts)) out.push(...(await call(batch, from, to)));
+      return { texts: out, provider };
     },
   };
+}
+
+/**
+ * Request size limits: Azure takes 50,000 characters and 1,000 texts per call,
+ * Google about 30,000 code points and 128 texts. Batches stay well under both.
+ */
+export const MAX_BATCH_CHARS = 10_000;
+export const MAX_BATCH_TEXTS = 50;
+
+export function batches(texts: string[]): string[][] {
+  const out: string[][] = [];
+  let current: string[] = [];
+  let size = 0;
+  for (const text of texts) {
+    if (
+      current.length &&
+      (size + text.length > MAX_BATCH_CHARS || current.length >= MAX_BATCH_TEXTS)
+    ) {
+      out.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(text);
+    size += text.length;
+  }
+  if (current.length) out.push(current);
+  return out;
 }
