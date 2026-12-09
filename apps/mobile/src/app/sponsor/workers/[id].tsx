@@ -1,6 +1,11 @@
-import { linkedWorkerResponseSchema, myLinksResponseSchema } from "@kafeel/shared";
+import {
+  linkedWorkerResponseSchema,
+  myLinksResponseSchema,
+  salaryListResponseSchema,
+} from "@kafeel/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { SalaryList } from "../../../components/salary-list";
 import { Button, ErrorView, Loading, Muted, Screen, Title } from "../../../components/ui";
 import { WorkerLocationCard } from "../../../components/worker-location-card";
 import { api, apiVoid } from "../../../lib/api";
@@ -8,11 +13,15 @@ import { confirmDestructive, showMessage } from "../../../lib/dialog";
 import { format, formatDate, t } from "../../../lib/i18n";
 import { useQuery } from "../../../lib/use-query";
 
-/** One linked worker: last location; the salary section is added in the next step. */
+/** One linked worker: last location and salary history. */
 export default function WorkerDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const worker = useQuery(
     async () => (await api(`/v1/links/workers/${id}`, linkedWorkerResponseSchema)).worker,
+    id,
+  );
+  const salaries = useQuery(
+    async () => (await api(`/v1/salary/workers/${id}`, salaryListResponseSchema)).records,
     id,
   );
   const [busy, setBusy] = useState(false);
@@ -41,6 +50,9 @@ export default function WorkerDetail() {
       <Title>{w.name}</Title>
       <Muted>{format(t.links.linkedSince, { date: formatDate(w.linkedAt) })}</Muted>
       <WorkerLocationCard workerId={w.id} />
+      <Title>{t.salary.title}</Title>
+      <Button label={t.salary.add} onPress={() => router.push(`/sponsor/salary/${w.id}`)} />
+      {salaries.status === "ok" ? <SalaryList records={salaries.data} /> : null}
       <Button
         label={t.links.unlink}
         kind="danger"

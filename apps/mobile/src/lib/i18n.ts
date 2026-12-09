@@ -52,3 +52,14 @@ const dateTimeFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-JO-u-nu-lat
 export function formatDateTime(iso: string): string {
   return dateTimeFormat.format(new Date(iso));
 }
+
+const monthFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-JO-u-nu-latn" : locale, {
+  year: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** "2026-11" → "تشرين الثاني 2026". */
+export function formatMonth(month: string): string {
+  return monthFormat.format(new Date(`${month}-01T00:00:00Z`));
+}

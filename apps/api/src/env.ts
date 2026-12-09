@@ -22,6 +22,10 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.url(),
   /** Extra origins Better Auth accepts, e.g. the apps' deep-link schemes (kafeel-sponsor://). */
   AUTH_TRUSTED_ORIGINS: csv,
+  /** Public URL of the files Worker (receipts). Without it receipt uploads are refused. */
+  FILES_URL: z.url().optional(),
+  /** Shared with the files Worker (`wrangler secret put FILES_SIGNING_KEY`). */
+  FILES_SIGNING_KEY: z.string().min(32).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

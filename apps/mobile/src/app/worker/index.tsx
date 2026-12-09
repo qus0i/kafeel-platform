@@ -1,8 +1,14 @@
-import { inviteCodeSchema, linkResponseSchema, myLinksResponseSchema } from "@kafeel/shared";
+import {
+  inviteCodeSchema,
+  linkResponseSchema,
+  myLinksResponseSchema,
+  salaryListResponseSchema,
+} from "@kafeel/shared";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
 import { LocationConsentSection } from "../../components/location-consent";
+import { SalaryList } from "../../components/salary-list";
 import {
   Body,
   Button,
@@ -90,6 +96,7 @@ export default function WorkerHome() {
             <Muted>{format(t.links.linkedSince, { date: formatDate(link.linkedAt) })}</Muted>
           </Card>
           <LocationConsentSection key={link.id} />
+          <WorkerSalaries key={`salary-${link.id}`} />
           <Button
             label={t.links.unlink}
             kind="secondary"
@@ -117,5 +124,18 @@ export default function WorkerHome() {
         </>
       )}
     </Screen>
+  );
+}
+
+function WorkerSalaries() {
+  const salaries = useQuery(
+    async () => (await api("/v1/salary/mine", salaryListResponseSchema)).records,
+  );
+  if (salaries.status !== "ok") return null;
+  return (
+    <>
+      <Title>{t.salary.worker}</Title>
+      <SalaryList records={salaries.data} />
+    </>
   );
 }

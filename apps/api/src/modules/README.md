@@ -19,7 +19,7 @@ through exported functions.
 | jobs     | Scheduled work on pg-boss                                   | all   |
 
 Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`),
-`consent` and `location`.
+`consent`, `location` and `salary`.
 
 Location rules (contract 12.4 to 12.6, annex A-8 and C):
 
@@ -39,3 +39,14 @@ Rules that every module follows:
   `assertSponsorCanAccessWorker` from `links/service.ts` first.
 - The admin module never reads locations, messages or screen sessions.
 - Deleting a worker or their locations is a hard delete.
+
+Salary rules (annex A-3, A-4, 12.6):
+
+- The sponsor's phone asks `POST /v1/salary/receipts` for a signed upload URL,
+  sends the JPEG straight to the files Worker (R2), then creates the record with
+  the returned key. Only keys under `receipts/<own sponsor id>/` are accepted,
+  and each key can be attached once.
+- Lists return short-lived signed read URLs; the bucket is never public.
+- Records stay after the link ends and are deleted with their image two years
+  after creation (daily `salary.purge`, 03:30 Amman). The image is deleted
+  first, so a failure leaves the record for the next run.

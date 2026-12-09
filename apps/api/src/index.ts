@@ -4,20 +4,22 @@ import { createApp } from "./app";
 import { createDb } from "./db/client";
 import { loadEnv } from "./env";
 import { startJobs } from "./jobs/boss";
+import { filesConfig } from "./lib/files";
 import { createAuth } from "./modules/auth/auth";
 import { attachRealtime } from "./realtime/socket";
 
 const env = loadEnv();
 const { db, pool } = createDb(env.DATABASE_URL);
 const auth = createAuth(db, env);
-const app = createApp(env, { db, auth });
+const files = filesConfig(env);
+const app = createApp(env, { db, auth, files });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`[api] listening on :${info.port} (${env.NODE_ENV})`);
 });
 
 const io = attachRealtime(server as HttpServer, env.CORS_ORIGINS);
-const boss = await startJobs(env.DATABASE_URL, db);
+const boss = await startJobs(env.DATABASE_URL, db, files);
 
 async function shutdown(signal: string) {
   console.log(`[api] ${signal} received, shutting down`);
