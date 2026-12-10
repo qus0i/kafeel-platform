@@ -18,9 +18,9 @@ const VARIANTS: Record<Variant, { name: string; id: string; scheme: string }> = 
  * `eas init` for each variant (see docs/test-builds.md); they are not secret.
  */
 const EAS_PROJECT_IDS: Record<Variant, string> = {
-  sponsor: "",
-  worker: "",
-  admin: "",
+  sponsor: "3c3fbdfc-50c6-49d7-8c5b-b7d45d0e10a6",
+  worker: "5a09add5-478c-4d45-a86a-be7d0ef7f8a2",
+  admin: "605b4a77-619a-4d5a-8550-b8fa49bf1f9e",
 };
 
 const LOCATION_PERMISSIONS = [
