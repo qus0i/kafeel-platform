@@ -3,7 +3,9 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 /**
  * One codebase, three apps. APP_VARIANT is set at build time (eas.json) or
  * when starting the dev server (pnpm start:sponsor / start:worker / start:admin).
- * Names and bundle IDs are placeholders until the final app name is chosen.
+ * Final app name: Kafeel (كفيل). Bundle IDs and Android package names are
+ * permanent once an app is uploaded to a store; the Android ones are also
+ * registered in Firebase (push).
  */
 type Variant = "sponsor" | "worker" | "admin";
 

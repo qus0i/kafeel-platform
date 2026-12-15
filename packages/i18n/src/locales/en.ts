@@ -159,6 +159,12 @@ export const en: Messages = {
   settings: {
     title: "Settings",
     language: "Language",
+    deleteAccount: "Delete account",
+    deleteConfirm:
+      "Your account and data will be deleted and your link ended. Salary records are kept for two years, as the terms say. This cannot be undone. Are you sure?",
+    accountDeleted: "Your account was deleted",
+    privacy: "Privacy policy",
+    terms: "Terms of use",
   },
   salary: {
     title: "Salaries",

@@ -22,6 +22,7 @@ export function requireUser(auth: Auth, roles: readonly Role[]) {
     if (!result) return c.json({ error: "unauthorized" }, 401);
 
     const u = result.user;
+    if (u.deletedAt) return c.json({ error: "unauthorized" }, 401);
     if (u.suspendedAt) return c.json({ error: "account_suspended" }, 403);
     if (!roles.includes(u.role as Role)) return c.json({ error: "forbidden" }, 403);
 

@@ -53,6 +53,10 @@ const envSchema = z.object({
    * real gateway gets its own value once chosen.
    */
   BILLING_GATEWAY: z.enum(["none", "sandbox"]).default("none"),
+  /** Who runs the service, as named in the privacy policy and terms (/legal/*). */
+  LEGAL_OPERATOR: z.string().optional(),
+  /** Contact address in the privacy policy, terms and account-deletion page. */
+  SUPPORT_EMAIL: z.email().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

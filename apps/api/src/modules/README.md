@@ -7,6 +7,7 @@ through exported functions.
 | Module   | Responsibility                                              | Stage |
 | -------- | ----------------------------------------------------------- | ----- |
 | auth     | Sign-up, sign-in, sessions, roles (Better Auth)             | 2     |
+| account  | Deleting one's own account (stores, contract 12.6)          | 6     |
 | links    | Sponsor invites worker by code or link, accept, unlink      | 2     |
 | admin    | Numbers, subscribers, suspend/activate, plan price/duration | 2     |
 | consent  | Location consent and withdrawal, versioned, never deleted   | 3     |

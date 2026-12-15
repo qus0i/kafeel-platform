@@ -9,6 +9,7 @@ import type { FilesConfig } from "./lib/files";
 import type { ScreenRelay } from "./lib/livekit";
 import type { PaymentGateway } from "./lib/payments";
 import type { Translator } from "./lib/translator";
+import { accountRoutes } from "./modules/account/routes";
 import { adminRoutes } from "./modules/admin/routes";
 import type { Auth } from "./modules/auth/auth";
 import { billingRoutes } from "./modules/billing/routes";
@@ -20,6 +21,7 @@ import { notifyRoutes } from "./modules/notify/routes";
 import { salaryRoutes } from "./modules/salary/routes";
 import { screenRoutes } from "./modules/screen/routes";
 import { healthRoutes } from "./routes/health";
+import { legalRoutes } from "./routes/legal";
 
 /** `files` is null until the files Worker is configured; receipt uploads then answer 503. */
 export type AppServices = {
@@ -35,7 +37,8 @@ export type AppServices = {
 };
 
 export function createApp(
-  env: Pick<Env, "CORS_ORIGINS" | "APP_VERSION" | "NODE_ENV">,
+  env: Pick<Env, "CORS_ORIGINS" | "APP_VERSION" | "NODE_ENV"> &
+    Partial<Pick<Env, "LEGAL_OPERATOR" | "SUPPORT_EMAIL">>,
   services?: AppServices,
 ) {
   const app = new Hono();
@@ -45,11 +48,14 @@ export function createApp(
   app.use("*", cors({ origin: env.CORS_ORIGINS, credentials: true }));
 
   app.route("/health", healthRoutes(env.APP_VERSION));
+  // Public pages the stores ask for: privacy policy, terms, account deletion.
+  app.route("/legal", legalRoutes({ operator: env.LEGAL_OPERATOR, email: env.SUPPORT_EMAIL }));
 
   if (services) {
     const { db, auth } = services;
     // Better Auth: /api/auth/sign-up/email, /sign-in/email, /sign-out, /get-session, ...
     app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+    app.route("/v1/account", accountRoutes(db, auth));
     app.route("/v1/links", linksRoutes(db, auth));
     app.route("/v1/admin", adminRoutes(db, auth));
     app.route("/v1/consent", consentRoutes(db, auth));

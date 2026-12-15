@@ -164,6 +164,12 @@ export const lg: Messages = {
   settings: {
     title: "Enteekateeka",
     language: "Olulimi",
+    deleteAccount: "Sazaamu akawunti",
+    deleteConfirm:
+      "Akawunti yo n'ebikukwatako bijja kusazibwamu era n'enkolagana yo ejja kukoma. Ebiwandiiko by'omusaala bijja kukuumibwa emyaka ebiri, nga bwe kiri mu mateeka. Kino tekisobola kuzzibwawo. Okakasa?",
+    accountDeleted: "Akawunti yo esaziddwamu",
+    privacy: "Enkola y'ebyekusifu",
+    terms: "Amateeka g'okukozesa",
   },
   salary: {
     title: "Emisaala",

@@ -164,6 +164,12 @@ export const rn: Messages = {
   settings: {
     title: "Amagenamiterere",
     language: "Ururimi",
+    deleteAccount: "Futa konti",
+    deleteConfirm:
+      "Konti yawe n'amakuru yawe bizofutwa, n'ubufatanye bwawe buhagarare. Ibitabo vy'imishahara bizobikwa imyaka ibiri nk'uko amasezerano abivuga. Ivyo ntibishobora gusubizwa inyuma. Urabizi neza?",
+    accountDeleted: "Konti yawe yafuswe",
+    privacy: "Politike y'ibanga",
+    terms: "Amategeko yo gukoresha",
   },
   salary: {
     title: "Imishahara",
