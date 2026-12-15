@@ -38,8 +38,14 @@ export async function assertSponsorCanAccessWorker(db: Db, sponsorId: string, wo
 export async function createInvitation(db: Db, sponsorId: string): Promise<Invitation> {
   const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
   return db.transaction(async (tx) => {
-    // Lock the sponsor row so concurrent requests cannot both pass the cap below.
-    await tx.select({ id: users.id }).from(users).where(eq(users.id, sponsorId)).for("update");
+    // Lock the sponsor row so concurrent requests cannot both pass the cap below,
+    // and so an account deletion running now is seen once it commits.
+    const [sponsor] = await tx
+      .select({ deletedAt: users.deletedAt })
+      .from(users)
+      .where(eq(users.id, sponsorId))
+      .for("update");
+    if (!sponsor || sponsor.deletedAt) throw notFound("account_not_found");
     const [{ pending } = { pending: 0 }] = await tx
       .select({ pending: sql<number>`count(*)::int` })
       .from(invitations)
@@ -95,7 +101,7 @@ export async function revokeInvitation(db: Db, sponsorId: string, invitationId: 
   if (!rows[0]) throw notFound("invitation_not_found");
 }
 
-/** A pending, unexpired invitation whose sponsor is not suspended, or null. */
+/** A pending, unexpired invitation whose sponsor is not suspended or deleted, or null. */
 export async function findUsableInvitation(db: Db, code: string) {
   const [row] = await db
     .select({ invitation: invitations, sponsorName: users.name })
@@ -107,6 +113,7 @@ export async function findUsableInvitation(db: Db, code: string) {
         eq(invitations.status, "pending"),
         gt(invitations.expiresAt, new Date()),
         sql`${users.suspendedAt} is null`,
+        sql`${users.deletedAt} is null`,
       ),
     );
   return row ?? null;
@@ -131,11 +138,21 @@ export async function acceptInvitation(db: Db, code: string, workerId: string): 
       .returning();
     if (!invitation) throw new ApiError(410, "invitation_invalid_or_expired");
 
+    // Shared lock: waits for an account deletion of this sponsor in progress,
+    // then sees it, so no link is created to a deleted account.
     const [sponsor] = await tx
-      .select({ id: users.id, name: users.name, suspendedAt: users.suspendedAt })
+      .select({
+        id: users.id,
+        name: users.name,
+        suspendedAt: users.suspendedAt,
+        deletedAt: users.deletedAt,
+      })
       .from(users)
-      .where(eq(users.id, invitation.sponsorId));
-    if (!sponsor || sponsor.suspendedAt) throw new ApiError(410, "invitation_invalid_or_expired");
+      .where(eq(users.id, invitation.sponsorId))
+      .for("share");
+    if (!sponsor || sponsor.suspendedAt || sponsor.deletedAt) {
+      throw new ApiError(410, "invitation_invalid_or_expired");
+    }
 
     const [existing] = await tx
       .select({ id: sponsorWorkerLinks.id })

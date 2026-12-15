@@ -1,4 +1,4 @@
-import { and, eq, isNull, like, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import {
   accounts,
@@ -12,6 +12,9 @@ import {
 import { emit } from "../../lib/events";
 import { notFound } from "../../lib/http";
 import { runLinkEnded } from "../links/events";
+
+/** Code types of Better Auth's email-otp plugin. */
+const OTP_TYPES = ["email-verification", "forget-password", "sign-in", "change-email"];
 
 /**
  * Deletes a sponsor's or worker's account (App Store 5.1.1(v), Google Play
@@ -57,11 +60,15 @@ export async function deleteAccount(db: Db, userId: string) {
     await tx.delete(pushTokens).where(eq(pushTokens.userId, userId));
     await tx.delete(sessions).where(eq(sessions.userId, userId));
     await tx.delete(accounts).where(eq(accounts.userId, userId));
-    // Better Auth keys codes by email ("<type>-otp-<email>"); escape LIKE wildcards.
-    const email = user.email.toLowerCase().replace(/[\\%_]/g, (m) => `\\${m}`);
-    await tx
-      .delete(verifications)
-      .where(like(sql`lower(${verifications.identifier})`, `%${email}`));
+    // The email-otp plugin stores codes as "<type>-otp-<email>"; match those
+    // exactly, so another address ending in the same text is untouched.
+    const email = user.email.toLowerCase();
+    await tx.delete(verifications).where(
+      inArray(
+        sql`lower(${verifications.identifier})`,
+        OTP_TYPES.map((type) => `${type}-otp-${email}`),
+      ),
+    );
 
     await tx
       .update(users)

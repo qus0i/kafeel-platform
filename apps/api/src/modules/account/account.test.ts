@@ -1,6 +1,13 @@
 import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
-import { chatMessages, salaryRecords, sponsorWorkerLinks, users } from "../../db/schema";
+import {
+  chatMessages,
+  invitations,
+  salaryRecords,
+  sponsorWorkerLinks,
+  users,
+  verifications,
+} from "../../db/schema";
 import { describeDb, useTestApp } from "../../test/harness";
 
 describeDb("account deletion", () => {
@@ -94,6 +101,37 @@ describeDb("account deletion", () => {
 
     const again = await t.signUp("Sponsor Del");
     expect(again.id).not.toBe(sponsor.id);
+  });
+
+  it("deletes only this user's codes, not those of an address ending the same way", async () => {
+    const ann = await t.signUp("Ann");
+    const joann = await t.signUp("JoAnn");
+    const expiresAt = new Date(Date.now() + 600_000);
+    await t.db.insert(verifications).values([
+      { identifier: `forget-password-otp-${ann.email}`, value: "x", expiresAt },
+      { identifier: `forget-password-otp-${joann.email}`, value: "y", expiresAt },
+    ]);
+    await t.call("DELETE", "/v1/account", { cookie: ann.cookie, body: { confirm: true } });
+    const left = await t.db.select({ id: verifications.identifier }).from(verifications);
+    expect(left.map((r) => r.id)).toContain(`forget-password-otp-${joann.email}`);
+    expect(left.map((r) => r.id)).not.toContain(`forget-password-otp-${ann.email}`);
+  });
+
+  it("a deleted sponsor's invitation can no longer be used or created", async () => {
+    const sponsor = await t.signUp("Sponsor Inv");
+    const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });
+    const code = inv.body.invitation.code as string;
+    await t.call("DELETE", "/v1/account", { cookie: sponsor.cookie, body: { confirm: true } });
+    // Even if a pending row survived, it is not usable.
+    await t.db.update(invitations).set({ status: "pending" });
+    expect((await t.call("GET", `/v1/links/invitations/${code}/preview`)).status).toBe(404);
+    const worker = await t.signUp("Late Worker", {}, { paid: false });
+    await t.db.update(users).set({ role: "worker" }).where(eq(users.id, worker.id));
+    const accept = await t.call("POST", "/v1/links/accept", {
+      cookie: worker.cookie,
+      body: { code },
+    });
+    expect(accept.status).toBe(410);
   });
 
   it("admins cannot delete themselves through the app endpoint", async () => {
