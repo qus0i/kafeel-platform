@@ -96,6 +96,8 @@ export function createGooglePlay(config: Config): GoogleStore {
         productId: item.productId,
         // Revoked or on hold: paid time ends now even if the period had time left.
         expiresAt: active || expires < new Date() ? expires : new Date(),
+        // Play reports the whole subscription, always its latest period.
+        periodEndsAt: expires,
         active,
         accountId: sub.externalAccountIdentifiers?.obfuscatedExternalAccountId ?? null,
         environment: sub.testPurchase ? "Test" : "Production",

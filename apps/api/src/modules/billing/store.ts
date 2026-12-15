@@ -38,6 +38,10 @@ export async function applyStorePurchase(
       if (existing.storeSignedAt && p.signedAt < existing.storeSignedAt) {
         return { recorded: true, activated: null };
       }
+      // A refund of an earlier period: the newer period stays paid.
+      if (!p.active && p.periodEndsAt < existing.endsAt) {
+        return { recorded: true, activated: null };
+      }
       await tx
         .update(subscriptions)
         .set({

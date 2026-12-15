@@ -23,6 +23,7 @@ describeDb("in-app subscriptions", () => {
     accountId,
     environment: "Sandbox",
     signedAt,
+    periodEndsAt: expiresAt,
   });
 
   it("an iPhone purchase activates the sponsor and a renewal notification extends it", async () => {
@@ -74,7 +75,23 @@ describeDb("in-app subscriptions", () => {
     const after = await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie });
     expect(new Date(after.body.endsAt).getTime()).toBe(renewed.getTime());
 
-    // REFUND: revoked now, access ends.
+    // REFUND of the first period after the renewal: the renewed period stays paid.
+    const firstPeriod = purchase("apple", "orig-1", sponsor.id, new Date(Date.now() - 1000));
+    t.storeFake.apple.set("notif-old-refund", {
+      ...firstPeriod,
+      periodEndsAt: new Date(Date.now() + 30 * DAY),
+      active: false,
+      signedAt: new Date(Date.now() + 1500),
+    });
+    await t.app.request("/v1/billing/store/apple/notifications", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ signedPayload: "notif-old-refund" }),
+    });
+    const stillPaid = await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie });
+    expect(new Date(stillPaid.body.endsAt).getTime()).toBe(renewed.getTime());
+
+    // REFUND of the current period: revoked now, access ends.
     t.storeFake.apple.set("notif-2", {
       ...purchase(
         "apple",
@@ -83,6 +100,7 @@ describeDb("in-app subscriptions", () => {
         new Date(Date.now() - 1000),
         new Date(Date.now() + 2000),
       ),
+      periodEndsAt: renewed,
       active: false,
     });
     await t.app.request("/v1/billing/store/apple/notifications", {

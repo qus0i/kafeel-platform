@@ -11,6 +11,12 @@ export type StorePurchase = {
   productId: string;
   /** End of the paid period; for a refunded or revoked purchase, when it was revoked. */
   expiresAt: Date;
+  /**
+   * End of the billing period this state is about, before any revocation.
+   * Apple refunds one period at a time: a refund of an older period must not
+   * end the newer one that is still paid.
+   */
+  periodEndsAt: Date;
   /** False once refunded, revoked, on hold, paused or still pending. */
   active: boolean;
   /** The account id the app attached at purchase (Apple appAccountToken, Google obfuscatedAccountId). */

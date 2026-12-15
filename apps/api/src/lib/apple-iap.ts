@@ -92,6 +92,7 @@ function toPurchase(tx: JWSTransactionDecodedPayload, notifiedAt?: number): Stor
     ref: tx.originalTransactionId,
     productId: tx.productId,
     expiresAt: revoked && revoked < expires ? revoked : expires,
+    periodEndsAt: expires,
     active: !revoked,
     accountId: tx.appAccountToken ?? null,
     environment: String(tx.environment ?? "Production"),
