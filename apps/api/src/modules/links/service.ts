@@ -1,5 +1,5 @@
 import { INVITE_TTL_DAYS, type Invitation, type Link } from "@kafeel/shared";
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Db, Tx } from "../../db/client";
 import { invitations, sponsorWorkerLinks, users } from "../../db/schema";
 import { emit } from "../../lib/events";
@@ -125,6 +125,32 @@ export async function findUsableInvitation(db: Db, code: string) {
  */
 export async function acceptInvitation(db: Db, code: string, workerId: string): Promise<Link> {
   const link = await db.transaction(async (tx): Promise<Link> => {
+    // Lock both accounts first (users before invitations, the same order as
+    // account deletion), so a deletion of either side running now is either
+    // finished and seen here, or waits and then ends the new link.
+    const [target] = await tx
+      .select({ sponsorId: invitations.sponsorId })
+      .from(invitations)
+      .where(eq(invitations.code, code));
+    if (!target) throw new ApiError(410, "invitation_invalid_or_expired");
+    const people = await tx
+      .select({
+        id: users.id,
+        name: users.name,
+        suspendedAt: users.suspendedAt,
+        deletedAt: users.deletedAt,
+      })
+      .from(users)
+      .where(inArray(users.id, [target.sponsorId, workerId]))
+      .orderBy(users.id)
+      .for("share");
+    const sponsor = people.find((p) => p.id === target.sponsorId);
+    const worker = people.find((p) => p.id === workerId);
+    if (!worker || worker.deletedAt) throw notFound("account_not_found");
+    if (!sponsor || sponsor.suspendedAt || sponsor.deletedAt) {
+      throw new ApiError(410, "invitation_invalid_or_expired");
+    }
+
     const [invitation] = await tx
       .update(invitations)
       .set({ status: "accepted", acceptedBy: workerId, acceptedAt: new Date() })
@@ -137,22 +163,6 @@ export async function acceptInvitation(db: Db, code: string, workerId: string): 
       )
       .returning();
     if (!invitation) throw new ApiError(410, "invitation_invalid_or_expired");
-
-    // Shared lock: waits for an account deletion of this sponsor in progress,
-    // then sees it, so no link is created to a deleted account.
-    const [sponsor] = await tx
-      .select({
-        id: users.id,
-        name: users.name,
-        suspendedAt: users.suspendedAt,
-        deletedAt: users.deletedAt,
-      })
-      .from(users)
-      .where(eq(users.id, invitation.sponsorId))
-      .for("share");
-    if (!sponsor || sponsor.suspendedAt || sponsor.deletedAt) {
-      throw new ApiError(410, "invitation_invalid_or_expired");
-    }
 
     const [existing] = await tx
       .select({ id: sponsorWorkerLinks.id })
