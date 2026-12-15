@@ -72,7 +72,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       package: v.id,
       adaptiveIcon: {
-        backgroundColor: "#E6F4FE",
+        backgroundColor: "#0F5B52",
         foregroundImage: "./assets/android-icon-foreground.png",
         backgroundImage: "./assets/android-icon-background.png",
         monochromeImage: "./assets/android-icon-monochrome.png",
@@ -109,13 +109,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-router",
       "expo-localization",
       "expo-secure-store",
+      // Brand splash: the Kafeel mark on the warm background (assets from scripts/make-icons.cjs).
+      [
+        "expo-splash-screen",
+        { image: "./assets/splash-icon.png", imageWidth: 120, backgroundColor: "#F7F5F0" },
+      ],
       // Map of the worker's last location (sponsor app, OpenFreeMap tiles). The
       // module is autolinked into every build, so its native setup runs for all.
       "@maplibre/maplibre-react-native",
       ...(variant === "admin"
         ? []
         : [
-            ["expo-notifications", { color: "#0F766E" }] as [string, Record<string, unknown>],
+            ["expo-notifications", { color: "#0F5B52" }] as [string, Record<string, unknown>],
             // Live screen sharing: the worker publishes (with LiveKit's screen-capture
             // foreground service), the sponsor watches.
             [

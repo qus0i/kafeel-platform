@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { t } from "../lib/i18n";
 import { type SocialProvider, socialProviders, socialSignIn } from "../lib/social-sign-in";
-import { Button, Muted } from "./ui";
+import { Button, FormMessage } from "./ui";
 
 /** "or" and the Google / Apple buttons under a sign-in or sign-up form. */
 export function SocialButtons({ signUp, inviteCode }: { signUp: boolean; inviteCode?: string }) {
@@ -32,9 +32,11 @@ export function SocialButtons({ signUp, inviteCode }: { signUp: boolean; inviteC
 
   return (
     <View style={{ gap: spacing.md }}>
-      <Text style={{ fontFamily: fonts.regular, textAlign: "center", color: colors.textMuted }}>
-        {t.auth.or}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+        <Text style={{ fontFamily: fonts.regular, color: colors.textMuted }}>{t.auth.or}</Text>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+      </View>
       {providers.map((p) =>
         p === "apple" ? (
           <AppleAuthentication.AppleAuthenticationButton
@@ -45,8 +47,8 @@ export function SocialButtons({ signUp, inviteCode }: { signUp: boolean; inviteC
                 : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
             }
             buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-            cornerRadius={12}
-            style={{ height: 48 }}
+            cornerRadius={16}
+            style={{ height: 54 }}
             onPress={() => void go(p)}
           />
         ) : (
@@ -60,7 +62,7 @@ export function SocialButtons({ signUp, inviteCode }: { signUp: boolean; inviteC
           />
         ),
       )}
-      {error ? <Muted>{error}</Muted> : null}
+      {error ? <FormMessage>{error}</FormMessage> : null}
     </View>
   );
 }

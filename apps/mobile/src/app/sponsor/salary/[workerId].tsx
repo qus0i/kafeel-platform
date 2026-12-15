@@ -8,7 +8,7 @@ import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Image, View } from "react-native";
-import { Body, Button, Chip, Field, Muted, Screen, Title, Wrap } from "../../../components/ui";
+import { Body, Button, Card, Chip, Field, Screen, Wrap } from "../../../components/ui";
 import { api } from "../../../lib/api";
 import { showMessage } from "../../../lib/dialog";
 import { formatMonth, t } from "../../../lib/i18n";
@@ -90,52 +90,80 @@ export default function NewSalary() {
 
   return (
     <Screen>
-      <Title>{t.salary.add}</Title>
-      <Body bold>{t.salary.month}</Body>
-      <Wrap>
-        {months.map((m) => (
-          <Chip key={m} label={formatMonth(m)} selected={m === month} onPress={() => setMonth(m)} />
-        ))}
-      </Wrap>
-      <Field
-        label={t.salary.amount}
-        value={amount}
-        onChangeText={setAmount}
-        keyboardType="decimal-pad"
-        error={error.amount}
-      />
-      <Body bold>{t.salary.currency}</Body>
-      <Wrap>
-        {SALARY_CURRENCIES.map((c) => (
-          <Chip key={c} label={c} selected={c === currency} onPress={() => setCurrency(c)} />
-        ))}
-      </Wrap>
-      <Field
-        label={t.salary.paidOn}
-        value={paidOn}
-        onChangeText={setPaidOn}
-        placeholder={t.salary.paidOnHint}
-        autoCorrect={false}
-        error={error.date}
-      />
-      <Body bold>{t.salary.receipt}</Body>
-      {photo ? (
-        <View style={{ gap: 8 }}>
-          <Image
-            source={{ uri: photo.uri }}
-            resizeMode="contain"
-            style={{ width: "100%", height: 220, borderRadius: 12 }}
-          />
-          <Button label={t.salary.removePhoto} kind="secondary" onPress={() => setPhoto(null)} />
-        </View>
-      ) : (
-        <>
-          <Button label={t.salary.takePhoto} kind="secondary" onPress={() => void pick(true)} />
-          <Button label={t.salary.pickPhoto} kind="secondary" onPress={() => void pick(false)} />
-          <Muted>{t.salary.noReceipt}</Muted>
-        </>
-      )}
-      <Button label={t.salary.save} onPress={() => void save()} busy={busy} />
+      <Card>
+        <Body bold>{t.salary.month}</Body>
+        <Wrap>
+          {months.map((m) => (
+            <Chip
+              key={m}
+              label={formatMonth(m)}
+              selected={m === month}
+              onPress={() => setMonth(m)}
+            />
+          ))}
+        </Wrap>
+      </Card>
+      <Card>
+        <Field
+          label={t.salary.amount}
+          icon="money"
+          value={amount}
+          onChangeText={setAmount}
+          keyboardType="decimal-pad"
+          placeholder="0.000"
+          error={error.amount}
+        />
+        <Body bold>{t.salary.currency}</Body>
+        <Wrap>
+          {SALARY_CURRENCIES.map((c) => (
+            <Chip key={c} label={c} selected={c === currency} onPress={() => setCurrency(c)} />
+          ))}
+        </Wrap>
+        <Field
+          label={t.salary.paidOn}
+          value={paidOn}
+          onChangeText={setPaidOn}
+          placeholder={t.salary.paidOnHint}
+          autoCorrect={false}
+          error={error.date}
+        />
+      </Card>
+      <Card>
+        <Body bold>{t.salary.receipt}</Body>
+        {photo ? (
+          <View style={{ gap: 8 }}>
+            <Image
+              source={{ uri: photo.uri }}
+              resizeMode="contain"
+              style={{ width: "100%", height: 220, borderRadius: 12 }}
+            />
+            <Button
+              icon="trash"
+              label={t.salary.removePhoto}
+              kind="dangerSoft"
+              onPress={() => setPhoto(null)}
+            />
+          </View>
+        ) : (
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Button
+              grow
+              icon="camera"
+              label={t.salary.takePhoto}
+              kind="secondary"
+              onPress={() => void pick(true)}
+            />
+            <Button
+              grow
+              icon="image"
+              label={t.salary.pickPhoto}
+              kind="secondary"
+              onPress={() => void pick(false)}
+            />
+          </View>
+        )}
+      </Card>
+      <Button icon="check" label={t.salary.save} onPress={() => void save()} busy={busy} />
     </Screen>
   );
 }

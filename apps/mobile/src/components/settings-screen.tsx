@@ -2,7 +2,7 @@ import { ADMIN_LOCALES, LOCALE_NAMES, LOCALES } from "@kafeel/i18n";
 import { colors } from "@kafeel/ui";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Linking, Text } from "react-native";
+import { Linking } from "react-native";
 import { API_URL, apiVoid } from "../lib/api";
 import { authClient, useSession } from "../lib/auth";
 import { confirmDestructive, showMessage } from "../lib/dialog";
@@ -11,7 +11,8 @@ import { stopSharingOnPhone } from "../lib/location-sharing";
 import { unregisterPush } from "../lib/push";
 import { stopScreenShare } from "../lib/screen-share";
 import { variant } from "../lib/variant";
-import { Body, Button, Card, Muted, Row, Screen, Title } from "./ui";
+import { Icon } from "./icon";
+import { Avatar, Button, Card, Heading, ListGroup, ListItem, Screen } from "./ui";
 
 /** Language and sign-out, shared by all three apps. The language is also saved on the account for chat translation. */
 export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
@@ -47,45 +48,60 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
     showMessage(t.settings.accountDeleted);
   }
 
+  const legal = (page: "privacy" | "terms") =>
+    void Linking.openURL(`${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`);
+
   return (
     <Screen>
-      {session && !session.user.emailVerified ? (
-        <Card onPress={() => router.push("/verify-email")}>
-          <Body bold>{t.verify.banner}</Body>
-          <Muted>{t.verify.title}</Muted>
+      {session ? (
+        <Card>
+          <ListItem
+            leading={<Avatar name={session.user.name} size={52} />}
+            title={session.user.name}
+            subtitle={session.user.email}
+          />
         </Card>
       ) : null}
-      <Title>{t.settings.language}</Title>
-      {(variant === "admin" ? ADMIN_LOCALES : LOCALES).map((l) => (
-        <Card key={l} onPress={() => void choose(l)}>
-          <Row>
-            <Body bold={l === locale}>{LOCALE_NAMES[l]}</Body>
-            {l === locale ? <Text style={{ color: colors.primary, fontSize: 18 }}>✓</Text> : null}
-          </Row>
-        </Card>
-      ))}
+      {session && !session.user.emailVerified ? (
+        <ListGroup>
+          <ListItem
+            icon="mail"
+            tone="warn"
+            title={t.verify.banner}
+            subtitle={t.verify.title}
+            onPress={() => router.push("/verify-email")}
+          />
+        </ListGroup>
+      ) : null}
+      <Heading>{t.settings.language}</Heading>
+      <ListGroup>
+        {(variant === "admin" ? ADMIN_LOCALES : LOCALES).map((l) => (
+          <ListItem
+            key={l}
+            title={LOCALE_NAMES[l]}
+            onPress={() => void choose(l)}
+            trailing={l === locale ? <Icon name="check" color={colors.primary} /> : null}
+          />
+        ))}
+      </ListGroup>
       {children}
       {variant === "admin" ? null : (
-        <Row>
-          {(["privacy", "terms"] as const).map((page) => (
-            <Text
-              key={page}
-              accessibilityRole="link"
-              style={{ color: colors.primary, textDecorationLine: "underline" }}
-              onPress={() =>
-                void Linking.openURL(`${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`)
-              }
-            >
-              {t.settings[page]}
-            </Text>
-          ))}
-        </Row>
+        <ListGroup>
+          <ListItem icon="shield" title={t.settings.privacy} onPress={() => legal("privacy")} />
+          <ListItem icon="doc" title={t.settings.terms} onPress={() => legal("terms")} />
+        </ListGroup>
       )}
-      <Button label={t.auth.signOut} kind="secondary" onPress={() => void signOut()} />
+      <Button
+        icon="logout"
+        label={t.auth.signOut}
+        kind="secondary"
+        onPress={() => void signOut()}
+      />
       {variant === "admin" ? null : (
         <Button
+          icon="trash"
           label={t.settings.deleteAccount}
-          kind="danger"
+          kind="dangerGhost"
           onPress={() => confirmDestructive(t.settings.deleteConfirm, () => void deleteAccount())}
         />
       )}

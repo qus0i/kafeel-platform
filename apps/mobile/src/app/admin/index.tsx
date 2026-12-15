@@ -1,13 +1,21 @@
 import { adminStatsSchema } from "@kafeel/shared";
-import { fonts, spacing } from "@kafeel/ui";
+import { colors, fonts, spacing } from "@kafeel/ui";
 import { router } from "expo-router";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { Body, Card, ErrorView, Loading, Muted, Row, Title } from "../../components/ui";
+import type { IconName } from "../../components/icon";
+import {
+  Card,
+  ErrorView,
+  Heading,
+  IconTile,
+  ListGroup,
+  ListItem,
+  Loading,
+  Muted,
+} from "../../components/ui";
 import { api } from "../../lib/api";
 import { rtl, t } from "../../lib/i18n";
 import { useQuery } from "../../lib/use-query";
-
-// "›" is mirrored automatically in right-to-left text, so it points the right way in both languages.
 
 /** Dashboard: sponsor and worker counts (annex A-5, acceptance test 9). */
 export default function AdminDashboard() {
@@ -20,55 +28,58 @@ export default function AdminDashboard() {
   return (
     <ScrollView
       contentContainerStyle={{
-        padding: spacing.md,
+        padding: spacing.md + 4,
         gap: spacing.md,
+        paddingBottom: spacing.xl,
         direction: rtl ? "rtl" : "ltr",
       }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => void stats.reload()} />}
     >
-      <Title>{t.admin.sponsors}</Title>
+      <Heading>{t.admin.sponsors}</Heading>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-        <Stat label={t.admin.stats.sponsorsTotal} value={sponsors.total} />
-        <Stat label={t.admin.stats.active} value={sponsors.active} />
-        <Stat label={t.admin.stats.expired} value={sponsors.expired} />
-        <Stat label={t.admin.stats.none} value={sponsors.none} />
-        <Stat label={t.admin.stats.suspended} value={sponsors.suspended} />
+        <Stat icon="users" label={t.admin.stats.sponsorsTotal} value={sponsors.total} />
+        <Stat icon="check" label={t.admin.stats.active} value={sponsors.active} />
+        <Stat icon="card" label={t.admin.stats.expired} value={sponsors.expired} />
+        <Stat icon="user" label={t.admin.stats.none} value={sponsors.none} />
+        <Stat icon="stop" label={t.admin.stats.suspended} value={sponsors.suspended} />
       </View>
 
-      <Title>{t.admin.workers}</Title>
+      <Heading>{t.admin.workers}</Heading>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-        <Stat label={t.admin.stats.workersTotal} value={workers.total} />
-        <Stat label={t.admin.stats.workersLinked} value={workers.linked} />
+        <Stat icon="users" label={t.admin.stats.workersTotal} value={workers.total} />
+        <Stat icon="link" label={t.admin.stats.workersLinked} value={workers.linked} />
       </View>
 
-      <Card onPress={() => router.push("/admin/sponsors")}>
-        <Row>
-          <Body bold>{t.admin.sponsors}</Body>
-          <Text style={{ fontSize: 20 }}>›</Text>
-        </Row>
-      </Card>
-      <Card onPress={() => router.push("/admin/plan")}>
-        <Row>
-          <Body bold>{t.admin.plan}</Body>
-          <Text style={{ fontSize: 20 }}>›</Text>
-        </Row>
-      </Card>
-
-      <Card onPress={() => router.push("/admin/settings")}>
-        <Row>
-          <Body bold>{t.settings.title}</Body>
-          <Text style={{ fontSize: 20 }}>›</Text>
-        </Row>
-      </Card>
+      <ListGroup>
+        <ListItem
+          icon="users"
+          title={t.admin.sponsors}
+          onPress={() => router.push("/admin/sponsors")}
+        />
+        <ListItem icon="card" title={t.admin.plan} onPress={() => router.push("/admin/plan")} />
+        <ListItem
+          icon="settings"
+          title={t.settings.title}
+          onPress={() => router.push("/admin/settings")}
+        />
+      </ListGroup>
     </ScrollView>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ icon, label, value }: { icon: IconName; label: string; value: number }) {
   return (
     <View style={{ flexBasis: "47%", flexGrow: 1 }}>
       <Card>
-        <Text style={{ fontSize: 28, fontFamily: fonts.bold, textAlign: rtl ? "right" : "left" }}>
+        <IconTile icon={icon} size={36} />
+        <Text
+          style={{
+            fontSize: 28,
+            fontFamily: fonts.bold,
+            color: colors.text,
+            textAlign: rtl ? "right" : "left",
+          }}
+        >
           {value}
         </Text>
         <Muted>{label}</Muted>

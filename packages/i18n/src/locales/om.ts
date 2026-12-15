@@ -37,6 +37,7 @@ export const om: Messages = {
     noSocialAccount: "Imeelii kanaan herregni hin jiru. Dura herrega uumi",
     invalidLogin: "Imeeliin, maqaan fayyadamaa ykn jechi icciitii dogoggora",
     signIn: "Seeni",
+    signInHint: "Itti fufuuf seeni",
     signOut: "Ba'i",
     email: "Imeelii",
     password: "Jecha icciitii",
@@ -46,6 +47,7 @@ export const om: Messages = {
     tooManyAttempts: "Yaaliin baay'ateera, daqiiqaa tokko eegaatii irra deebi'aa",
   },
   signUp: {
+    subtitle: "Herrega kee daqiiqaa tokko keessatti uumi",
     username: "Maqaa fayyadamaa (filannoo)",
     usernameHint: "Qubee Ingiliffaa, lakkoofsa, _ fi . , yoo xiqqaate 3",
     usernameTaken: "Maqaan kun qabameera, kan biraa filadhu",

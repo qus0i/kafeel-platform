@@ -37,6 +37,7 @@ export const ak: Messages = {
     noSocialAccount: "Akawnt biara nni email yi so. Bue akawnt kan",
     invalidLogin: "Email, din anaa password no nyɛ nokware",
     signIn: "Kɔ mu",
+    signInHint: "Kɔ mu na toa so",
     signOut: "Fi mu",
     email: "Email",
     password: "Ahintasɛm",
@@ -46,6 +47,7 @@ export const ak: Messages = {
     tooManyAttempts: "Woabɔ mmɔden mpɛn pii, twɛn simma baako na san bɔ mmɔden",
   },
   signUp: {
+    subtitle: "Yɛ wo akawnt wɔ simma baako mu",
     username: "Din a wode di dwuma (ɛnyɛ dɛ ɛsɛ)",
     usernameHint: "Borɔfo nkyerɛwde, nɔma, _ ne . , ɛbɛyɛ 3 anaa nea ɛboro saa",
     usernameTaken: "Obi afa din yi dedaw, paw foforɔ",

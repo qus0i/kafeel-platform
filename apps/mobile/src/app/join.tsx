@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { AccountForm } from "../components/account-form";
 import { SocialButtons } from "../components/social-buttons";
-import { Body, Button, Card, Field, Muted, Screen, Title } from "../components/ui";
+import { AuthScreen, Avatar, Button, Field, ListItem } from "../components/ui";
 import { api } from "../lib/api";
 import { format, t } from "../lib/i18n";
 import { variant } from "../lib/variant";
@@ -50,44 +50,52 @@ export default function Join() {
   if (variant !== "worker") return <Redirect href="/sign-in" />;
 
   return (
-    <Screen>
-      <View style={{ gap: spacing.lg, paddingTop: spacing.xl * 2 }}>
-        <Title>{t.join.title}</Title>
-        {checked ? (
-          <>
-            <Card>
-              <Body bold>{format(t.join.invitedBy, { name: checked.sponsorName })}</Body>
-              <Muted>{checked.code}</Muted>
-            </Card>
-            <AccountForm inviteCode={checked.code} onDone={() => router.replace("/")} />
-            <SocialButtons signUp inviteCode={checked.code} />
-          </>
-        ) : (
-          <>
-            <Field
-              label={t.join.code}
-              value={code}
-              onChangeText={(v) => setCode(v.toUpperCase())}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              maxLength={8}
-              placeholder={t.join.codeHint}
-              error={error}
+    <AuthScreen
+      title={t.join.title}
+      subtitle={checked ? undefined : t.join.codeHint}
+      footer={
+        <>
+          {checked ? <SocialButtons signUp inviteCode={checked.code} /> : null}
+          <Button
+            label={t.signUp.haveAccount}
+            kind="ghost"
+            onPress={() => router.replace("/sign-in")}
+          />
+        </>
+      }
+    >
+      {checked ? (
+        <>
+          <View style={{ marginHorizontal: -spacing.lg, marginTop: -spacing.sm }}>
+            <ListItem
+              leading={<Avatar name={checked.sponsorName} size={44} />}
+              title={format(t.join.invitedBy, { name: checked.sponsorName })}
+              subtitle={checked.code}
             />
-            <Button
-              label={t.join.check}
-              onPress={() => void check(code)}
-              busy={busy}
-              disabled={code.trim().length < 8}
-            />
-          </>
-        )}
-        <Button
-          label={t.signUp.haveAccount}
-          kind="secondary"
-          onPress={() => router.replace("/sign-in")}
-        />
-      </View>
-    </Screen>
+          </View>
+          <AccountForm inviteCode={checked.code} onDone={() => router.replace("/")} />
+        </>
+      ) : (
+        <>
+          <Field
+            label={t.join.code}
+            icon="ticket"
+            value={code}
+            onChangeText={(v) => setCode(v.toUpperCase())}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={8}
+            placeholder="ABCD2345"
+            error={error}
+          />
+          <Button
+            label={t.join.check}
+            onPress={() => void check(code)}
+            busy={busy}
+            disabled={code.trim().length < 8}
+          />
+        </>
+      )}
+    </AuthScreen>
   );
 }
