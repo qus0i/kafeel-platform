@@ -37,6 +37,7 @@ export const ti: Messages = {
     noSocialAccount: "በዚ ኢመይል ሕሳብ የለን። ቅድም ሕሳብ ፍጠር",
     invalidLogin: "ኢመይል፣ ስም ተጠቃሚ ወይ ቃለ-ሕላፍ ጌጋ እዩ",
     signIn: "እቶ",
+    signInHint: "ንምቕጻል እቶ",
     signOut: "ውጻእ",
     email: "ኢመይል",
     password: "መሕለፊ ቃል",
@@ -46,6 +47,7 @@ export const ti: Messages = {
     tooManyAttempts: "ብዙሕ ፈተነታት፣ ሓንቲ ደቒቕ ተጸቢኹም ደጊምኩም ፈትኑ",
   },
   signUp: {
+    subtitle: "ኣካውንትካ ኣብ ሓንቲ ደቒቕ ፍጠር",
     username: "ስም ተጠቃሚ (ኣማራጺ)",
     usernameHint: "ፊደላት እንግሊዝኛ፣ ቁጽሪ፣ _ን .ን፣ እንተወሓደ 3",
     usernameTaken: "እዚ ስም ተጠቃሚ ተታሒዙ እዩ፣ ካልእ ምረጽ",

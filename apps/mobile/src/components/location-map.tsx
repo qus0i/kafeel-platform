@@ -8,7 +8,7 @@ const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 /** The worker's last location on a small map (annex A-3). Native only; see location-map.web.tsx. */
 export function LocationMap({ latitude, longitude }: { latitude: number; longitude: number }) {
   return (
-    <View style={{ height: 220, borderRadius: 12, overflow: "hidden" }}>
+    <View style={{ height: 220, borderRadius: 16, overflow: "hidden" }}>
       <MapView mapStyle={MAP_STYLE} touchRotate={false} touchPitch={false} logo={false}>
         <Camera center={[longitude, latitude]} zoom={15} />
         <Marker lngLat={[longitude, latitude]} anchor="bottom">

@@ -37,6 +37,7 @@ export const am: Messages = {
     noSocialAccount: "በዚህ ኢሜይል መለያ የለም። መጀመሪያ መለያ ይፍጠሩ",
     invalidLogin: "ኢሜይል፣ የተጠቃሚ ስም ወይም የይለፍ ቃል ትክክል አይደለም",
     signIn: "ግባ",
+    signInHint: "ለመቀጠል ይግቡ",
     signOut: "ውጣ",
     email: "ኢሜይል",
     password: "የይለፍ ቃል",
@@ -46,6 +47,7 @@ export const am: Messages = {
     tooManyAttempts: "በጣም ብዙ ሙከራዎች፣ አንድ ደቂቃ ጠብቀው እንደገና ይሞክሩ",
   },
   signUp: {
+    subtitle: "መለያዎን በአንድ ደቂቃ ውስጥ ይፍጠሩ",
     username: "የተጠቃሚ ስም (አማራጭ)",
     usernameHint: "የእንግሊዝኛ ፊደላት፣ ቁጥሮች፣ _ እና . ፣ ቢያንስ 3",
     usernameTaken: "ይህ የተጠቃሚ ስም ተይዟል፣ ሌላ ይምረጡ",

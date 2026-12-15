@@ -1,10 +1,11 @@
 import { latestLocationSchema } from "@kafeel/shared";
-import { Linking, Platform } from "react-native";
+import { spacing } from "@kafeel/ui";
+import { Linking, Platform, View } from "react-native";
 import { api } from "../lib/api";
 import { format, formatDateTime, t } from "../lib/i18n";
 import { useQuery } from "../lib/use-query";
 import { LocationMap } from "./location-map";
-import { Body, Button, Card, Muted, Title } from "./ui";
+import { Button, Card, ListItem } from "./ui";
 
 function mapUrl(lat: number, lng: number) {
   if (Platform.OS === "ios") return `https://maps.apple.com/?ll=${lat},${lng}&q=${lat},${lng}`;
@@ -21,19 +22,29 @@ export function WorkerLocationCard({ workerId }: { workerId: string }) {
   if (latest.status !== "ok") return null;
   const { consent, location } = latest.data;
 
+  const status =
+    consent === "none"
+      ? t.location.consentNone
+      : consent === "withdrawn"
+        ? t.location.consentWithdrawn
+        : location
+          ? format(t.location.lastUpdate, { date: formatDateTime(location.recordedAt) })
+          : t.location.noneYet;
   return (
     <Card>
-      <Title>{t.location.title}</Title>
-      {consent === "none" ? <Muted>{t.location.consentNone}</Muted> : null}
-      {consent === "withdrawn" ? <Muted>{t.location.consentWithdrawn}</Muted> : null}
-      {consent === "granted" && !location ? <Muted>{t.location.noneYet}</Muted> : null}
+      <View style={{ marginHorizontal: -spacing.md, marginTop: -spacing.sm }}>
+        <ListItem
+          icon="pin"
+          tone={consent === "granted" ? "brand" : "muted"}
+          title={t.location.title}
+          subtitle={status}
+        />
+      </View>
       {location ? (
         <>
           <LocationMap latitude={location.latitude} longitude={location.longitude} />
-          <Body>
-            {format(t.location.lastUpdate, { date: formatDateTime(location.recordedAt) })}
-          </Body>
           <Button
+            icon="map"
             label={t.location.openMap}
             kind="secondary"
             onPress={() => void Linking.openURL(mapUrl(location.latitude, location.longitude))}

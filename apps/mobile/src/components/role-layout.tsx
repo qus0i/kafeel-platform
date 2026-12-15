@@ -30,7 +30,10 @@ export function RoleStack({ only: role, children }: { only: Role; children: Reac
         headerShown: true,
         headerBackTitle: t.common.back,
         headerTitleAlign: "center",
-        headerTitleStyle: { fontFamily: fonts.semibold },
+        headerTitleStyle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
+        headerTintColor: colors.text,
         contentStyle: { direction: rtl ? "rtl" : "ltr", backgroundColor: colors.background },
       }}
     >

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { authClient } from "../lib/auth";
 import { signUpErrorMessage } from "../lib/auth-errors";
 import { locale, t } from "../lib/i18n";
-import { Button, Field, Muted } from "./ui";
+import { Button, Field, FormMessage } from "./ui";
 
 /**
  * Name, email, optional username and password, then Better Auth sign-up. With `inviteCode` the
@@ -46,9 +46,16 @@ export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDon
 
   return (
     <>
-      <Field label={t.signUp.name} value={name} onChangeText={setName} autoComplete="name" />
+      <Field
+        label={t.signUp.name}
+        icon="user"
+        value={name}
+        onChangeText={setName}
+        autoComplete="name"
+      />
       <Field
         label={t.auth.email}
+        icon="mail"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -67,13 +74,14 @@ export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDon
       />
       <Field
         label={t.auth.password}
+        icon="key"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
         autoComplete="new-password"
         placeholder={t.signUp.passwordHint}
       />
-      {error ? <Muted>{error}</Muted> : null}
+      {error ? <FormMessage>{error}</FormMessage> : null}
       <Button
         label={t.signUp.create}
         onPress={() => void submit()}
