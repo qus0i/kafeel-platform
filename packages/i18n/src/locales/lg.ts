@@ -107,6 +107,11 @@ export const lg: Messages = {
     failed: "Tekisobose kutandika kugabana",
   },
   billing: {
+    storeTerms:
+      "Okwewandiisa kwa Kafeel okwa buli mwezi: {price} buli mwezi. Kuzzibwa buggya mu ngeri ey'otoma buli mwezi okutuusa lw'okusazaamu mu nteekateeka za akawunti yo eya {store}, waakiri essaawa 24 ng'ekiseera tekinnaggwaako.",
+    restore: "Zzaawo ebyagulwa",
+    manage: "Ddukanya okwewandiisa",
+    storeError: "Tetusobodde kukakasa kugula. Gezaako «Zzaawo ebyagulwa».",
     title: "Okwewandiisa",
     active: "Okwewandiisa kwo kukola",
     expired: "Okwewandiisa kwo kuweddeko",

@@ -107,6 +107,11 @@ export const rn: Messages = {
     failed: "Ntivyakunze gutangura gusangira",
   },
   billing: {
+    storeTerms:
+      "Iyandikisha rya buri kwezi rya Kafeel: {price} ku kwezi. Risubirwamwo ubwaryo buri kwezi gushika uhagaritse mu ngene za konti yawe ya {store}, nibura amasaha 24 imbere y'uko igihe giheza.",
+    restore: "Garura ivyo waguze",
+    manage: "Gucunga iyandikisha",
+    storeError: "Ntitwashoboye kwemeza ukugura. Gerageza «Garura ivyo waguze».",
     title: "Ifatabuguzi",
     active: "Ifatabuguzi ryawe rirakora",
     expired: "Ifatabuguzi ryawe ryarangiye",

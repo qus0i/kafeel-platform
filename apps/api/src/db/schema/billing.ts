@@ -46,9 +46,22 @@ export const subscriptions = pgTable(
       .default("active"),
     startsAt: timestamp({ withTimezone: true }).notNull(),
     endsAt: timestamp({ withTimezone: true }).notNull(),
+    /**
+     * In-app subscriptions (decision 0005): which store, and its stable id
+     * (Apple originalTransactionId, Google purchase token). The store renews
+     * them, so the row's endsAt follows the store's expiry. Null for payments
+     * through the web gateway.
+     */
+    store: text({ enum: ["apple", "google"] }),
+    storeRef: text(),
+    /** "Production", "Sandbox" (Apple review, TestFlight) or "Test" (Play testers). */
+    storeEnvironment: text(),
     ...timestamps,
   },
-  (t) => [index("subscriptions_sponsor_id_idx").on(t.sponsorId, t.endsAt)],
+  (t) => [
+    index("subscriptions_sponsor_id_idx").on(t.sponsorId, t.endsAt),
+    uniqueIndex("subscriptions_store_ref_idx").on(t.store, t.storeRef),
+  ],
 );
 
 export const payments = pgTable(

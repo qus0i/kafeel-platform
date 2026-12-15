@@ -29,4 +29,29 @@ describe("loadEnv", () => {
     const env = loadEnv({ ...minimal, AUTH_TRUSTED_ORIGINS: "kafeel-admin://, kafeel-sponsor://" });
     expect(env.AUTH_TRUSTED_ORIGINS).toEqual(["kafeel-admin://", "kafeel-sponsor://"]);
   });
+
+  it("treats empty store settings as unset and checks the Play key", () => {
+    const env = loadEnv({
+      ...minimal,
+      APPLE_APP_ID: "",
+      GOOGLE_PLAY_SERVICE_ACCOUNT: "",
+      GOOGLE_PLAY_RTDN_TOKEN: "",
+    });
+    expect(env.APPLE_APP_ID).toBeUndefined();
+    expect(env.GOOGLE_PLAY_SERVICE_ACCOUNT).toBeUndefined();
+    expect(loadEnv({ ...minimal, APPLE_APP_ID: "6741234567" }).APPLE_APP_ID).toBe(6741234567);
+    expect(() =>
+      loadEnv({
+        ...minimal,
+        GOOGLE_PLAY_SERVICE_ACCOUNT: "{}",
+        GOOGLE_PLAY_RTDN_TOKEN: "x".repeat(24),
+      }),
+    ).toThrow(/service account/);
+    expect(() =>
+      loadEnv({
+        ...minimal,
+        GOOGLE_PLAY_SERVICE_ACCOUNT: JSON.stringify({ client_email: "a@b", private_key: "k" }),
+      }),
+    ).toThrow(/GOOGLE_PLAY_RTDN_TOKEN/);
+  });
 });

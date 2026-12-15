@@ -10,6 +10,10 @@ const csv = z
       .filter(Boolean),
   );
 
+/** An empty value in an env file (`NAME=`) means "not set". */
+const unsetIfEmpty = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), schema);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(3000),
@@ -61,6 +65,31 @@ const envSchema = z.object({
    * real gateway gets its own value once chosen.
    */
   BILLING_GATEWAY: z.enum(["none", "sandbox"]).default("none"),
+  /**
+   * In-app subscription (decision 0005). The product id is the same in App
+   * Store Connect and Play Console.
+   */
+  STORE_PRODUCT_ID: z.string().default("kafeel_sponsor_monthly"),
+  /** App Store: the app's Apple ID (App Store Connect → App Information). Turns iOS purchases on. */
+  APPLE_APP_ID: unsetIfEmpty(z.coerce.number().int().positive().optional()),
+  APPLE_IAP_BUNDLE_ID: z.string().default("com.kafeel.sponsor"),
+  /** Google Play: service account JSON key (one line) with access to the app. Turns Android purchases on. */
+  GOOGLE_PLAY_SERVICE_ACCOUNT: unsetIfEmpty(
+    z
+      .string()
+      .refine((v) => {
+        try {
+          const j = JSON.parse(v);
+          return Boolean(j.client_email && j.private_key);
+        } catch {
+          return false;
+        }
+      }, "must be the service account JSON key on one line")
+      .optional(),
+  ),
+  GOOGLE_PLAY_PACKAGE: z.string().default("com.kafeel.sponsor"),
+  /** Secret in the Pub/Sub push URL for Play's real-time notifications (openssl rand -hex 24). */
+  GOOGLE_PLAY_RTDN_TOKEN: unsetIfEmpty(z.string().min(24).optional()),
   /** Who runs the service, as named in the privacy policy and terms (/legal/*). */
   LEGAL_OPERATOR: z.string().optional(),
   /** Contact address in the privacy policy, terms and account-deletion page. */
@@ -85,6 +114,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
         message: "set APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY together",
       },
     )
+    .refine((e) => !e.GOOGLE_PLAY_SERVICE_ACCOUNT || e.GOOGLE_PLAY_RTDN_TOKEN, {
+      path: ["GOOGLE_PLAY_RTDN_TOKEN"],
+      message: "set GOOGLE_PLAY_RTDN_TOKEN with GOOGLE_PLAY_SERVICE_ACCOUNT",
+    })
     .safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`);

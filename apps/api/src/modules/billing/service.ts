@@ -5,6 +5,8 @@ import { payments, plans, subscriptions } from "../../db/schema";
 import { emit } from "../../lib/events";
 import { ApiError, conflict } from "../../lib/http";
 import type { GatewayEvent, PaymentGateway } from "../../lib/payments";
+import type { StoreBilling } from "../../lib/stores";
+import { activeStoreOf } from "./store";
 
 /** End of the sponsor's paid time (latest active subscription), or null. */
 export async function paidUntil(db: Db | Tx, sponsorId: string): Promise<Date | null> {
@@ -40,8 +42,13 @@ export async function getBillingStatus(
   db: Db,
   gateway: PaymentGateway | null,
   sponsorId: string,
+  stores: StoreBilling | null = null,
 ): Promise<BillingStatus> {
-  const [endsAt, plan] = await Promise.all([paidUntil(db, sponsorId), activePlan(db)]);
+  const [endsAt, plan, managedBy] = await Promise.all([
+    paidUntil(db, sponsorId),
+    activePlan(db),
+    activeStoreOf(db, sponsorId),
+  ]);
   return {
     status: !endsAt ? "none" : endsAt > new Date() ? "active" : "expired",
     endsAt: endsAt?.toISOString() ?? null,
@@ -49,6 +56,15 @@ export async function getBillingStatus(
       ? { priceMinor: plan.priceMinor, currency: plan.currency, durationDays: plan.durationDays }
       : null,
     canPay: Boolean(gateway && plan),
+    store:
+      stores && (stores.apple || stores.google)
+        ? {
+            productId: stores.productId,
+            apple: Boolean(stores.apple),
+            google: Boolean(stores.google),
+          }
+        : null,
+    managedBy,
   };
 }
 

@@ -103,6 +103,11 @@ export const en: Messages = {
     failed: "Could not start sharing",
   },
   billing: {
+    storeTerms:
+      "Kafeel monthly subscription: {price} a month. It renews automatically each month until you cancel it in your {store} account settings, at least 24 hours before the period ends.",
+    restore: "Restore purchases",
+    manage: "Manage subscription",
+    storeError: "We could not confirm the purchase. Try “Restore purchases”.",
     title: "Subscription",
     active: "Your subscription is active",
     expired: "Your subscription has ended",

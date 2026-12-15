@@ -106,6 +106,11 @@ export const ak: Messages = {
     failed: "Yɛantumi amfi kyɛ no ase",
   },
   billing: {
+    storeTerms:
+      "Kafeel ɔsram biara ntoboa: {price} ɔsram biara. Ɛyɛ foforɔ ankasa ɔsram biara kosi sɛ wobɛtwa mu wɔ wo {store} akawnt nhyehyɛe mu, anyɛ yiye koraa nnɔnhwerew 24 ansa na bere no aba awieeɛ.",
+    restore: "San nneɛma a wotɔe no fa",
+    manage: "Hwɛ ntoboa no so",
+    storeError: "Yɛantumi anhyɛ adetɔ no mu den. Sɔ «San nneɛma a wotɔe no fa» hwɛ.",
     title: "Abɔnten tua",
     active: "Wo abɔnten tua no reyɛ adwuma",
     expired: "Wo abɔnten tua no aba awieɛ",

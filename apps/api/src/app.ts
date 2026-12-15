@@ -9,6 +9,7 @@ import type { AppleRevoker } from "./lib/apple-revoke";
 import type { FilesConfig } from "./lib/files";
 import type { ScreenRelay } from "./lib/livekit";
 import type { PaymentGateway } from "./lib/payments";
+import type { StoreBilling } from "./lib/stores";
 import type { Translator } from "./lib/translator";
 import { accountRoutes } from "./modules/account/routes";
 import { adminRoutes } from "./modules/admin/routes";
@@ -35,6 +36,8 @@ export type AppServices = {
   screen?: ScreenRelay | null;
   /** Subscription payments; null hides paying. `secret` signs sandbox checkout links. */
   billing?: { gateway: PaymentGateway | null; secret: string };
+  /** In-app subscriptions (App Store, Google Play); null turns them off. */
+  stores?: StoreBilling | null;
   /** Revokes Sign in with Apple tokens on account deletion; null skips it. */
   appleRevoke?: AppleRevoker | null;
 };
@@ -69,7 +72,13 @@ export function createApp(
     app.route("/v1/screen", screenRoutes(db, auth, services.screen ?? null));
     app.route(
       "/v1/billing",
-      billingRoutes(db, auth, services.billing?.gateway ?? null, services.billing?.secret ?? ""),
+      billingRoutes(
+        db,
+        auth,
+        services.billing?.gateway ?? null,
+        services.billing?.secret ?? "",
+        services.stores ?? null,
+      ),
     );
   }
 

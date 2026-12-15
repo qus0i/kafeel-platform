@@ -4,8 +4,10 @@ import { createApp } from "./app";
 import { createDb } from "./db/client";
 import { loadEnv } from "./env";
 import { startJobs } from "./jobs/boss";
+import { createAppleStore } from "./lib/apple-iap";
 import { createAppleRevoker } from "./lib/apple-revoke";
 import { filesConfig } from "./lib/files";
+import { createGooglePlay } from "./lib/google-play";
 import { createScreenRelay } from "./lib/livekit";
 import { createMailer } from "./lib/mailer";
 import { sandboxGateway } from "./lib/payments";
@@ -36,7 +38,30 @@ const appleRevoke =
         clientIds: env.APPLE_BUNDLE_IDS,
       })
     : null;
-const app = createApp(env, { db, auth, files, translator, screen, billing, appleRevoke });
+const stores = {
+  productId: env.STORE_PRODUCT_ID,
+  apple: env.APPLE_APP_ID
+    ? createAppleStore({ bundleId: env.APPLE_IAP_BUNDLE_ID, appAppleId: env.APPLE_APP_ID })
+    : null,
+  google:
+    env.GOOGLE_PLAY_SERVICE_ACCOUNT && env.GOOGLE_PLAY_RTDN_TOKEN
+      ? createGooglePlay({
+          packageName: env.GOOGLE_PLAY_PACKAGE,
+          serviceAccount: JSON.parse(env.GOOGLE_PLAY_SERVICE_ACCOUNT),
+          notificationToken: env.GOOGLE_PLAY_RTDN_TOKEN,
+        })
+      : null,
+};
+const app = createApp(env, {
+  db,
+  auth,
+  files,
+  translator,
+  screen,
+  billing,
+  appleRevoke,
+  stores,
+});
 watchLinkEnds(screen);
 if (env.NODE_ENV !== "test") startNotifications(db, { accessToken: env.EXPO_ACCESS_TOKEN });
 
