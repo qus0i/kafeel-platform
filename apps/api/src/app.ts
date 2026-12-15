@@ -5,6 +5,7 @@ import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import type { Db } from "./db/client";
 import type { Env } from "./env";
+import type { AppleRevoker } from "./lib/apple-revoke";
 import type { FilesConfig } from "./lib/files";
 import type { ScreenRelay } from "./lib/livekit";
 import type { PaymentGateway } from "./lib/payments";
@@ -34,6 +35,8 @@ export type AppServices = {
   screen?: ScreenRelay | null;
   /** Subscription payments; null hides paying. `secret` signs sandbox checkout links. */
   billing?: { gateway: PaymentGateway | null; secret: string };
+  /** Revokes Sign in with Apple tokens on account deletion; null skips it. */
+  appleRevoke?: AppleRevoker | null;
 };
 
 export function createApp(
@@ -55,7 +58,7 @@ export function createApp(
     const { db, auth } = services;
     // Better Auth: /api/auth/sign-up/email, /sign-in/email, /sign-out, /get-session, ...
     app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
-    app.route("/v1/account", accountRoutes(db, auth));
+    app.route("/v1/account", accountRoutes(db, auth, services.appleRevoke ?? null));
     app.route("/v1/links", linksRoutes(db, auth));
     app.route("/v1/admin", adminRoutes(db, auth));
     app.route("/v1/consent", consentRoutes(db, auth));

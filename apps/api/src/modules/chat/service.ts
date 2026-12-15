@@ -1,7 +1,13 @@
-import { CHAT_PAGE_SIZE, type ChatMessage, normalizeLocale } from "@kafeel/shared";
+import { CHAT_PAGE_SIZE, type ChatMessage, type ChatReport, normalizeLocale } from "@kafeel/shared";
 import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { chatMessages, chatTranslations, sponsorWorkerLinks, users } from "../../db/schema";
+import {
+  chatMessages,
+  chatReports,
+  chatTranslations,
+  sponsorWorkerLinks,
+  users,
+} from "../../db/schema";
 import { emit } from "../../lib/events";
 import { badRequest, notFound } from "../../lib/http";
 import type { Translator } from "../../lib/translator";
@@ -211,4 +217,96 @@ export async function sendMessage(
     forSender,
   });
   return forSender;
+}
+
+/**
+ * Reports a message the other side of the link sent (App Store 1.2, Google
+ * Play UGC). The text is copied into the report. Reporting the same message
+ * twice is a no-op.
+ */
+export async function reportMessage(
+  db: Db,
+  link: ChatLink,
+  reporterId: string,
+  messageId: string,
+  reason?: string,
+) {
+  const [message] = await db
+    .select()
+    .from(chatMessages)
+    .where(and(eq(chatMessages.id, messageId), eq(chatMessages.linkId, link.id)));
+  if (!message) throw notFound("message_not_found");
+  if (message.senderId === reporterId) throw badRequest("own_message");
+  await db
+    .insert(chatReports)
+    .values({
+      messageId,
+      reporterId,
+      reportedId: message.senderId,
+      body: message.body,
+      reason: reason || null,
+    })
+    .onConflictDoNothing();
+}
+
+/** Admin: reports, open ones first, newest first. */
+export async function listReports(db: Db): Promise<ChatReport[]> {
+  const rows = await db
+    .select()
+    .from(chatReports)
+    .orderBy(sql`${chatReports.status} = 'resolved'`, desc(chatReports.createdAt))
+    .limit(200);
+  const ids = [...new Set(rows.flatMap((r) => [r.reporterId, r.reportedId]))];
+  const people = ids.length
+    ? await db
+        .select({
+          id: users.id,
+          name: users.name,
+          role: users.role,
+          suspendedAt: users.suspendedAt,
+        })
+        .from(users)
+        .where(inArray(users.id, ids))
+    : [];
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const party = (id: string) => {
+    const p = byId.get(id);
+    return {
+      id,
+      name: p?.name ?? "",
+      role: p?.role === "worker" ? ("worker" as const) : ("sponsor" as const),
+      suspended: Boolean(p?.suspendedAt),
+    };
+  };
+  return rows.map((r) => ({
+    id: r.id,
+    body: r.body,
+    reason: r.reason,
+    status: r.status,
+    createdAt: r.createdAt.toISOString(),
+    reporter: party(r.reporterId),
+    reported: party(r.reportedId),
+  }));
+}
+
+/** Admin: marks a report handled. */
+export async function resolveReport(db: Db, id: string) {
+  const [row] = await db
+    .update(chatReports)
+    .set({ status: "resolved", resolvedAt: new Date() })
+    .where(eq(chatReports.id, id))
+    .returning({ id: chatReports.id });
+  if (!row) throw notFound("report_not_found");
+}
+
+/** Reports are kept one year (privacy policy), then deleted by the daily job. */
+export const REPORT_RETENTION_DAYS = 365;
+
+export async function purgeOldReports(db: Db, now = new Date()) {
+  const cutoff = new Date(now.getTime() - REPORT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  const deleted = await db
+    .delete(chatReports)
+    .where(lt(chatReports.createdAt, cutoff))
+    .returning({ id: chatReports.id });
+  return deleted.length;
 }

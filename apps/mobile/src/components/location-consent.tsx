@@ -79,6 +79,9 @@ export function LocationConsentSection() {
     <Card>
       <Title>{t.location.consentTitle}</Title>
       <Body>{format(t.location.consentBody, { sponsor })}</Body>
+      {/* Google Play's prominent disclosure for background location must say
+          "location" and "when the app is closed"; shown before the permission. */}
+      <Body bold>{t.location.backgroundNote}</Body>
       {denied ? <Muted>{t.location.permissionNeeded}</Muted> : null}
       <Button label={t.location.agree} onPress={() => void share(true)} busy={busy} />
     </Card>
