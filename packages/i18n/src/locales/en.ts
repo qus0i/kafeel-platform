@@ -32,6 +32,7 @@ export const en: Messages = {
     noSocialAccount: "No account uses this email. Create an account first",
     invalidLogin: "Wrong email, username or password",
     signIn: "Sign in",
+    signInHint: "Sign in to continue",
     signOut: "Sign out",
     email: "Email",
     password: "Password",
@@ -41,6 +42,7 @@ export const en: Messages = {
     tooManyAttempts: "Too many attempts, wait a minute and try again",
   },
   signUp: {
+    subtitle: "Create your account in a minute",
     username: "Username (optional)",
     usernameHint: "English letters, numbers, _ and ., at least 3",
     usernameTaken: "This username is taken, choose another",

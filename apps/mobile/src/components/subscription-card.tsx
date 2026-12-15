@@ -1,13 +1,14 @@
 import { type BillingStatus, checkoutResponseSchema, formatMinor } from "@kafeel/shared";
-import { colors } from "@kafeel/ui";
+import { colors, fonts, radius, spacing } from "@kafeel/ui";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { Linking, Platform, Text } from "react-native";
+import { Linking, Platform, StyleSheet, Text, View } from "react-native";
 import { API_URL, api } from "../lib/api";
 import { showMessage } from "../lib/dialog";
 import { format, formatDate, locale, t } from "../lib/i18n";
 import { useStoreSubscription } from "../lib/store-billing";
-import { Body, Button, Card, Muted, Row } from "./ui";
+import { Icon } from "./icon";
+import { Button, start } from "./ui";
 
 /**
  * Sponsor home: subscription status and the pay button (annex A-7). Paying
@@ -41,87 +42,141 @@ export function SubscriptionCard({
     }
   }
 
-  if (store.available) {
-    const storeName = Platform.OS === "ios" ? "App Store" : "Google Play";
-    return (
-      <Card>
-        <Body bold>
-          {s.status === "active"
-            ? t.billing.active
-            : s.status === "expired"
-              ? t.billing.expired
-              : t.billing.none}
-        </Body>
-        {s.status === "active" && s.endsAt ? (
-          <Muted>{format(t.billing.until, { date: formatDate(s.endsAt) })}</Muted>
-        ) : null}
-        {/* Apple 3.1.2: title, length and price, how it renews and how to cancel. */}
-        {store.price ? (
-          <Muted>{format(t.billing.storeTerms, { price: store.price, store: storeName })}</Muted>
-        ) : null}
-        {store.error ? <Muted>{t.billing.storeError}</Muted> : null}
-        {s.managedBy ? (
-          <Button label={t.billing.manage} kind="secondary" onPress={() => void store.manage()} />
-        ) : (
-          <Button
-            label={s.status === "active" ? t.billing.renew : t.billing.subscribe}
-            busy={store.busy}
-            onPress={() => void store.subscribe()}
-          />
-        )}
-        <Button
-          label={t.billing.restore}
-          kind="secondary"
-          busy={store.busy}
-          onPress={() => void store.restore()}
-        />
-        <Row>
-          {(["privacy", "terms"] as const).map((page) => (
-            <Text
-              key={page}
-              accessibilityRole="link"
-              style={{ color: colors.primary, textDecorationLine: "underline" }}
-              onPress={() =>
-                void Linking.openURL(`${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`)
-              }
-            >
-              {t.settings[page]}
-            </Text>
-          ))}
-        </Row>
-      </Card>
-    );
-  }
-
+  const active = s.status === "active";
+  const storeName = Platform.OS === "ios" ? "App Store" : "Google Play";
+  const subColor = !active && { color: colors.textMuted };
   return (
-    <Card>
-      <Body bold>
-        {s.status === "active"
-          ? t.billing.active
-          : s.status === "expired"
-            ? t.billing.expired
-            : t.billing.none}
-      </Body>
-      {s.status === "active" && s.endsAt ? (
-        <Muted>{format(t.billing.until, { date: formatDate(s.endsAt) })}</Muted>
-      ) : null}
-      {s.plan ? (
-        <Muted>
-          {format(t.billing.price, {
-            amount: formatMinor(s.plan.priceMinor, s.plan.currency),
-            currency: s.plan.currency,
-            days: String(s.plan.durationDays),
-          })}
-        </Muted>
-      ) : null}
-      {s.canPay ? (
-        <Button
-          label={s.status === "active" ? t.billing.renew : t.billing.subscribe}
-          kind={s.status === "active" ? "secondary" : "primary"}
-          busy={busy}
-          onPress={() => void pay()}
-        />
-      ) : null}
-    </Card>
+    <View style={[styles.card, !active && styles.inactive]}>
+      <View style={styles.glow} />
+      <View style={styles.head}>
+        <View style={[styles.icon, !active && { backgroundColor: colors.primarySoft }]}>
+          <Icon
+            name={active ? "shield" : "card"}
+            color={active ? colors.primaryText : colors.primary}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.title, !active && { color: colors.text }]}>
+            {active
+              ? t.billing.active
+              : s.status === "expired"
+                ? t.billing.expired
+                : t.billing.none}
+          </Text>
+          {active && s.endsAt ? (
+            <Text style={styles.sub}>
+              {format(t.billing.until, { date: formatDate(s.endsAt) })}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+      {store.available ? (
+        <>
+          {/* Apple 3.1.2: title, length and price, how it renews and how to cancel. */}
+          {store.price ? (
+            <Text style={[styles.sub, subColor]}>
+              {format(t.billing.storeTerms, { price: store.price, store: storeName })}
+            </Text>
+          ) : null}
+          {store.error ? <Text style={[styles.sub, subColor]}>{t.billing.storeError}</Text> : null}
+          {s.managedBy ? (
+            <Button label={t.billing.manage} kind="secondary" onPress={() => void store.manage()} />
+          ) : (
+            <Button
+              label={active ? t.billing.renew : t.billing.subscribe}
+              kind={active ? "secondary" : "primary"}
+              busy={store.busy}
+              onPress={() => void store.subscribe()}
+            />
+          )}
+          <Button
+            label={t.billing.restore}
+            kind="secondary"
+            busy={store.busy}
+            onPress={() => void store.restore()}
+          />
+          <View style={styles.links}>
+            {(["privacy", "terms"] as const).map((page) => (
+              <Text
+                key={page}
+                accessibilityRole="link"
+                style={[styles.link, active && { color: colors.primaryText }]}
+                onPress={() =>
+                  void Linking.openURL(
+                    `${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`,
+                  )
+                }
+              >
+                {t.settings[page]}
+              </Text>
+            ))}
+          </View>
+        </>
+      ) : (
+        <>
+          {s.plan ? (
+            <Text style={[styles.sub, subColor]}>
+              {format(t.billing.price, {
+                amount: formatMinor(s.plan.priceMinor, s.plan.currency),
+                currency: s.plan.currency,
+                days: String(s.plan.durationDays),
+              })}
+            </Text>
+          ) : null}
+          {s.canPay ? (
+            <Button
+              label={active ? t.billing.renew : t.billing.subscribe}
+              kind={active ? "secondary" : "primary"}
+              busy={busy}
+              onPress={() => void pay()}
+            />
+          ) : null}
+        </>
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    padding: spacing.lg - 4,
+    gap: spacing.md,
+    overflow: "hidden",
+  },
+  inactive: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  glow: {
+    position: "absolute",
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: colors.accent,
+    opacity: 0.22,
+    top: -70,
+    left: -50,
+  },
+  head: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  icon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: "rgba(255,255,255,0.16)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  links: { flexDirection: "row", gap: spacing.md },
+  link: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.primary,
+    textDecorationLine: "underline",
+  },
+  title: { fontFamily: fonts.bold, fontSize: 19, color: colors.primaryText, textAlign: start },
+  sub: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: "rgba(255,255,255,0.85)",
+    textAlign: start,
+  },
+});

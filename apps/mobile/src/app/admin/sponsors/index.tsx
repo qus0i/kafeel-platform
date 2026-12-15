@@ -1,10 +1,21 @@
 import { type AdminSponsor, adminSponsorListSchema, type SubscriptionStatus } from "@kafeel/shared";
-import { spacing } from "@kafeel/ui";
+import { colors, spacing } from "@kafeel/ui";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
 import { SponsorBadges } from "../../../components/status-badge";
-import { Body, Button, Card, Chip, ErrorView, Field, Loading, Muted } from "../../../components/ui";
+import {
+  Avatar,
+  Button,
+  Card,
+  Chip,
+  EmptyState,
+  ErrorView,
+  Field,
+  ListItem,
+  Loading,
+  Muted,
+} from "../../../components/ui";
 import { api } from "../../../lib/api";
 import { format, formatDate, rtl, t } from "../../../lib/i18n";
 
@@ -58,9 +69,15 @@ export default function SponsorsList() {
   }, [query, filter]);
 
   return (
-    <View style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}>
+    <View style={{ flex: 1, direction: rtl ? "rtl" : "ltr", backgroundColor: colors.background }}>
       <View style={{ padding: spacing.md, gap: spacing.sm }}>
-        <Field label={t.admin.list.search} value={q} onChangeText={setQ} autoCapitalize="none" />
+        <Field
+          label={t.admin.list.search}
+          icon="users"
+          value={q}
+          onChangeText={setQ}
+          autoCapitalize="none"
+        />
         <View style={{ flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" }}>
           {FILTERS.map((f) => (
             <Chip
@@ -81,7 +98,7 @@ export default function SponsorsList() {
           data={items}
           keyExtractor={(s) => s.id}
           contentContainerStyle={{ padding: spacing.md, paddingTop: 0, gap: spacing.sm }}
-          ListEmptyComponent={<Muted>{t.admin.list.empty}</Muted>}
+          ListEmptyComponent={<EmptyState icon="users" title={t.admin.list.empty} />}
           renderItem={({ item }) => <SponsorRow sponsor={item} />}
           ListFooterComponent={
             items.length < total ? (
@@ -105,8 +122,14 @@ function SponsorRow({ sponsor }: { sponsor: AdminSponsor }) {
     <Card
       onPress={() => router.push({ pathname: "/admin/sponsors/[id]", params: { id: sponsor.id } })}
     >
-      <Body bold>{sponsor.name}</Body>
-      <Muted>{sponsor.email}</Muted>
+      <View style={{ marginHorizontal: -spacing.md, marginTop: -spacing.sm }}>
+        <ListItem
+          leading={<Avatar name={sponsor.name} size={44} />}
+          title={sponsor.name}
+          subtitle={sponsor.email}
+          trailing={null}
+        />
+      </View>
       <SponsorBadges sponsor={sponsor} />
       <Muted>
         {format(t.admin.list.workerCount, { count: sponsor.workerCount })}

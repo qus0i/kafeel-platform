@@ -3,10 +3,23 @@ import {
   myLinksResponseSchema,
   salaryListResponseSchema,
 } from "@kafeel/shared";
+import { spacing } from "@kafeel/ui";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { View } from "react-native";
 import { SalaryList } from "../../../components/salary-list";
-import { Button, ErrorView, Loading, Muted, Screen, Title } from "../../../components/ui";
+import {
+  ActionTile,
+  Avatar,
+  Button,
+  Card,
+  ErrorView,
+  Heading,
+  Loading,
+  Muted,
+  Screen,
+  Title,
+} from "../../../components/ui";
 import { WorkerLocationCard } from "../../../components/worker-location-card";
 import { api, apiVoid } from "../../../lib/api";
 import { confirmDestructive, showMessage } from "../../../lib/dialog";
@@ -47,21 +60,37 @@ export default function WorkerDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: w.name }} />
-      <Title>{w.name}</Title>
-      <Muted>{format(t.links.linkedSince, { date: formatDate(w.linkedAt) })}</Muted>
-      <Button label={t.chat.open} onPress={() => router.push(`/sponsor/chat/${w.id}`)} />
-      <Button
-        label={t.screen.request}
-        kind="secondary"
-        onPress={() => router.push(`/sponsor/screen/${w.id}`)}
-      />
+      <Card>
+        <View style={{ alignItems: "center", gap: spacing.xs, paddingTop: spacing.sm }}>
+          <Avatar name={w.name} size={72} />
+          <Title>{w.name}</Title>
+          <Muted center>{format(t.links.linkedSince, { date: formatDate(w.linkedAt) })}</Muted>
+        </View>
+        <View style={{ flexDirection: "row", marginTop: spacing.sm }}>
+          <ActionTile
+            icon="chat"
+            label={t.chat.open}
+            onPress={() => router.push(`/sponsor/chat/${w.id}`)}
+          />
+          <ActionTile
+            icon="screen"
+            label={t.screen.title}
+            onPress={() => router.push(`/sponsor/screen/${w.id}`)}
+          />
+          <ActionTile
+            icon="money"
+            label={t.salary.add}
+            onPress={() => router.push(`/sponsor/salary/${w.id}`)}
+          />
+        </View>
+      </Card>
       <WorkerLocationCard workerId={w.id} />
-      <Title>{t.salary.title}</Title>
-      <Button label={t.salary.add} onPress={() => router.push(`/sponsor/salary/${w.id}`)} />
+      <Heading>{t.salary.title}</Heading>
       {salaries.status === "ok" ? <SalaryList records={salaries.data} /> : null}
       <Button
         label={t.links.unlink}
-        kind="danger"
+        kind="dangerSoft"
+        icon="close"
         busy={busy}
         onPress={() => confirmDestructive(t.links.unlinkConfirm, () => void unlink())}
       />

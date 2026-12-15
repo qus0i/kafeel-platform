@@ -4,7 +4,7 @@ import {
   chatMessageResponseSchema,
   chatPageSchema,
 } from "@kafeel/shared";
-import { colors, fonts, radius, spacing } from "@kafeel/ui";
+import { colors, fonts, spacing } from "@kafeel/ui";
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -25,6 +25,7 @@ import { useSession } from "../lib/auth";
 import { confirmDestructive, showMessage } from "../lib/dialog";
 import { formatDateTime, rtl, t } from "../lib/i18n";
 import { listen } from "../lib/realtime";
+import { Icon } from "./icon";
 import { Button, ErrorView, Loading, Muted, Screen } from "./ui";
 
 /**
@@ -216,6 +217,7 @@ export function Chat({ path }: { path: string }) {
           />
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={t.chat.send}
             onPress={() => void send()}
             disabled={!text.trim() || sending}
             style={[styles.send, { opacity: !text.trim() || sending ? 0.5 : 1 }]}
@@ -223,7 +225,7 @@ export function Chat({ path }: { path: string }) {
             {sending ? (
               <ActivityIndicator color={colors.primaryText} />
             ) : (
-              <Text style={styles.sendText}>{t.chat.send}</Text>
+              <Icon name="send" color={colors.primaryText} size={20} />
             )}
           </Pressable>
         </View>
@@ -291,12 +293,26 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     textAlign: "center",
     marginTop: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    lineHeight: 22,
   },
-  bubble: { maxWidth: "80%", padding: spacing.sm, borderRadius: radius.md, gap: 2 },
-  mine: { alignSelf: "flex-end", backgroundColor: colors.primary },
-  theirs: { alignSelf: "flex-start", backgroundColor: colors.surface },
-  text: { fontFamily: fonts.regular, fontSize: 16, color: colors.text },
-  meta: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
+  bubble: {
+    maxWidth: "80%",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    gap: 2,
+  },
+  mine: { alignSelf: "flex-end", backgroundColor: colors.primary, borderBottomEndRadius: 6 },
+  theirs: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderBottomStartRadius: 6,
+  },
+  text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.text },
+  meta: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted, opacity: 0.85 },
   toggle: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary },
   report: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
   note: {
@@ -311,28 +327,32 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     gap: spacing.sm,
     padding: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderColor: colors.border,
   },
   input: {
     flex: 1,
     maxHeight: 120,
-    minHeight: 44,
+    minHeight: 46,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    paddingVertical: 10,
+    borderRadius: 23,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
     fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.text,
     textAlign: rtl ? "right" : "left",
   },
   send: {
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.lg,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: colors.primary,
+    alignItems: "center",
     justifyContent: "center",
   },
-  sendText: { color: colors.primaryText, fontFamily: fonts.semibold },
 });

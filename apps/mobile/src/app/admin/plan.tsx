@@ -1,7 +1,16 @@
 import { formatMinor, parseToMinor, planResponseSchema, planSchema } from "@kafeel/shared";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { Button, ErrorView, Field, Loading, Muted, Screen } from "../../components/ui";
+import {
+  Button,
+  Card,
+  ErrorView,
+  Field,
+  FormMessage,
+  Loading,
+  Notice,
+  Screen,
+} from "../../components/ui";
 import { api } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { useQuery } from "../../lib/use-query";
@@ -60,23 +69,28 @@ export default function PlanScreen() {
 
   return (
     <Screen>
-      <Muted>{t.admin.planForm.intro}</Muted>
-      {!plan ? <Muted>{t.admin.planForm.notSet}</Muted> : null}
-      <Field
-        label={`${t.admin.planForm.price} (${currency})`}
-        value={price}
-        onChangeText={setPrice}
-        keyboardType="decimal-pad"
-        error={errors.price}
-      />
-      <Field
-        label={t.admin.planForm.durationDays}
-        value={days}
-        onChangeText={setDays}
-        keyboardType="number-pad"
-        error={errors.days}
-      />
-      {message ? <Muted>{message}</Muted> : null}
+      <Notice>{t.admin.planForm.intro}</Notice>
+      {!plan ? <Notice tone="warn">{t.admin.planForm.notSet}</Notice> : null}
+      <Card>
+        <Field
+          label={`${t.admin.planForm.price} (${currency})`}
+          icon="money"
+          value={price}
+          onChangeText={setPrice}
+          keyboardType="decimal-pad"
+          error={errors.price}
+        />
+        <Field
+          label={t.admin.planForm.durationDays}
+          value={days}
+          onChangeText={setDays}
+          keyboardType="number-pad"
+          error={errors.days}
+        />
+      </Card>
+      {message ? (
+        <FormMessage tone={message === t.common.saved ? "ok" : "danger"}>{message}</FormMessage>
+      ) : null}
       <Button label={t.common.save} onPress={() => void save()} busy={busy} />
     </Screen>
   );

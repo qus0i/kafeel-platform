@@ -1,8 +1,6 @@
-import { spacing } from "@kafeel/ui";
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
-import { Body, Button, Field, Muted, Screen, Title } from "../components/ui";
+import { AuthScreen, Button, Field, FormMessage, Notice } from "../components/ui";
 import { authClient } from "../lib/auth";
 import { showMessage } from "../lib/dialog";
 import { t } from "../lib/i18n";
@@ -58,60 +56,64 @@ export default function ForgotPassword() {
     );
 
   return (
-    <Screen>
-      <View style={{ gap: spacing.lg, paddingTop: spacing.xl * 2 }}>
-        <Title>{t.reset.title}</Title>
-        {sent ? (
-          <>
-            <Body>{t.reset.sent}</Body>
-            <Field
-              label={t.reset.code}
-              value={code}
-              onChangeText={setCode}
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              maxLength={6}
-            />
-            <Field
-              label={t.reset.newPassword}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="new-password"
-              placeholder={t.signUp.passwordHint}
-            />
-            {error ? <Muted>{error}</Muted> : null}
-            <Button
-              label={t.reset.save}
-              onPress={() => void save()}
-              busy={busy}
-              disabled={code.trim().length !== 6 || password.length < 8}
-            />
-            <Button label={t.verify.send} kind="secondary" onPress={() => void send()} />
-          </>
-        ) : (
-          <>
-            <Muted>{t.reset.help}</Muted>
-            <Field
-              label={t.auth.email}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              inputMode="email"
-            />
-            {error ? <Muted>{error}</Muted> : null}
-            <Button
-              label={t.reset.send}
-              onPress={() => void send()}
-              busy={busy}
-              disabled={!email.includes("@")}
-            />
-          </>
-        )}
-        <Button label={t.common.back} kind="secondary" onPress={() => router.replace("/sign-in")} />
-      </View>
-    </Screen>
+    <AuthScreen
+      title={t.reset.title}
+      subtitle={sent ? undefined : t.reset.help}
+      footer={
+        <Button label={t.common.back} kind="ghost" onPress={() => router.replace("/sign-in")} />
+      }
+    >
+      {sent ? (
+        <>
+          <Notice icon="mail">{t.reset.sent}</Notice>
+          <Field
+            label={t.reset.code}
+            icon="key"
+            value={code}
+            onChangeText={setCode}
+            keyboardType="number-pad"
+            autoComplete="one-time-code"
+            maxLength={6}
+          />
+          <Field
+            label={t.reset.newPassword}
+            icon="key"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="new-password"
+            placeholder={t.signUp.passwordHint}
+          />
+          {error ? <FormMessage>{error}</FormMessage> : null}
+          <Button
+            label={t.reset.save}
+            onPress={() => void save()}
+            busy={busy}
+            disabled={code.trim().length !== 6 || password.length < 8}
+          />
+          <Button label={t.verify.send} kind="ghost" onPress={() => void send()} />
+        </>
+      ) : (
+        <>
+          <Field
+            label={t.auth.email}
+            icon="mail"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            inputMode="email"
+          />
+          {error ? <FormMessage>{error}</FormMessage> : null}
+          <Button
+            label={t.reset.send}
+            onPress={() => void send()}
+            busy={busy}
+            disabled={!email.includes("@")}
+          />
+        </>
+      )}
+    </AuthScreen>
   );
 }

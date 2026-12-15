@@ -6,7 +6,7 @@ import { format, t } from "../lib/i18n";
 import { listen } from "../lib/realtime";
 import { acceptScreenShare, stopScreenShare, useScreenShare } from "../lib/screen-share";
 import { useQuery } from "../lib/use-query";
-import { Body, Button, Card, Muted, Row, Title } from "./ui";
+import { Body, Button, Card, Heading, Notice, Row } from "./ui";
 
 /**
  * Worker home: the sponsor's screen-share request with Accept / Decline
@@ -29,18 +29,20 @@ export function ScreenRequestSection() {
   if (share.status === "sharing") {
     return (
       <Card>
-        <Title>{t.screen.title}</Title>
-        <Body>{format(t.screen.sharing, { name: share.session.sponsorName })}</Body>
-        <Button label={t.screen.stop} kind="danger" onPress={() => void stopScreenShare()} />
+        <Notice tone="warn" icon="screen">
+          {format(t.screen.sharing, { name: share.session.sponsorName })}
+        </Notice>
+        <Button
+          icon="stop"
+          label={t.screen.stop}
+          kind="danger"
+          onPress={() => void stopScreenShare()}
+        />
       </Card>
     );
   }
   if (share.status === "starting") {
-    return (
-      <Card>
-        <Muted>{t.screen.connecting}</Muted>
-      </Card>
-    );
+    return <Notice icon="screen">{t.screen.connecting}</Notice>;
   }
   if (pending.status !== "ok" || !pending.data) return null;
   const request = pending.data;
@@ -66,11 +68,12 @@ export function ScreenRequestSection() {
 
   return (
     <Card>
-      <Title>{t.screen.requestTitle}</Title>
+      <Heading>{t.screen.requestTitle}</Heading>
       <Body>{format(t.screen.requestBody, { name: request.sponsorName })}</Body>
       <Row>
-        <Button label={t.screen.accept} onPress={() => void accept()} busy={busy} />
+        <Button grow label={t.screen.accept} onPress={() => void accept()} busy={busy} />
         <Button
+          grow
           label={t.screen.decline}
           kind="secondary"
           onPress={() => void decline()}

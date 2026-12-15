@@ -1,7 +1,7 @@
 import { consentResponseSchema } from "@kafeel/shared";
 import { useState } from "react";
 import { SettingsScreen } from "../../components/settings-screen";
-import { Button, Muted, Title } from "../../components/ui";
+import { Button, Card, Heading, Muted, Notice } from "../../components/ui";
 import { api } from "../../lib/api";
 import { confirmDestructive, showMessage } from "../../lib/dialog";
 import { format, formatDateTime, t } from "../../lib/i18n";
@@ -30,23 +30,24 @@ export default function WorkerSettings() {
     <SettingsScreen>
       {c?.sponsorName ? (
         <>
-          <Title>{t.location.title}</Title>
+          <Heading>{t.location.title}</Heading>
           {c.state === "granted" ? (
-            <>
-              <Muted>
+            <Card>
+              <Notice icon="pin">
                 {format(t.location.sharing, { sponsor: c.sponsorName })}
                 {c.updatedAt ? ` · ${formatDateTime(c.updatedAt)}` : ""}
-              </Muted>
+              </Notice>
               <Button
+                icon="stop"
                 label={t.location.stop}
-                kind="danger"
+                kind="dangerSoft"
                 busy={busy}
                 onPress={() => {
                   const linkId = c.linkId;
                   if (linkId) confirmDestructive(t.location.stopConfirm, () => void stop(linkId));
                 }}
               />
-            </>
+            </Card>
           ) : (
             <Muted>{t.location.notSharing}</Muted>
           )}

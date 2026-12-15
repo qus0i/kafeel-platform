@@ -37,6 +37,7 @@ export const rn: Messages = {
     noSocialAccount: "Nta konti iri kuri iyi meyili. Banza urema konti",
     invalidLogin: "Imeyili, izina canke ijambo ry'ibanga si vyo",
     signIn: "Injira",
+    signInHint: "Injira kugira ubandanye",
     signOut: "Sohoka",
     email: "Imeyili",
     password: "Ijambo ry'ibanga",
@@ -46,6 +47,7 @@ export const rn: Messages = {
     tooManyAttempts: "Wagerageje kenshi cane, rindira umunota umwe usubire",
   },
   signUp: {
+    subtitle: "Rema konti yawe mu munota umwe",
     username: "Izina ry'ukoresha (si ngombwa)",
     usernameHint: "Indome z'icongereza, ibiharuro, _ na . , nibura 3",
     usernameTaken: "Iri zina ryaramaze gufatwa, hitamwo iryindi",

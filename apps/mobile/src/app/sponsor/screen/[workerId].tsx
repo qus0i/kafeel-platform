@@ -9,7 +9,7 @@ import { type RemoteTrack, Room, RoomEvent, Track, type VideoTrack } from "livek
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { ScreenView } from "../../../components/screen-view";
-import { Body, Button, Loading, Muted, Screen } from "../../../components/ui";
+import { Button, EmptyState, Loading, Muted, Screen } from "../../../components/ui";
 import { ApiError, api, apiVoid } from "../../../lib/api";
 import { format, t } from "../../../lib/i18n";
 import { ensureLiveKit } from "../../../lib/livekit";
@@ -147,8 +147,11 @@ export default function SponsorScreenShare() {
   if (failed) {
     return (
       <Screen>
-        <Muted>{failed === "unavailable" ? t.screen.unavailable : t.common.error}</Muted>
-        <Button label={t.common.back} kind="secondary" onPress={() => router.back()} />
+        <EmptyState
+          icon="screen"
+          title={failed === "unavailable" ? t.screen.unavailable : t.common.error}
+          action={<Button label={t.common.back} kind="secondary" onPress={() => router.back()} />}
+        />
       </Screen>
     );
   }
@@ -166,7 +169,7 @@ export default function SponsorScreenShare() {
           </View>
         )}
         <View style={{ padding: spacing.md, backgroundColor: colors.background }}>
-          <Button label={t.screen.stop} kind="danger" onPress={() => void end()} />
+          <Button icon="stop" label={t.screen.stop} kind="danger" onPress={() => void end()} />
         </View>
       </View>
     );
@@ -182,12 +185,17 @@ export default function SponsorScreenShare() {
           : t.screen.ended;
   return (
     <Screen>
-      <Body>{message}</Body>
-      {session.status === "requested" ? (
-        <Button label={t.screen.cancel} kind="secondary" onPress={() => void end()} />
-      ) : (
-        <Button label={t.common.back} kind="secondary" onPress={() => router.back()} />
-      )}
+      <EmptyState
+        icon="screen"
+        title={message}
+        action={
+          session.status === "requested" ? (
+            <Button label={t.screen.cancel} kind="secondary" onPress={() => void end()} />
+          ) : (
+            <Button label={t.common.back} kind="secondary" onPress={() => router.back()} />
+          )
+        }
+      />
     </Screen>
   );
 }

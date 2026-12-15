@@ -1,6 +1,16 @@
 import { type ChatReport, chatReportListSchema } from "@kafeel/shared";
 import { useState } from "react";
-import { Body, Button, Card, ErrorView, Loading, Muted, Screen } from "../../components/ui";
+import {
+  Badge,
+  Body,
+  Button,
+  Card,
+  EmptyState,
+  ErrorView,
+  Loading,
+  Muted,
+  Screen,
+} from "../../components/ui";
 import { api, apiVoid } from "../../lib/api";
 import { confirmDestructive, showMessage } from "../../lib/dialog";
 import { format, formatDateTime, t } from "../../lib/i18n";
@@ -31,7 +41,9 @@ export default function Reports() {
 
   return (
     <Screen>
-      {reports.data.reports.length === 0 ? <Muted>{t.admin.reportsNone}</Muted> : null}
+      {reports.data.reports.length === 0 ? (
+        <EmptyState icon="shield" title={t.admin.reportsNone} />
+      ) : null}
       {reports.data.reports.map((r: ChatReport) => (
         <Card key={r.id}>
           <Muted>
@@ -42,7 +54,7 @@ export default function Reports() {
           {r.reported.suspended ? null : (
             <Button
               label={format(t.admin.reportSuspend, { name: r.reported.name })}
-              kind="secondary"
+              kind="dangerSoft"
               busy={busy === `s-${r.id}`}
               onPress={() =>
                 confirmDestructive(
@@ -59,7 +71,7 @@ export default function Reports() {
               onPress={() => void run(`r-${r.id}`, `/v1/admin/reports/${r.id}/resolve`)}
             />
           ) : (
-            <Muted>{t.admin.reportResolved}</Muted>
+            <Badge tone="ok" label={t.admin.reportResolved} />
           )}
         </Card>
       ))}

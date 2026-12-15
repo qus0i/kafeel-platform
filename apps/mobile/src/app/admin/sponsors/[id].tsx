@@ -1,16 +1,22 @@
 import { adminSponsorDetailSchema, formatMinor } from "@kafeel/shared";
+import { spacing } from "@kafeel/ui";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { View } from "react-native";
 import { z } from "zod";
 import { SponsorBadges } from "../../../components/status-badge";
 import {
-  Body,
+  Avatar,
   Button,
   Card,
+  EmptyState,
   ErrorView,
+  Heading,
+  InfoRow,
+  ListGroup,
+  ListItem,
   Loading,
   Muted,
-  Row,
   Screen,
   Title,
 } from "../../../components/ui";
@@ -56,62 +62,62 @@ export default function SponsorDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: s.name }} />
-      <Title>{s.name}</Title>
-      <Muted>{s.email}</Muted>
-      <SponsorBadges sponsor={s} />
-
       <Card>
-        <Row>
-          <Muted>{t.admin.detail.joined}</Muted>
-          <Body>{formatDate(s.createdAt)}</Body>
-        </Row>
-        <Row>
-          <Muted>{t.admin.detail.subscription}</Muted>
-          <Body>
-            {s.subscription.endsAt
+        <View style={{ alignItems: "center", gap: spacing.xs, paddingTop: spacing.sm }}>
+          <Avatar name={s.name} size={64} />
+          <Title>{s.name}</Title>
+          <Muted center>{s.email}</Muted>
+          <SponsorBadges sponsor={s} />
+        </View>
+        <InfoRow label={t.admin.detail.joined} value={formatDate(s.createdAt)} />
+        <InfoRow
+          label={t.admin.detail.subscription}
+          value={
+            s.subscription.endsAt
               ? format(
                   s.subscription.status === "active" ? t.admin.list.endsAt : t.admin.list.endedAt,
-                  {
-                    date: formatDate(s.subscription.endsAt),
-                  },
+                  { date: formatDate(s.subscription.endsAt) },
                 )
-              : t.admin.status.none}
-          </Body>
-        </Row>
+              : t.admin.status.none
+          }
+        />
       </Card>
 
-      <Title>{t.admin.detail.linkedWorkers}</Title>
+      <Heading>{t.admin.detail.linkedWorkers}</Heading>
       {s.workers.length === 0 ? (
-        <Muted>{t.admin.detail.noWorkers}</Muted>
+        <EmptyState icon="users" title={t.admin.detail.noWorkers} />
       ) : (
-        s.workers.map((w) => (
-          <Card key={w.id}>
-            <Row>
-              <Body>{w.name}</Body>
-              <Muted>{formatDate(w.linkedAt)}</Muted>
-            </Row>
-          </Card>
-        ))
+        <ListGroup>
+          {s.workers.map((w) => (
+            <ListItem
+              key={w.id}
+              leading={<Avatar name={w.name} size={40} />}
+              title={w.name}
+              subtitle={formatDate(w.linkedAt)}
+            />
+          ))}
+        </ListGroup>
       )}
 
-      <Title>{t.admin.detail.payments}</Title>
+      <Heading>{t.admin.detail.payments}</Heading>
       {s.payments.length === 0 ? (
-        <Muted>{t.admin.detail.noPayments}</Muted>
+        <EmptyState icon="card" title={t.admin.detail.noPayments} />
       ) : (
-        s.payments.map((p) => (
-          <Card key={p.id}>
-            <Row>
-              <Body bold>{`${formatMinor(p.amountMinor, p.currency)} ${p.currency}`}</Body>
-              <Muted>{t.admin.detail.paymentStatus[p.status]}</Muted>
-            </Row>
-            <Muted>{formatDate(p.paidAt ?? p.createdAt)}</Muted>
-          </Card>
-        ))
+        <ListGroup>
+          {s.payments.map((p) => (
+            <ListItem
+              key={p.id}
+              icon="card"
+              title={`${formatMinor(p.amountMinor, p.currency)} ${p.currency}`}
+              subtitle={`${t.admin.detail.paymentStatus[p.status]} · ${formatDate(p.paidAt ?? p.createdAt)}`}
+            />
+          ))}
+        </ListGroup>
       )}
 
       <Button
         label={s.suspended ? t.admin.detail.activate : t.admin.detail.suspend}
-        kind={s.suspended ? "primary" : "danger"}
+        kind={s.suspended ? "primary" : "dangerSoft"}
         busy={busy}
         onPress={confirmToggle}
       />

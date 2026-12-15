@@ -1,9 +1,7 @@
-import { spacing } from "@kafeel/ui";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
 import { SocialButtons } from "../components/social-buttons";
-import { Button, Field, Muted, Screen, Title } from "../components/ui";
+import { AuthScreen, Button, Field, FormMessage } from "../components/ui";
 import { authClient, signInErrorKey, useSession } from "../lib/auth";
 import { t } from "../lib/i18n";
 import { roleFitsApp, variant } from "../lib/variant";
@@ -50,50 +48,56 @@ export default function SignIn() {
   }
 
   return (
-    <Screen>
-      <View style={{ gap: spacing.lg, paddingTop: spacing.xl * 2 }}>
-        <Title>{t.app[variant]}</Title>
-        <Field
-          label={t.auth.identifier}
-          value={login}
-          onChangeText={setLogin}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="username"
-          keyboardType="email-address"
-        />
-        <Field
-          label={t.auth.password}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="current-password"
-          onSubmitEditing={() => void submit()}
-        />
-        {error ? <Muted>{error}</Muted> : null}
-        <Button
-          label={t.auth.signIn}
-          onPress={() => void submit()}
-          busy={busy}
-          disabled={!login.trim() || !password}
-        />
-        <Button
-          label={t.auth.forgotPassword}
-          kind="secondary"
-          onPress={() => router.push("/forgot-password")}
-        />
-        <SocialButtons signUp={false} />
-        {variant === "sponsor" ? (
-          <Button
-            label={t.signUp.noAccount}
-            kind="secondary"
-            onPress={() => router.push("/sign-up")}
-          />
-        ) : null}
-        {variant === "worker" ? (
-          <Button label={t.join.haveCode} kind="secondary" onPress={() => router.push("/join")} />
-        ) : null}
-      </View>
-    </Screen>
+    <AuthScreen
+      title={t.home.welcome}
+      subtitle={t.auth.signInHint}
+      footer={
+        <>
+          <SocialButtons signUp={false} />
+          {variant === "sponsor" ? (
+            <Button
+              label={t.signUp.noAccount}
+              kind="ghost"
+              onPress={() => router.push("/sign-up")}
+            />
+          ) : null}
+          {variant === "worker" ? (
+            <Button label={t.join.haveCode} kind="ghost" onPress={() => router.push("/join")} />
+          ) : null}
+        </>
+      }
+    >
+      <Field
+        label={t.auth.identifier}
+        icon="user"
+        value={login}
+        onChangeText={setLogin}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+        keyboardType="email-address"
+      />
+      <Field
+        label={t.auth.password}
+        icon="key"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="current-password"
+        onSubmitEditing={() => void submit()}
+      />
+      {error ? <FormMessage>{error}</FormMessage> : null}
+      <Button
+        label={t.auth.signIn}
+        onPress={() => void submit()}
+        busy={busy}
+        disabled={!login.trim() || !password}
+      />
+      <Button
+        label={t.auth.forgotPassword}
+        kind="ghost"
+        onPress={() => router.push("/forgot-password")}
+      />
+    </AuthScreen>
   );
 }

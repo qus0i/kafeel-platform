@@ -1,8 +1,6 @@
-import { spacing } from "@kafeel/ui";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
-import { Button, Field, Muted, Screen, Title } from "../components/ui";
+import { AuthScreen, Button, Field } from "../components/ui";
 import { authClient, useSession } from "../lib/auth";
 import { showMessage } from "../lib/dialog";
 import { format, t } from "../lib/i18n";
@@ -46,28 +44,28 @@ export default function VerifyEmail() {
   }
 
   return (
-    <Screen>
-      <View style={{ gap: spacing.lg, paddingTop: spacing.xl * 2 }}>
-        <Title>{t.verify.title}</Title>
-        <Muted>{format(t.verify.help, { email })}</Muted>
-        <Field
-          label={t.reset.code}
-          value={code}
-          onChangeText={setCode}
-          keyboardType="number-pad"
-          autoComplete="one-time-code"
-          maxLength={6}
-          error={error}
-        />
-        <Button
-          label={t.verify.confirm}
-          onPress={() => void confirm()}
-          busy={busy}
-          disabled={code.trim().length !== 6}
-        />
-        <Button label={t.verify.send} kind="secondary" onPress={() => void resend()} />
-        <Button label={t.common.back} kind="secondary" onPress={() => router.back()} />
-      </View>
-    </Screen>
+    <AuthScreen
+      title={t.verify.title}
+      subtitle={format(t.verify.help, { email })}
+      footer={<Button label={t.common.back} kind="ghost" onPress={() => router.back()} />}
+    >
+      <Field
+        label={t.reset.code}
+        icon="key"
+        value={code}
+        onChangeText={setCode}
+        keyboardType="number-pad"
+        autoComplete="one-time-code"
+        maxLength={6}
+        error={error}
+      />
+      <Button
+        label={t.verify.confirm}
+        onPress={() => void confirm()}
+        busy={busy}
+        disabled={code.trim().length !== 6}
+      />
+      <Button label={t.verify.send} kind="ghost" onPress={() => void resend()} />
+    </AuthScreen>
   );
 }

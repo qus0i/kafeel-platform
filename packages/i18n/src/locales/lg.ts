@@ -37,6 +37,7 @@ export const lg: Messages = {
     noSocialAccount: "Tewali akawunti na email eno. Sooka okole akawunti",
     invalidLogin: "Email, erinnya oba ekigambo eky'ekyama si kituufu",
     signIn: "Yingira",
+    signInHint: "Yingira okugenda mu maaso",
     signOut: "Fuluma",
     email: "Imeeyili",
     password: "Ekigambo ky'ekyama",
@@ -46,6 +47,7 @@ export const lg: Messages = {
     tooManyAttempts: "Ogezezzaako emirundi mingi, linda eddakiika emu oddemu",
   },
   signUp: {
+    subtitle: "Kola akawunti yo mu dakiika emu",
     username: "Erinnya ly'okukozesa (si kya tteeka)",
     usernameHint: "Ennukuta z'Olungereza, ennamba, _ ne . , waakiri 3",
     usernameTaken: "Erinnya lino lyatwalibwa dda, londa eddala",
