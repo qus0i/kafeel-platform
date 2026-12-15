@@ -7,7 +7,6 @@
     "dev": "expo start --clear",
     "start:sponsor": "cross-env APP_VARIANT=sponsor expo start --clear",
     "start:worker": "cross-env APP_VARIANT=worker expo start --clear",
-    "start:admin": "cross-env APP_VARIANT=admin expo start --clear",
     "typecheck": "tsc --noEmit",
     "doctor": "expo-doctor",
     "web": "expo start --web"

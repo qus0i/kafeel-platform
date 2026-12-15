@@ -2,7 +2,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import { Platform } from "react-native";
 import { authClient } from "./auth";
 import { locale } from "./i18n";
-import { variant } from "./variant";
+import { roleFitsApp, variant } from "./variant";
 
 export type SocialProvider = "google" | "apple";
 export type SocialResult = "ok" | "cancelled" | "noAccount" | "wrongApp" | "failed";
@@ -13,7 +13,6 @@ export type SocialResult = "ok" | "cancelled" | "noAccount" | "wrongApp" | "fail
  * password-only, and the server refuses Google/Apple for admin accounts.
  */
 export function socialProviders(): SocialProvider[] {
-  if (variant === "admin") return [];
   return Platform.OS === "ios" && variant === "sponsor" ? ["apple", "google"] : ["google"];
 }
 
@@ -82,7 +81,8 @@ async function checkRole(): Promise<SocialResult> {
   const session = await authClient.getSession();
   const user = session.data?.user;
   if (!user) return "cancelled";
-  if (user.role !== variant) {
+  // Admin accounts are password-only; the server refuses Google/Apple for them.
+  if (!roleFitsApp(user.role) || user.role === "admin") {
     await authClient.signOut();
     return "wrongApp";
   }

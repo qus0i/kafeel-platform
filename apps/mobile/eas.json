@@ -27,14 +27,6 @@
         "buildType": "apk"
       }
     },
-    "admin-development": {
-      "extends": "base",
-      "developmentClient": true,
-      "distribution": "internal",
-      "env": {
-        "APP_VARIANT": "admin"
-      }
-    },
     "sponsor-preview": {
       "extends": "base",
       "distribution": "internal",
@@ -77,27 +69,6 @@
       },
       "env": {
         "APP_VARIANT": "worker"
-      },
-      "environment": "production"
-    },
-    "admin-preview": {
-      "extends": "base",
-      "distribution": "internal",
-      "channel": "preview",
-      "env": {
-        "APP_VARIANT": "admin"
-      },
-      "environment": "preview",
-      "android": {
-        "buildType": "apk"
-      }
-    },
-    "admin-production": {
-      "extends": "base",
-      "channel": "production",
-      "autoIncrement": true,
-      "env": {
-        "APP_VARIANT": "admin"
       },
       "environment": "production"
     }

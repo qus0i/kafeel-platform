@@ -2,7 +2,7 @@ import { Stack } from "expo-router";
 import { RoleStack } from "../../components/role-layout";
 import { t } from "../../lib/i18n";
 
-/** Admin screens exist only in the admin build and only for admin accounts. */
+/** Admin screens: in the sponsor app, for admin accounts only (no separate admin app). */
 export default function AdminLayout() {
   return (
     <RoleStack only="admin">
