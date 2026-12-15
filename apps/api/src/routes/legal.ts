@@ -80,7 +80,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
           p: [
             "بيانات الحساب: الاسم، والبريد الإلكتروني، واسم المستخدم إن وُجد، ولغة التطبيق. تُحفظ كلمة المرور مشفّرة ولا يمكن لأحد قراءتها. عند الدخول بحساب Google أو Apple نستلم الاسم والبريد الإلكتروني فقط.",
             "الاشتراك: حالة اشتراك الكفيل وسجل مدفوعاته. بيانات البطاقة تُدخل في صفحة بوابة الدفع مباشرة ولا تصل إلينا.",
-            "الموقع (تطبيق العاملة فقط): بعد موافقة العاملة الصريحة فقط، يرسل التطبيق موقعها مرة كل 4 ساعات، ويظهر إشعار دائم ما دامت المشاركة فعّالة. يرى الكفيل المرتبط بها آخر موقع ووقته فقط، ولا يراه أحد غيره.",
+            "الموقع (تطبيق العاملة فقط): بعد موافقة العاملة الصريحة فقط، يجمع التطبيق موقعها في الخلفية، حتى عندما يكون التطبيق مغلقاً أو غير مستخدَم، ويرسله مرة كل 4 ساعات، ويظهر إشعار دائم ما دامت المشاركة فعّالة. يرى الكفيل المرتبط بها آخر موقع ووقته فقط، ولا يراه أحد غيره.",
             "الرواتب: ما يسجّله الكفيل من المبلغ والشهر وتاريخ الدفع وصورة الوصل. تراه العاملة المرتبطة به.",
             "المحادثة: نصوص الرسائل بين الكفيل والعاملة وترجمتها الآلية.",
             "مشاركة الشاشة: تُبثّ مباشرة فقط بعد موافقة العاملة على كل طلب، ولا تُسجَّل ولا تُحفظ.",
@@ -92,19 +92,20 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
           h: "كيف نستخدمها",
           p: [
             "نستخدم البيانات لتشغيل الخدمة فقط: ربط الكفيل بالعاملة، وعرض الموقع والرواتب والمحادثة، وإرسال الإشعارات ورموز التحقق، وإدارة الاشتراك. لا نبيع البيانات ولا نستخدمها للإعلانات.",
-            "مدير المنصة يرى عدد المشتركين وحالة الاشتراكات والمدفوعات فقط، ولا يطّلع على مواقع العاملات أو المحادثات أو جلسات الشاشة.",
+            "مدير المنصة يرى عدد المشتركين وحالة الاشتراكات والمدفوعات فقط، ولا يطّلع على مواقع العاملات أو المحادثات أو جلسات الشاشة. الاستثناء الوحيد: الرسالة التي يبلّغ عنها أحد الطرفين، فيرى المدير نصّها لمراجعة البلاغ.",
           ],
         },
         {
           h: "الجهات التي تعالج البيانات نيابة عنا",
           p: [
-            "استضافة الخادم وقاعدة البيانات (Contabo، أوروبا)، وتخزين صور الوصولات (Cloudflare R2)، وإرسال رموز التحقق بالبريد (Resend)، والإشعارات (Expo وGoogle Firebase وApple)، والترجمة الآلية للمحادثة (Microsoft Azure Translator وGoogle Cloud Translation)، وبوابة الدفع لتحصيل الاشتراكات. تُرسل لهذه الجهات البيانات اللازمة لعملها فقط.",
+            "استضافة الخادم وقاعدة البيانات (Contabo، أوروبا)، وتخزين صور الوصولات (Cloudflare R2)، وإرسال رموز التحقق بالبريد (Resend)، والإشعارات (Expo وGoogle Firebase وApple)، والترجمة الآلية للمحادثة (Microsoft Azure Translator وGoogle Cloud Translation)، وبوابة الدفع لتحصيل الاشتراكات. تُرسل لهذه الجهات البيانات اللازمة لعملها فقط، وتلتزم بحماية للبيانات مساوية لما في هذه السياسة على الأقل. لا نشارك البيانات مع أي جهة لأغراض الإعلان.",
           ],
         },
         {
           h: "مدة الاحتفاظ",
           p: [
             "الموقع: يُحذف تلقائياً بعد 30 يوماً، وفوراً عند سحب الموافقة أو فك الارتباط أو حذف الحساب.",
+            "الرسائل المُبلّغ عنها: يُحفظ نصّها مع البلاغ سنة واحدة ثم يُحذف.",
             "المحادثة: تُحذف عند فك الارتباط أو حذف الحساب.",
             "الرواتب وصور الوصولات: تُحفظ سنتين من تاريخ تسجيلها، ثم تُحذف تلقائياً.",
             "سجل الموافقات على مشاركة الموقع وسحبها: يُحفظ كإثبات للموافقة.",
@@ -146,7 +147,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
           p: [
             "Account: name, email, optional username and app language. Passwords are stored hashed and cannot be read by anyone. With Google or Apple sign-in we receive only your name and email.",
             "Subscription: the sponsor's subscription status and payment history. Card details are entered on the payment gateway's page and never reach us.",
-            "Location (worker app only): only after the worker's explicit consent, the app sends her location once every 4 hours and shows a permanent notification while sharing is on. Only the linked sponsor sees the latest location and its time.",
+            "Location (worker app only): only after the worker's explicit consent, the app collects her location in the background, even when the app is closed or not in use, and sends it once every 4 hours; it shows a permanent notification while sharing is on. Only the linked sponsor sees the latest location and its time.",
             "Salaries: amount, month, payment date and receipt photo recorded by the sponsor, visible to the linked worker.",
             "Chat: messages between sponsor and worker and their machine translations.",
             "Screen sharing: streamed live only after the worker accepts each request; never recorded or stored.",
@@ -158,19 +159,20 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
           h: "How we use it",
           p: [
             "Only to run the service: linking sponsor and worker, showing location, salaries and chat, sending notifications and verification codes, and managing subscriptions. We do not sell data or use it for advertising.",
-            "The platform admin sees subscriber numbers, subscription status and payments only, never workers' locations, chats or screen sessions.",
+            "The platform admin sees subscriber numbers, subscription status and payments only, never workers' locations, chats or screen sessions. The one exception: a message that either side reports, whose text the admin sees to review the report.",
           ],
         },
         {
           h: "Service providers",
           p: [
-            "Server and database hosting (Contabo, Europe), receipt photo storage (Cloudflare R2), verification emails (Resend), push notifications (Expo, Google Firebase, Apple), chat machine translation (Microsoft Azure Translator, Google Cloud Translation) and the payment gateway for subscriptions. Each receives only the data it needs.",
+            "Server and database hosting (Contabo, Europe), receipt photo storage (Cloudflare R2), verification emails (Resend), push notifications (Expo, Google Firebase, Apple), chat machine translation (Microsoft Azure Translator, Google Cloud Translation) and the payment gateway for subscriptions. Each receives only the data it needs and provides at least the same protection of the data as this policy. We share no data with anyone for advertising.",
           ],
         },
         {
           h: "How long we keep it",
           p: [
             "Location: deleted automatically after 30 days, and immediately when consent is withdrawn, the link ends or the account is deleted.",
+            "Reported messages: the reported text is kept with the report for one year, then deleted.",
             "Chat: deleted when the link ends or the account is deleted.",
             "Salary records and receipts: kept two years from when they were recorded, then deleted automatically.",
             "The log of location consents and withdrawals is kept as proof of consent.",
@@ -239,7 +241,9 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "الاستخدام المقبول",
           p: [
-            "يُمنع إساءة استخدام الخدمة، أو محاولة الوصول إلى بيانات غير مسموحة، أو إرسال محتوى مسيء أو مخالف للقانون. يحق لنا إيقاف أي حساب يخالف هذه الشروط.",
+            "يُمنع إساءة استخدام الخدمة، أو محاولة الوصول إلى بيانات غير مسموحة، أو إرسال محتوى مسيء أو مخالف للقانون. لا نتسامح مطلقاً مع المحتوى المسيء أو المستخدمين المسيئين.",
+            "يمكن لكل طرف الإبلاغ عن أي رسالة من المحادثة (زر «إبلاغ» تحت الرسالة)، ونراجع البلاغات خلال 24 ساعة ونحذف المحتوى المخالف ونوقف حساب من أرسله. ولإيقاف التواصل مع الطرف الآخر نهائياً يمكن فك الارتباط في أي وقت.",
+            "يحق لنا إيقاف أي حساب يخالف هذه الشروط.",
           ],
         },
         {
@@ -289,7 +293,9 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Acceptable use",
           p: [
-            "Do not misuse the service, try to reach data you are not allowed to see, or send abusive or unlawful content. We may suspend accounts that break these terms.",
+            "Do not misuse the service, try to reach data you are not allowed to see, or send abusive or unlawful content. There is zero tolerance for objectionable content or abusive users.",
+            "Either side can report any chat message (the “Report” button under it). We review reports within 24 hours, remove offending content and suspend the account that sent it. To stop all contact with the other side, either side can end the link at any time.",
+            "We may suspend accounts that break these terms.",
           ],
         },
         {

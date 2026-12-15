@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { AndroidConfig, type ConfigPlugin, withAndroidManifest } from "expo/config-plugins";
 
 /**
  * One codebase, three apps. APP_VARIANT is set at build time (eas.json) or
@@ -41,6 +42,25 @@ const CALL_PERMISSIONS = [
   "android.permission.BLUETOOTH_ADMIN",
 ];
 
+/**
+ * Google Play / Play Protect "Stalkerware" policy: an app that sends one
+ * person's location (or screen) to another person must declare itself as a
+ * monitoring tool. The worker is the sponsor's employee, so the category is
+ * enterprise_management. The other rules of that policy are met in the app:
+ * consent first, a persistent notification while location sharing is on, its
+ * own icon, and the monitoring stated in the description.
+ */
+const withMonitoringToolFlag: ConfigPlugin = (config) =>
+  withAndroidManifest(config, (c) => {
+    const app = AndroidConfig.Manifest.getMainApplicationOrThrow(c.modResults);
+    AndroidConfig.Manifest.addMetaDataItemToMainApplication(
+      app,
+      "android.content.isMonitoringTool",
+      "enterprise_management",
+    );
+    return c;
+  });
+
 function readVariant(): Variant {
   const v = process.env.APP_VARIANT ?? "sponsor";
   if (!(v in VARIANTS)) {
@@ -54,7 +74,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const v = VARIANTS[variant];
   const projectId = process.env.EAS_PROJECT_ID || EAS_PROJECT_IDS[variant];
 
-  return {
+  const expo: ExpoConfig = {
     ...config,
     name: v.name,
     slug: `kafeel-${variant}`,
@@ -89,6 +109,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // location. Camera stays only in the sponsor app (receipt photos).
       blockedPermissions: [
         ...CALL_PERMISSIONS,
+        // Added by Expo's template for the dev menu overlay; no app draws over
+        // other apps, and Play reviews this special permission.
+        "android.permission.SYSTEM_ALERT_WINDOW",
         ...(variant === "worker" ? [] : LOCATION_PERMISSIONS),
         ...(variant === "sponsor" ? [] : ["android.permission.CAMERA"]),
       ],
@@ -167,4 +190,5 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supportsRTL: true,
     },
   };
+  return variant === "worker" ? withMonitoringToolFlag(expo) : expo;
 };

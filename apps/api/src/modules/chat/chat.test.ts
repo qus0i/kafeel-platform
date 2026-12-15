@@ -197,4 +197,63 @@ describeDb("chat", () => {
     const read = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
     expect(read.status).toBe(404);
   });
+
+  it("either side reports the other's message; the admin sees and resolves it, even after the link ends", async () => {
+    const { sponsor, worker } = await pair("Reporter");
+    const sent = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+      body: { body: "رسالة مسيئة" },
+    });
+    const id = sent.body.message.id;
+
+    // Own message: refused. Someone else's chat: not found.
+    const own = await t.call("POST", `/v1/chat/workers/${worker.id}/messages/${id}/report`, {
+      cookie: sponsor.cookie,
+      body: {},
+    });
+    expect(own.status).toBe(400);
+    const stranger = await t.signUp("Stranger Sponsor");
+    const other = await t.call("POST", `/v1/chat/workers/${worker.id}/messages/${id}/report`, {
+      cookie: stranger.cookie,
+      body: {},
+    });
+    expect(other.status).toBe(404);
+
+    for (let i = 0; i < 2; i++) {
+      const res = await t.call("POST", `/v1/chat/mine/messages/${id}/report`, {
+        cookie: worker.cookie,
+        body: { reason: "insult" },
+      });
+      expect(res.status).toBe(204);
+    }
+
+    // Users cannot read reports.
+    const denied = await t.call("GET", "/v1/admin/reports", { cookie: worker.cookie });
+    expect(denied.status).toBe(403);
+
+    // Ending the link deletes the chat, the report keeps the text.
+    const links = await t.call("GET", "/v1/links", { cookie: worker.cookie });
+    await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, { cookie: worker.cookie });
+
+    const admin = await t.makeAdmin();
+    const list = await t.call("GET", "/v1/admin/reports", { cookie: admin.cookie });
+    const mine = list.body.reports.filter(
+      (r: { reporter: { id: string } }) => r.reporter.id === worker.id,
+    );
+    expect(mine).toHaveLength(1);
+    expect(mine[0]).toMatchObject({
+      body: "رسالة مسيئة",
+      reason: "insult",
+      status: "open",
+      reported: { id: sponsor.id, role: "sponsor", suspended: false },
+    });
+    const done = await t.call("POST", `/v1/admin/reports/${mine[0].id}/resolve`, {
+      cookie: admin.cookie,
+    });
+    expect(done.status).toBe(204);
+    const after = await t.call("GET", "/v1/admin/reports", { cookie: admin.cookie });
+    expect(after.body.reports.find((r: { id: string }) => r.id === mine[0].id).status).toBe(
+      "resolved",
+    );
+  });
 });

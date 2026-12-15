@@ -37,6 +37,14 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   /** Sign in with Apple from the iOS app: the bundle ids whose Apple tokens are accepted. */
   APPLE_BUNDLE_IDS: csv,
+  /**
+   * "Sign in with Apple" key (Apple Developer > Keys), used to revoke a user's
+   * Apple tokens when they delete their account. All three or none.
+   */
+  APPLE_TEAM_ID: z.string().optional(),
+  APPLE_KEY_ID: z.string().optional(),
+  /** The .p8 key's PEM text; newlines may be written as \n. */
+  APPLE_PRIVATE_KEY: z.string().optional(),
   /** Chat translation: Azure Translator for most languages ... */
   AZURE_TRANSLATOR_KEY: z.string().optional(),
   /** ... with the resource's region (e.g. westeurope) for regional resources. */
@@ -68,6 +76,15 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       path: ["BILLING_GATEWAY"],
       message: "the sandbox gateway cannot run in production",
     })
+    .refine(
+      (e) =>
+        [e.APPLE_TEAM_ID, e.APPLE_KEY_ID, e.APPLE_PRIVATE_KEY].every(Boolean) ||
+        ![e.APPLE_TEAM_ID, e.APPLE_KEY_ID, e.APPLE_PRIVATE_KEY].some(Boolean),
+      {
+        path: ["APPLE_KEY_ID"],
+        message: "set APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY together",
+      },
+    )
     .safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`);

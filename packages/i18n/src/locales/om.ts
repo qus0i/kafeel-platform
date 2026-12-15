@@ -72,6 +72,11 @@ export const om: Messages = {
     accept: "Affeerraa fudhadhu",
   },
   chat: {
+    report: "Gabaasi",
+    reportConfirm:
+      "Ergaa kana garee Kafeel'tti gabaasuu barbaaddaa? Gabaasawwan sa'aatii 24 keessatti ilaalla. Quunnamtii guutummaatti dhaabuuf, walitti hidhamiinsa addaan kutuus dandeessa.",
+    reported: "Galatoomi. Ergaan gabaafameera, ni ilaalla.",
+    providerNote: "Ergaawwan tajaajila hiikkaa Microsoft ykn Google'n ofumaan hiikamu.",
     title: "Haasaa",
     open: "Haasaa",
     placeholder: "Ergaa barreessi…",
@@ -196,6 +201,8 @@ export const om: Messages = {
     worker: "Seenaa mindaa keetii",
   },
   location: {
+    backgroundNote:
+      "Kafeel bakka jirtu duubaan walitti qaba, yeroo appiin cufamee ykn hojii irra hin oolle illee, sa'aatii 4 keessatti al tokko abbaa hojii keetti agarsiisuuf.",
     consentTitle: "Bakka jirtu qooduu",
     consentBody:
       "Hojjechiisaan kee ({sponsor}) sa'aatii 4 keessatti al tokko bakka jirtu beekuu barbaada. Bakka dhumaa galmaa'e fi yeroo isaa kan argu hojjechiisaa kee qofa; namni biraa hin argu. Odeeffannoon kun guyyaa 30 booda ni haqama. Bakka kee qooduu yeroo barbaadde Qindaa'ina keessaa dhaabuu dandeessa. Iskiriinii kee irraa wanti tokkollee hin waraabamu; iskiriinii qooduunis gaaffii hunda irratti «Walii gala» yoo tuqxe qofa jalqaba, yeroo barbaaddettis dhaabuu dandeessa.",

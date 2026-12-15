@@ -10,6 +10,7 @@ import { locale, setLocale, t } from "../lib/i18n";
 import { stopSharingOnPhone } from "../lib/location-sharing";
 import { unregisterPush } from "../lib/push";
 import { stopScreenShare } from "../lib/screen-share";
+import { appleCodeForDeletion } from "../lib/social-sign-in";
 import { variant } from "../lib/variant";
 import { Icon } from "./icon";
 import { Avatar, Button, Card, Heading, ListGroup, ListItem, Screen } from "./ui";
@@ -39,7 +40,13 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
       await stopSharingOnPhone().catch(() => undefined);
       await stopScreenShare().catch(() => undefined);
       await unregisterPush().catch(() => undefined);
-      await apiVoid("/v1/account", { method: "DELETE", body: { confirm: true } });
+      // Apple's rule: an account made with Sign in with Apple has its Apple
+      // tokens revoked on deletion; this asks Apple for a fresh code to do that.
+      const appleAuthorizationCode = await appleCodeForDeletion();
+      await apiVoid("/v1/account", {
+        method: "DELETE",
+        body: { confirm: true, ...(appleAuthorizationCode ? { appleAuthorizationCode } : {}) },
+      });
     } catch {
       return showMessage(t.common.error);
     }

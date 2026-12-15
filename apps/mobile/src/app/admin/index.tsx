@@ -56,6 +56,11 @@ export default function AdminDashboard() {
           title={t.admin.sponsors}
           onPress={() => router.push("/admin/sponsors")}
         />
+        <ListItem
+          icon="info"
+          title={t.admin.reports}
+          onPress={() => router.push("/admin/reports")}
+        />
         <ListItem icon="card" title={t.admin.plan} onPress={() => router.push("/admin/plan")} />
         <ListItem
           icon="settings"

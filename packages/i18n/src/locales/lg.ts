@@ -72,6 +72,12 @@ export const lg: Messages = {
     accept: "Kkiriza okuyitibwa",
   },
   chat: {
+    report: "Loopa",
+    reportConfirm:
+      "Oyagala okuloopa obubaka buno eri ttiimu ya Kafeel? Tukebera okuloopa mu ssaawa 24. Okukomya empuliziganya yonna, osobola n'okukutula enkolagana.",
+    reported: "Webale. Obubaka buloopeddwa era tujja kubukebera.",
+    providerNote:
+      "Obubaka buvvuunulwa mu ngeri ey'otoma nga tukozesa empeereza y'okuvvuunula eya Microsoft oba Google.",
     title: "Emboozi",
     open: "Emboozi",
     placeholder: "Wandiika obubaka…",
@@ -196,6 +202,8 @@ export const lg: Messages = {
     worker: "Ebyafaayo by'omusaala gwo",
   },
   location: {
+    backgroundNote:
+      "Kafeel ekung'aanya ekifo kyo mu kyama, ne bwe kiba nti app eggaddwa oba tekozesebwa, okukiraga mukama wo omulundi gumu buli ssaawa 4.",
     consentTitle: "Okugabana w'oli",
     consentBody:
       "Mukama wo ({sponsor}) ayagala okumanya w'oli omulundi gumu buli ssaawa 4. Mukama wo yekka y'alaba ekifo ekisembayo ekiwandiikiddwa n'essaawa yaakyo; tewali muntu mulala akiraba. Ebikwata ku kino bisangulwa oluvannyuma lw'ennaku 30. Osobola okuyimiriza okugabana ekifo kyo essaawa yonna mu Nteekateeka. Tewali kintu kyonna ku ssirini yo ekikwatibwa, era okugabana ssirini kutandika nga onyiga «Nzikiriza» ku buli kusaba kwokka, era osobola okukukomya essaawa yonna.",

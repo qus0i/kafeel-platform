@@ -88,3 +88,22 @@ async function checkRole(): Promise<SocialResult> {
   }
   return "ok";
 }
+
+/**
+ * Before deleting an account on iOS: if it signs in with Apple, asks Apple for
+ * a fresh authorization code so the server can revoke the Apple tokens. Returns
+ * null for other accounts, on other platforms, or if the user cancels (the
+ * account is deleted anyway).
+ */
+export async function appleCodeForDeletion(): Promise<string | null> {
+  if (Platform.OS !== "ios" || variant !== "sponsor") return null;
+  const accounts = await authClient.listAccounts().catch(() => null);
+  const hasApple = accounts?.data?.some((a: { providerId: string }) => a.providerId === "apple");
+  if (!hasApple) return null;
+  try {
+    const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
+    return credential.authorizationCode ?? null;
+  } catch {
+    return null;
+  }
+}

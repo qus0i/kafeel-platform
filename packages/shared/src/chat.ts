@@ -28,3 +28,33 @@ export const chatPageSchema = z.object({
   nextBefore: z.string().nullable(),
 });
 export const chatMessageResponseSchema = z.object({ message: chatMessageSchema });
+
+/**
+ * Reporting a message (App Store 1.2, Google Play UGC policy): either side can
+ * report a message the other side sent. The admin sees the reported text only.
+ */
+export const reportMessageSchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+});
+export type ReportMessage = z.infer<typeof reportMessageSchema>;
+
+const reportPartySchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  role: z.enum(["sponsor", "worker"]),
+  suspended: z.boolean(),
+});
+
+export const chatReportSchema = z.object({
+  id: z.uuid(),
+  /** The reported text as it was when reported; kept after the chat is deleted. */
+  body: z.string(),
+  reason: z.string().nullable(),
+  status: z.enum(["open", "resolved"]),
+  createdAt: z.iso.datetime(),
+  reporter: reportPartySchema,
+  reported: reportPartySchema,
+});
+export type ChatReport = z.infer<typeof chatReportSchema>;
+
+export const chatReportListSchema = z.object({ reports: z.array(chatReportSchema) });
