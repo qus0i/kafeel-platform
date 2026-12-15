@@ -112,6 +112,8 @@ export const ti: Messages = {
     restore: "ዕድጊታት መልስ",
     manage: "ምዝገባ ኣመሓድር",
     storeError: "ነቲ ዕድጊት ከነረጋግጾ ኣይከኣልናን። «ዕድጊታት መልስ» ፈትን።",
+    manageOtherStore:
+      "እዚ ምዝገባ ብ{store} ተዓዲጉ እዩ። ንምቕያሩ ወይ ንምስራዙ ኣብቲ ዝተመዝገብካሉ መሳርሒ ምዝገባታት {store} ክፈት።",
     title: "ምዝገባ",
     active: "ምዝገባኻ ንጡፍ እዩ",
     expired: "ምዝገባኻ ተወዲኡ",

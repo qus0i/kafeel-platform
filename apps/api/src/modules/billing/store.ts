@@ -16,9 +16,13 @@ import { InvalidStorePurchase, type StoreBilling, type StorePurchase } from "../
  * Records a verified store purchase. `sponsorId` is the signed-in sponsor when
  * the app sends the purchase, null for a store notification. A purchase stays
  * with the account that first claimed it, and must match the account id the
- * app attached when buying.
+ * app attached when buying. Returns whether the purchase is now on an account.
  */
-export async function applyStorePurchase(db: Db, p: StorePurchase, sponsorId: string | null) {
+export async function applyStorePurchase(
+  db: Db,
+  p: StorePurchase,
+  sponsorId: string | null,
+): Promise<boolean> {
   const result = await db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
@@ -30,27 +34,32 @@ export async function applyStorePurchase(db: Db, p: StorePurchase, sponsorId: st
       if (sponsorId && existing.sponsorId !== sponsorId) {
         throw conflict("purchase_belongs_to_another_account");
       }
+      // A replayed purchase or a late notification is older than what we have.
+      if (existing.storeSignedAt && p.signedAt < existing.storeSignedAt) {
+        return { recorded: true, activated: null };
+      }
       await tx
         .update(subscriptions)
         .set({
           endsAt: p.expiresAt,
           status: "active",
           storeEnvironment: p.environment,
+          storeSignedAt: p.signedAt,
         })
         .where(eq(subscriptions.id, existing.id));
-      return null;
+      return { recorded: true, activated: null };
     }
 
     // New subscription: the account comes from the app, or for a notification
     // that arrives first, from the account id attached at purchase.
     const owner = sponsorId ?? p.accountId;
-    if (!owner) return null;
+    if (!owner) return { recorded: false, activated: null };
     if (p.accountId && p.accountId !== owner) throw conflict("purchase_belongs_to_another_account");
     const [user] = await tx
       .select({ id: users.id })
       .from(users)
       .where(and(eq(users.id, owner), eq(users.role, "sponsor")));
-    if (!user) return null;
+    if (!user) return { recorded: false, activated: null };
     // One sponsor's subscriptions form one timeline: serialize with web payments.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`billing:${owner}`}))`);
     await tx.insert(subscriptions).values({
@@ -60,10 +69,14 @@ export async function applyStorePurchase(db: Db, p: StorePurchase, sponsorId: st
       store: p.store,
       storeRef: p.ref,
       storeEnvironment: p.environment,
+      storeSignedAt: p.signedAt,
     });
-    return p.active && p.expiresAt > new Date() ? { sponsorId: owner, endsAt: p.expiresAt } : null;
+    const activated =
+      p.active && p.expiresAt > new Date() ? { sponsorId: owner, endsAt: p.expiresAt } : null;
+    return { recorded: true, activated };
   });
-  if (result) void emit("subscriptionActivated", result);
+  if (result.activated) void emit("subscriptionActivated", result.activated);
+  return result.recorded;
 }
 
 /** POST /v1/billing/store/purchases: the app sends what the store gave it. */

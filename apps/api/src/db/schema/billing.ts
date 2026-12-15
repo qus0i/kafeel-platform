@@ -56,6 +56,8 @@ export const subscriptions = pgTable(
     storeRef: text(),
     /** "Production", "Sandbox" (Apple review, TestFlight) or "Test" (Play testers). */
     storeEnvironment: text(),
+    /** signedAt of the store state last applied (see StorePurchase.signedAt). */
+    storeSignedAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
   (t) => [

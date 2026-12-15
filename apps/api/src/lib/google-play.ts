@@ -99,6 +99,8 @@ export function createGooglePlay(config: Config): GoogleStore {
         active,
         accountId: sub.externalAccountIdentifiers?.obfuscatedExternalAccountId ?? null,
         environment: sub.testPurchase ? "Test" : "Production",
+        // subscriptionsv2 is the live state, so it is as fresh as this read.
+        signedAt: new Date(),
         acknowledged: sub.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
       };
     },

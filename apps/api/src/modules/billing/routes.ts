@@ -97,7 +97,13 @@ export function billingRoutes(
         try {
           const purchase = await google.getSubscription(token);
           if (purchase.productId === stores.productId) {
-            await applyStorePurchase(db, purchase, null);
+            const recorded = await applyStorePurchase(db, purchase, null);
+            // The app may have closed before sending the purchase: acknowledge
+            // here too, or Google refunds it after 3 days. A failure returns
+            // 500, so Pub/Sub retries the notification.
+            if (recorded && purchase.active && !purchase.acknowledged) {
+              await google.acknowledge(purchase.productId, token);
+            }
           }
         } catch (err) {
           if (!(err instanceof InvalidStorePurchase)) throw err;

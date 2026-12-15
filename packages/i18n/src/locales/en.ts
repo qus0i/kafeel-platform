@@ -110,6 +110,8 @@ export const en: Messages = {
     restore: "Restore purchases",
     manage: "Manage subscription",
     storeError: "We could not confirm the purchase. Try “Restore purchases”.",
+    manageOtherStore:
+      "This subscription was bought through {store}. To change or cancel it, open your {store} subscriptions on the device you subscribed with.",
     title: "Subscription",
     active: "Your subscription is active",
     expired: "Your subscription has ended",

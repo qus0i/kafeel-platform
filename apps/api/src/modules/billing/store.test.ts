@@ -13,6 +13,7 @@ describeDb("in-app subscriptions", () => {
     ref: string,
     accountId: string | null,
     expiresAt = new Date(Date.now() + 30 * DAY),
+    signedAt = new Date(),
   ) => ({
     store,
     ref,
@@ -21,6 +22,7 @@ describeDb("in-app subscriptions", () => {
     active: true,
     accountId,
     environment: "Sandbox",
+    signedAt,
   });
 
   it("an iPhone purchase activates the sponsor and a renewal notification extends it", async () => {
@@ -59,7 +61,10 @@ describeDb("in-app subscriptions", () => {
 
     // DID_RENEW: same original transaction, later expiry.
     const renewed = new Date(Date.now() + 60 * DAY);
-    t.storeFake.apple.set("notif-1", purchase("apple", "orig-1", sponsor.id, renewed));
+    t.storeFake.apple.set(
+      "notif-1",
+      purchase("apple", "orig-1", sponsor.id, renewed, new Date(Date.now() + 1000)),
+    );
     const n = await t.app.request("/v1/billing/store/apple/notifications", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -71,7 +76,13 @@ describeDb("in-app subscriptions", () => {
 
     // REFUND: revoked now, access ends.
     t.storeFake.apple.set("notif-2", {
-      ...purchase("apple", "orig-1", sponsor.id, new Date(Date.now() - 1000)),
+      ...purchase(
+        "apple",
+        "orig-1",
+        sponsor.id,
+        new Date(Date.now() - 1000),
+        new Date(Date.now() + 2000),
+      ),
       active: false,
     });
     await t.app.request("/v1/billing/store/apple/notifications", {
@@ -81,6 +92,20 @@ describeDb("in-app subscriptions", () => {
     });
     const refunded = await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie });
     expect(refunded.body.status).toBe("expired");
+
+    // Replaying the original (older) signed purchase does not undo the refund,
+    // and neither does a late renewal notification.
+    await t.call("POST", "/v1/billing/store/purchases", {
+      cookie: sponsor.cookie,
+      body: { platform: "ios", token: "jws-1" },
+    });
+    await t.app.request("/v1/billing/store/apple/notifications", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ signedPayload: "notif-1" }),
+    });
+    const replayed = await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie });
+    expect(replayed.body.status).toBe("expired");
   });
 
   it("a purchase belongs to one account: another sponsor cannot claim it", async () => {
@@ -171,7 +196,7 @@ describeDb("in-app subscriptions", () => {
     const sponsor = await t.signUp("Offline Buyer", {}, { paid: false });
     t.storeFake.google.set("tok-2", {
       ...purchase("google", "tok-2", sponsor.id),
-      acknowledged: true,
+      acknowledged: false,
     });
     await t.app.request(
       "/v1/billing/store/google/notifications?token=test-rtdn-token-0123456789abcdef",
@@ -189,5 +214,7 @@ describeDb("in-app subscriptions", () => {
     );
     const me = await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie });
     expect(me.body.status).toBe("active");
+    // The app never sent it, so the notification acknowledges it.
+    expect(t.storeFake.acknowledged).toEqual(["tok-2"]);
   });
 });

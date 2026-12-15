@@ -114,6 +114,8 @@ export const lg: Messages = {
     restore: "Zzaawo ebyagulwa",
     manage: "Ddukanya okwewandiisa",
     storeError: "Tetusobodde kukakasa kugula. Gezaako «Zzaawo ebyagulwa».",
+    manageOtherStore:
+      "Okwewandiisa kuno kwagulibwa okuyita mu {store}. Okukukyusa oba okukusazaamu, ggulawo okwewandiisa kwo okwa {store} ku kyuma kye wakozesa.",
     title: "Okwewandiisa",
     active: "Okwewandiisa kwo kukola",
     expired: "Okwewandiisa kwo kuweddeko",

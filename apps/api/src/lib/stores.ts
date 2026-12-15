@@ -17,6 +17,12 @@ export type StorePurchase = {
   accountId: string | null;
   /** "Production", "Sandbox", or "Test" for Play test purchases. */
   environment: string;
+  /**
+   * When the store produced this state (Apple signedDate; for Google, when it
+   * was read from the Play API). An older state never overwrites a newer one,
+   * so a replayed purchase or a late notification cannot undo a refund.
+   */
+  signedAt: Date;
 };
 
 export type AppleStore = {

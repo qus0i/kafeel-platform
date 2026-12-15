@@ -114,6 +114,8 @@ export const rn: Messages = {
     restore: "Garura ivyo waguze",
     manage: "Gucunga iyandikisha",
     storeError: "Ntitwashoboye kwemeza ukugura. Gerageza «Garura ivyo waguze».",
+    manageOtherStore:
+      "Iyi yandikisha yaguzwe biciye kuri {store}. Kugira uyihindure canke uyihagarike, ugurure iyandikisha ryawe rya {store} ku gikoresho wakoresheje.",
     title: "Ifatabuguzi",
     active: "Ifatabuguzi ryawe rirakora",
     expired: "Ifatabuguzi ryawe ryarangiye",

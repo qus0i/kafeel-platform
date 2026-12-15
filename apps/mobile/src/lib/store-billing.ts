@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import { api } from "./api";
 import { useSession } from "./auth";
+import { showMessage } from "./dialog";
+import { format, t } from "./i18n";
 
 /**
  * In-app subscription through the App Store / Google Play (decision 0005).
@@ -154,8 +156,20 @@ export function useStoreSubscription(
     }
   }
 
-  /** Opens the store's own page to change or cancel the subscription. */
+  /**
+   * Opens the store's own page to change or cancel the subscription. Only the
+   * store that sold it can manage it: bought on the other platform, say where.
+   */
   async function manage() {
+    const owner = status.managedBy;
+    if (owner && owner !== (platform === "ios" ? "apple" : "google")) {
+      showMessage(
+        format(t.billing.manageOtherStore, {
+          store: owner === "apple" ? "App Store" : "Google Play",
+        }),
+      );
+      return;
+    }
     await Iap()
       .deepLinkToSubscriptions(
         Platform.OS === "android" && productId

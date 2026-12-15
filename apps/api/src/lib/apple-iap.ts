@@ -76,12 +76,12 @@ export function createAppleStore(config: Config): AppleStore {
       const signed = n.data?.signedTransactionInfo;
       if (!signed) return null;
       const tx = await tryEach((v) => v.verifyAndDecodeTransaction(signed));
-      return tx.expiresDate ? toPurchase(tx) : null;
+      return tx.expiresDate ? toPurchase(tx, n.signedDate) : null;
     },
   };
 }
 
-function toPurchase(tx: JWSTransactionDecodedPayload): StorePurchase {
+function toPurchase(tx: JWSTransactionDecodedPayload, notifiedAt?: number): StorePurchase {
   if (!tx.originalTransactionId || !tx.productId || !tx.expiresDate) {
     throw new InvalidStorePurchase("not an auto-renewable subscription transaction");
   }
@@ -95,5 +95,7 @@ function toPurchase(tx: JWSTransactionDecodedPayload): StorePurchase {
     active: !revoked,
     accountId: tx.appAccountToken ?? null,
     environment: String(tx.environment ?? "Production"),
+    // Missing dates count as oldest, so they never win over a dated state.
+    signedAt: new Date(Math.max(tx.signedDate ?? 0, notifiedAt ?? 0)),
   };
 }

@@ -113,6 +113,8 @@ export const om: Messages = {
     restore: "Bittaa deebisi",
     manage: "Galmee bulchi",
     storeError: "Bittaa mirkaneessuu hin dandeenye. «Bittaa deebisi» yaali.",
+    manageOtherStore:
+      "Galmeen kun karaa {store} bitame. Jijjiiruuf yookaan haquuf, meeshaa ittiin galmoofte irratti galmeewwan {store} kee bani.",
     title: "Galmee kaffaltii",
     active: "Galmeen kee hojii irra jira",
     expired: "Galmeen kee xumurameera",

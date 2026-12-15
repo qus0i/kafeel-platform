@@ -1,5 +1,5 @@
 {
-  "id": "69a74bb8-f2ed-40bb-9836-1fccec861cfe",
+  "id": "3e021ffd-2d1b-4031-8cb9-509da25be10e",
   "prevId": "b25fcaf1-c6a8-4a74-9ed2-03e2697735a0",
   "version": "7",
   "dialect": "postgresql",
@@ -725,6 +725,12 @@
         "store_environment": {
           "name": "store_environment",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "store_signed_at": {
+          "name": "store_signed_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

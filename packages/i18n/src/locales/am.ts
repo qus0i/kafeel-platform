@@ -112,6 +112,8 @@ export const am: Messages = {
     restore: "ግዢዎችን መልስ",
     manage: "ምዝገባውን አስተዳድር",
     storeError: "ግዢውን ማረጋገጥ አልቻልንም። «ግዢዎችን መልስ» ይሞክሩ።",
+    manageOtherStore:
+      "ይህ ምዝገባ በ{store} በኩል ተገዝቷል። ለመቀየር ወይም ለመሰረዝ በተመዘገቡበት መሣሪያ ላይ የ{store} ምዝገባዎችዎን ይክፈቱ።",
     title: "የደንበኝነት ምዝገባ",
     active: "ምዝገባዎ ንቁ ነው",
     expired: "ምዝገባዎ አብቅቷል",
