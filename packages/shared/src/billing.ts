@@ -13,6 +13,13 @@ export const billingStatusSchema = z.object({
   plan: planSchema.nullable(),
   /** False while no gateway is configured: the app then hides the pay button. */
   canPay: z.boolean(),
+  /**
+   * In-app subscription (decision 0005): the product id, the same in both
+   * stores, and which stores the server can verify. Null when neither is set up.
+   */
+  store: z.object({ productId: z.string(), apple: z.boolean(), google: z.boolean() }).nullable(),
+  /** The store the current paid time comes from, so the app can offer "Manage subscription". */
+  managedBy: z.enum(["apple", "google"]).nullable(),
 });
 export type BillingStatus = z.infer<typeof billingStatusSchema>;
 
@@ -22,3 +29,11 @@ export const checkoutResponseSchema = z.object({
   url: z.string(),
 });
 export type CheckoutResponse = z.infer<typeof checkoutResponseSchema>;
+
+/** POST /v1/billing/store/purchases: what the store gave the app after a purchase or restore. */
+export const storePurchaseSchema = z.object({
+  platform: z.enum(["ios", "android"]),
+  /** iOS: the StoreKit 2 signed transaction (JWS). Android: the purchase token. */
+  token: z.string().min(1).max(20_000),
+});
+export type StorePurchaseInput = z.infer<typeof storePurchaseSchema>;

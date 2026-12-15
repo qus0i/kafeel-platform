@@ -108,6 +108,13 @@ export const om: Messages = {
     failed: "Qooduu jalqabuun hin danda'amne",
   },
   billing: {
+    storeTerms:
+      "Galmee ji'aa Kafeel: ji'atti {price}. Hanga qindaa'ina herrega {store} keessatti haqxutti, yeroon xumuramuu sa'aatii 24 dura, ji'a ji'aan ofumaan haaromfama.",
+    restore: "Bittaa deebisi",
+    manage: "Galmee bulchi",
+    storeError: "Bittaa mirkaneessuu hin dandeenye. «Bittaa deebisi» yaali.",
+    manageOtherStore:
+      "Galmeen kun karaa {store} bitame. Jijjiiruuf yookaan haquuf, meeshaa ittiin galmoofte irratti galmeewwan {store} kee bani.",
     title: "Galmee kaffaltii",
     active: "Galmeen kee hojii irra jira",
     expired: "Galmeen kee xumurameera",

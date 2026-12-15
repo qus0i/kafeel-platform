@@ -2,10 +2,11 @@ import { type BillingStatus, checkoutResponseSchema, formatMinor } from "@kafeel
 import { colors, fonts, radius, spacing } from "@kafeel/ui";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { api } from "../lib/api";
+import { Linking, Platform, StyleSheet, Text, View } from "react-native";
+import { API_URL, api } from "../lib/api";
 import { showMessage } from "../lib/dialog";
-import { format, formatDate, t } from "../lib/i18n";
+import { format, formatDate, locale, t } from "../lib/i18n";
+import { useStoreSubscription } from "../lib/store-billing";
 import { Icon } from "./icon";
 import { Button, start } from "./ui";
 
@@ -22,6 +23,9 @@ export function SubscriptionCard({
   onChanged: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  // In the store apps the subscription is bought through Apple / Google
+  // (decision 0005); the web gateway button is only for test builds.
+  const store = useStoreSubscription(s, onChanged);
 
   async function pay() {
     setBusy(true);
@@ -39,6 +43,8 @@ export function SubscriptionCard({
   }
 
   const active = s.status === "active";
+  const storeName = Platform.OS === "ios" ? "App Store" : "Google Play";
+  const subColor = !active && { color: colors.textMuted };
   return (
     <View style={[styles.card, !active && styles.inactive]}>
       <View style={styles.glow} />
@@ -64,23 +70,69 @@ export function SubscriptionCard({
           ) : null}
         </View>
       </View>
-      {s.plan ? (
-        <Text style={[styles.sub, !active && { color: colors.textMuted }]}>
-          {format(t.billing.price, {
-            amount: formatMinor(s.plan.priceMinor, s.plan.currency),
-            currency: s.plan.currency,
-            days: String(s.plan.durationDays),
-          })}
-        </Text>
-      ) : null}
-      {s.canPay ? (
-        <Button
-          label={active ? t.billing.renew : t.billing.subscribe}
-          kind={active ? "secondary" : "primary"}
-          busy={busy}
-          onPress={() => void pay()}
-        />
-      ) : null}
+      {store.available ? (
+        <>
+          {/* Apple 3.1.2: title, length and price, how it renews and how to cancel. */}
+          {store.price ? (
+            <Text style={[styles.sub, subColor]}>
+              {format(t.billing.storeTerms, { price: store.price, store: storeName })}
+            </Text>
+          ) : null}
+          {store.error ? <Text style={[styles.sub, subColor]}>{t.billing.storeError}</Text> : null}
+          {s.managedBy ? (
+            <Button label={t.billing.manage} kind="secondary" onPress={() => void store.manage()} />
+          ) : (
+            <Button
+              label={active ? t.billing.renew : t.billing.subscribe}
+              kind={active ? "secondary" : "primary"}
+              busy={store.busy}
+              onPress={() => void store.subscribe()}
+            />
+          )}
+          <Button
+            label={t.billing.restore}
+            kind="secondary"
+            busy={store.busy}
+            onPress={() => void store.restore()}
+          />
+          <View style={styles.links}>
+            {(["privacy", "terms"] as const).map((page) => (
+              <Text
+                key={page}
+                accessibilityRole="link"
+                style={[styles.link, active && { color: colors.primaryText }]}
+                onPress={() =>
+                  void Linking.openURL(
+                    `${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`,
+                  )
+                }
+              >
+                {t.settings[page]}
+              </Text>
+            ))}
+          </View>
+        </>
+      ) : (
+        <>
+          {s.plan ? (
+            <Text style={[styles.sub, subColor]}>
+              {format(t.billing.price, {
+                amount: formatMinor(s.plan.priceMinor, s.plan.currency),
+                currency: s.plan.currency,
+                days: String(s.plan.durationDays),
+              })}
+            </Text>
+          ) : null}
+          {s.canPay ? (
+            <Button
+              label={active ? t.billing.renew : t.billing.subscribe}
+              kind={active ? "secondary" : "primary"}
+              busy={busy}
+              onPress={() => void pay()}
+            />
+          ) : null}
+        </>
+      )}
     </View>
   );
 }
@@ -112,6 +164,13 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.16)",
     alignItems: "center",
     justifyContent: "center",
+  },
+  links: { flexDirection: "row", gap: spacing.md },
+  link: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.primary,
+    textDecorationLine: "underline",
   },
   title: { fontFamily: fonts.bold, fontSize: 19, color: colors.primaryText, textAlign: start },
   sub: {

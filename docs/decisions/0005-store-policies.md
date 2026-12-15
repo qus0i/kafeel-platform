@@ -25,8 +25,20 @@ stalkerware, target API level).
 - **Subscription payment (Qusai, 2026-12-15):** in-app purchase through Apple
   (iOS) and Google Play Billing (Android). Apple 3.1.1 and Play's payments
   policy require it for a subscription that unlocks in-app features, and
-  Jordan has no external-payment exception. Until that is built, store
-  builds must not show the current web checkout button.
+  Jordan has no external-payment exception. One auto-renewing product,
+  `STORE_PRODUCT_ID` (default `kafeel_sponsor_monthly`), same id in both
+  stores. The app buys with `expo-iap`, attaching the user id
+  (appAccountToken / obfuscatedAccountId), sends the store's token to
+  `POST /v1/billing/store/purchases`, and finishes the transaction only after
+  the API verified it (Apple: signed JWS checked to Apple's root; Google:
+  Play Developer API + acknowledge). Renewals, refunds and expiries arrive by
+  App Store Server Notifications V2 and Play real-time notifications. Each
+  store subscription is one `subscriptions` row (`store`, `storeRef`) whose
+  `endsAt` follows the store, so the existing subscription checks work
+  unchanged. The card shows price, length, auto-renewal, how to cancel,
+  privacy and terms links (Apple 3.1.2), plus "Restore purchases" and
+  "Manage subscription". The web gateway button shows only where no store
+  is configured (test builds).
 - **Admin (Qusai, 2026-12-15):** no separate admin app; admins sign in
   through the sponsor app and land on the admin screens (`appRoles` in
   `apps/mobile/src/lib/variant.ts`). The review notes must say so (Apple 2.3.1:

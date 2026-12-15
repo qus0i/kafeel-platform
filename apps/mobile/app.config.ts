@@ -112,6 +112,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         "android.permission.SYSTEM_ALERT_WINDOW",
         ...(variant === "worker" ? [] : LOCATION_PERMISSIONS),
         ...(variant === "sponsor" ? [] : ["android.permission.CAMERA"]),
+        // In-app subscription (expo-iap) is for the sponsor app only.
+        ...(variant === "sponsor" ? [] : ["com.android.vending.BILLING"]),
       ],
       // Screen sharing (worker app): Android's foreground service for screen capture.
       ...(variant === "worker"
@@ -151,6 +153,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // (see "expo.autolinking" in package.json).
       ...(variant === "sponsor"
         ? [
+            // App Store / Google Play subscription (decision 0005).
+            "expo-iap",
             [
               "expo-image-picker",
               {

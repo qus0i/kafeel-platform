@@ -6,6 +6,7 @@ import { subscriptions, users } from "../db/schema";
 import { createScreenRelay, type ScreenRelay } from "../lib/livekit";
 import type { Email } from "../lib/mailer";
 import { sandboxGateway } from "../lib/payments";
+import { InvalidStorePurchase, type StoreBilling, type StorePurchase } from "../lib/stores";
 import type { Translator } from "../lib/translator";
 import { createAuth } from "../modules/auth/auth";
 import { watchLinkEnds } from "../modules/screen/service";
@@ -71,6 +72,38 @@ export function useTestApp() {
     },
   };
   const offLinkEnds = watchLinkEnds(screen);
+  // Fake stores: tests put what Apple/Google would say for a token in these maps.
+  const storeFake = {
+    apple: new Map<string, StorePurchase>(),
+    google: new Map<string, StorePurchase & { acknowledged: boolean }>(),
+    acknowledged: [] as string[],
+  };
+  const stores: StoreBilling = {
+    productId: "kafeel_sponsor_monthly",
+    apple: {
+      async verifyTransaction(jws) {
+        const p = storeFake.apple.get(jws);
+        if (!p) throw new InvalidStorePurchase("unknown");
+        return p;
+      },
+      async verifyNotification(payload) {
+        const p = storeFake.apple.get(payload);
+        if (!p) throw new InvalidStorePurchase("unknown");
+        return p;
+      },
+    },
+    google: {
+      notificationToken: "test-rtdn-token-0123456789abcdef",
+      async getSubscription(token) {
+        const p = storeFake.google.get(token);
+        if (!p) throw new InvalidStorePurchase("unknown");
+        return p;
+      },
+      async acknowledge(_productId, token) {
+        storeFake.acknowledged.push(token);
+      },
+    },
+  };
   const app = createApp(
     { CORS_ORIGINS: [TEST_ORIGIN], APP_VERSION: "test", NODE_ENV: "test" },
     {
@@ -83,6 +116,7 @@ export function useTestApp() {
         gateway: sandboxGateway("http://localhost:3000", TEST_BILLING_SECRET),
         secret: TEST_BILLING_SECRET,
       },
+      stores,
     },
   );
 
@@ -92,6 +126,9 @@ export function useTestApp() {
     translation.fail = false;
     translation.during = undefined;
     closedRooms.length = 0;
+    storeFake.apple.clear();
+    storeFake.google.clear();
+    storeFake.acknowledged.length = 0;
     openedRooms.length = 0;
     await pool.query(
       "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations, screen_sessions cascade",
@@ -181,6 +218,7 @@ export function useTestApp() {
     closedRooms,
     openedRooms,
     screen,
+    storeFake,
   };
 }
 

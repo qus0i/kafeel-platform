@@ -1,16 +1,19 @@
-import { formatMinor } from "@kafeel/shared";
+import { timingSafeEqual } from "node:crypto";
+import { formatMinor, storePurchaseSchema } from "@kafeel/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { html } from "hono/html";
 import { z } from "zod";
 import type { Db } from "../../db/client";
 import { payments } from "../../db/schema";
-import { parseWith } from "../../lib/http";
+import { parseJson, parseWith } from "../../lib/http";
 import { InvalidWebhook, type PaymentGateway, sandboxSignatureValid } from "../../lib/payments";
 import { rateLimit } from "../../lib/rate-limit";
+import { InvalidStorePurchase, type StoreBilling } from "../../lib/stores";
 import type { Auth } from "../auth/auth";
 import { type AuthVariables, requireUser } from "../auth/middleware";
 import { applyPaymentEvent, getBillingStatus, startCheckout } from "./service";
+import { applyStorePurchase, claimStorePurchase } from "./store";
 
 const gatewayParam = z.object({ gateway: z.string().max(40) });
 const paymentParam = z.object({ id: z.uuid() });
@@ -19,17 +22,27 @@ const paymentParam = z.object({ id: z.uuid() });
  * Sponsor: GET /me (status, price), POST /checkout (gateway page URL).
  * Gateway: POST /webhook/:gateway (signature checked by the adapter).
  * Sandbox only: GET/POST /sandbox/:id, a fake hosted payment page.
+ * In-app subscriptions: POST /store/purchases (sponsor's app), and the stores'
+ * server notifications at /store/apple/notifications and
+ * /store/google/notifications?token=... (Pub/Sub push).
  */
 export function billingRoutes(
   db: Db,
   auth: Auth,
   gateway: PaymentGateway | null,
   sandboxSecret: string,
+  stores: StoreBilling | null = null,
 ) {
   const sponsor = requireUser(auth, ["sponsor"]);
   const checkoutLimit = rateLimit({
     windowMs: 10 * 60_000,
     max: 10,
+    keyOf: (c) => (c.get("user") as { id: string } | undefined)?.id,
+  });
+
+  const storeLimit = rateLimit({
+    windowMs: 60_000,
+    max: 20,
     keyOf: (c) => (c.get("user") as { id: string } | undefined)?.id,
   });
 
@@ -41,7 +54,63 @@ export function billingRoutes(
   }
 
   const app = new Hono<{ Variables: AuthVariables }>()
-    .get("/me", sponsor, async (c) => c.json(await getBillingStatus(db, gateway, c.var.user.id)))
+    .get("/me", sponsor, async (c) =>
+      c.json(await getBillingStatus(db, gateway, c.var.user.id, stores)),
+    )
+    .post("/store/purchases", sponsor, storeLimit, async (c) => {
+      const input = await parseJson(c, storePurchaseSchema);
+      await claimStorePurchase(db, stores, c.var.user.id, input);
+      return c.json(await getBillingStatus(db, gateway, c.var.user.id, stores));
+    })
+    .post("/store/apple/notifications", async (c) => {
+      if (!stores?.apple) return c.json({ error: "not_found" }, 404);
+      const body = (await c.req.json().catch(() => null)) as { signedPayload?: unknown } | null;
+      if (typeof body?.signedPayload !== "string") return c.json({ error: "bad_request" }, 400);
+      try {
+        const purchase = await stores.apple.verifyNotification(body.signedPayload);
+        if (purchase && purchase.productId === stores.productId) {
+          await applyStorePurchase(db, purchase, null);
+        }
+      } catch (err) {
+        if (err instanceof InvalidStorePurchase) return c.json({ error: "invalid_signature" }, 401);
+        throw err;
+      }
+      return c.json({ ok: true });
+    })
+    .post("/store/google/notifications", async (c) => {
+      const google = stores?.google;
+      if (!google) return c.json({ error: "not_found" }, 404);
+      if (!secretMatches(c.req.query("token") ?? "", google.notificationToken)) {
+        return c.json({ error: "unauthorized" }, 401);
+      }
+      const body = (await c.req.json().catch(() => null)) as {
+        message?: { data?: string };
+      } | null;
+      let note: { subscriptionNotification?: { purchaseToken?: string } } = {};
+      try {
+        note = JSON.parse(Buffer.from(body?.message?.data ?? "", "base64").toString("utf8"));
+      } catch {
+        return c.json({ ok: true }); // Not ours to retry: Pub/Sub would resend forever.
+      }
+      const token = note.subscriptionNotification?.purchaseToken;
+      if (token) {
+        try {
+          const purchase = await google.getSubscription(token);
+          if (purchase.productId === stores.productId) {
+            const recorded = await applyStorePurchase(db, purchase, null);
+            // The app may have closed before sending the purchase: acknowledge
+            // here too, or Google refunds it after 3 days. A failure returns
+            // 500, so Pub/Sub retries the notification.
+            if (recorded && purchase.active && !purchase.acknowledged) {
+              await google.acknowledge(purchase.productId, token);
+            }
+          }
+        } catch (err) {
+          if (!(err instanceof InvalidStorePurchase)) throw err;
+        }
+      }
+      return c.json({ ok: true });
+    })
     .post("/checkout", sponsor, checkoutLimit, async (c) => {
       return c.json(await startCheckout(db, gateway, c.var.user), 201);
     })
@@ -99,6 +168,12 @@ export function billingRoutes(
       });
   }
   return app;
+}
+
+function secretMatches(got: string, want: string) {
+  const a = Buffer.from(got);
+  const b = Buffer.from(want);
+  return want.length > 0 && a.length === b.length && timingSafeEqual(a, b);
 }
 
 function page(title: string, body: unknown) {
