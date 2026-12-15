@@ -47,6 +47,12 @@ export default function AdminDashboard() {
           <Text style={{ fontSize: 20 }}>›</Text>
         </Row>
       </Card>
+      <Card onPress={() => router.push("/admin/reports")}>
+        <Row>
+          <Body bold>{t.admin.reports}</Body>
+          <Text style={{ fontSize: 20 }}>›</Text>
+        </Row>
+      </Card>
       <Card onPress={() => router.push("/admin/plan")}>
         <Row>
           <Body bold>{t.admin.plan}</Body>

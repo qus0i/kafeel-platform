@@ -38,7 +38,10 @@ Rules that every module follows:
 
 - A sponsor only ever reaches a worker with an active link to them: call
   `assertSponsorCanAccessWorker` from `links/service.ts` first.
-- The admin module never reads locations, messages or screen sessions.
+- The admin module never reads locations, messages or screen sessions. The one
+  exception is `chat_reports`: the text of a message a user chose to report
+  (App Store 1.2), read through `listReports` in the chat module and kept one
+  year (daily `chat.reports.purge`, 03:45 Amman).
 - Deleting a worker or their locations is a hard delete.
 
 Salary rules (annex A-3, A-4, 12.6):

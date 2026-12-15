@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { sponsorWorkerLinks } from "./links";
 
@@ -37,4 +45,34 @@ export const chatTranslations = pgTable(
     provider: text({ enum: ["azure", "google"] }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.messageId, t.lang] })],
+);
+
+/**
+ * Messages a user reported (App Store 1.2, Google Play UGC). The text is copied
+ * so the report survives the chat being deleted when the link ends. This is the
+ * one place an admin sees chat text: only what a user chose to report.
+ */
+export const chatReports = pgTable(
+  "chat_reports",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    messageId: uuid().references(() => chatMessages.id, { onDelete: "set null" }),
+    reporterId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reportedId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text().notNull(),
+    reason: text(),
+    status: text({ enum: ["open", "resolved"] })
+      .notNull()
+      .default("open"),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    index("chat_reports_status_created_idx").on(t.status, t.createdAt),
+    uniqueIndex("chat_reports_message_reporter_uq").on(t.messageId, t.reporterId),
+  ],
 );

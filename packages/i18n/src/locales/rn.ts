@@ -70,6 +70,12 @@ export const rn: Messages = {
     accept: "Akira ubutumire",
   },
   chat: {
+    report: "Menyesha",
+    reportConfirm:
+      "Urashaka kumenyesha ubu butumwa umugwi wa Kafeel? Turasuzuma amamenyesha mu masaha 24. Kugira uhagarike ukuvugana kwose, urashobora kandi guhagarika isano.",
+    reported: "Murakoze. Ubutumwa bwamenyeshejwe kandi tuzobusuzuma.",
+    providerNote:
+      "Ubutumwa buhindurwa mu buryo bwikora n'ibikorwa vyo guhindura indimi vya Microsoft canke Google.",
     title: "Ikiganiro",
     open: "Ikiganiro",
     placeholder: "Andika ubutumwa…",
@@ -194,6 +200,8 @@ export const rn: Messages = {
     worker: "Akahise k'umushahara wawe",
   },
   location: {
+    backgroundNote:
+      "Kafeel irakusanya aho uri inyuma, naho porogaramu yugawe canke idakoreshwa, kugira ibimenyeshe umukoresha wawe rimwe mu masaha 4.",
     consentTitle: "Gusangiza aho uri",
     consentBody:
       "Umukoresha wawe ({sponsor}) asaba kumenya aho uri rimwe mu masaha 4. Umukoresha wawe wenyene ni we abona ahantu ha nyuma handitswe n'isaha yaho; nta wundi muntu ahabona. Aya makuru afutwa haciye iminsi 30. Urashobora guhagarika gusangiza aho uri igihe cose mu Magenamiterere. Nta na kimwe co kuri ekarani yawe gifatwa, kandi gusangiza ekarani bitangura gusa iyo ufyonze «Ndemeye» kuri buri saba, kandi urashobora kubihagarika igihe cose.",

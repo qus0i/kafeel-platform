@@ -4,6 +4,7 @@ import { createApp } from "./app";
 import { createDb } from "./db/client";
 import { loadEnv } from "./env";
 import { startJobs } from "./jobs/boss";
+import { createAppleRevoker } from "./lib/apple-revoke";
 import { filesConfig } from "./lib/files";
 import { createScreenRelay } from "./lib/livekit";
 import { createMailer } from "./lib/mailer";
@@ -26,7 +27,16 @@ const billing = {
     env.BILLING_GATEWAY === "sandbox" ? sandboxGateway(env.BETTER_AUTH_URL, billingSecret) : null,
   secret: billingSecret,
 };
-const app = createApp(env, { db, auth, files, translator, screen, billing });
+const appleRevoke =
+  env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY
+    ? createAppleRevoker({
+        teamId: env.APPLE_TEAM_ID,
+        keyId: env.APPLE_KEY_ID,
+        privateKey: env.APPLE_PRIVATE_KEY,
+        clientIds: env.APPLE_BUNDLE_IDS,
+      })
+    : null;
+const app = createApp(env, { db, auth, files, translator, screen, billing, appleRevoke });
 watchLinkEnds(screen);
 if (env.NODE_ENV !== "test") startNotifications(db, { accessToken: env.EXPO_ACCESS_TOKEN });
 

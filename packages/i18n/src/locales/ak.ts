@@ -70,6 +70,11 @@ export const ak: Messages = {
     accept: "Gye nsato no",
   },
   chat: {
+    report: "Bɔ amanneɛ",
+    reportConfirm:
+      "Wopɛ sɛ wobɔ nkra yi ho amanneɛ kyerɛ Kafeel kuw no? Yɛhwɛ amanneɛbɔ mu wɔ nnɔnhwerew 24 mu. Sɛ wopɛ sɛ wugyae nkitahodi nyinaa a, wubetumi atwa nkitahodi no nso.",
+    reported: "Meda wo ase. Yɛabɔ nkra no ho amanneɛ, na yɛbɛhwɛ mu.",
+    providerNote: "Microsoft anaa Google nkyerɛaseɛ adwuma na ɛkyerɛ nkra no ase ankasa.",
     title: "Nkɔmmɔ",
     open: "Nkɔmmɔ",
     placeholder: "Kyerɛw nkra…",
@@ -193,6 +198,8 @@ export const ak: Messages = {
     worker: "W'akatua ho abakɔsɛm",
   },
   location: {
+    backgroundNote:
+      "Kafeel boaboa baabi a wowɔ ano wɔ akyi, sɛ app no to mu anaa wonnim di dwuma mpo a, na ɛkyerɛ wo wura no pɛn biako nnɔnhwerew 4 biara mu.",
     consentTitle: "Baabi a wowɔ a wobɛkyɛ",
     consentBody:
       "W'adwumawura ({sponsor}) pɛ sɛ ohu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. W'adwumawura nkutoo na ohu baabi a wɔkyerɛw too akyiri ne ne bere; obiara foforo nhu. Yɛpopa saa nsɛm yi nnafua 30 akyi. Wubetumi agyae baabi a wowɔ kyɛ bere biara wɔ Nhyehyɛe mu. Yɛnkyere biribiara a ɛwɔ wo skrin so, na skrin kyɛ hyɛ ase bere a wopia «Mepene so» wɔ abisade biara so nkutoo, na wubetumi agyae bere biara.",

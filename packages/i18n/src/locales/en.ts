@@ -65,6 +65,12 @@ export const en: Messages = {
     accept: "Accept invitation",
   },
   chat: {
+    report: "Report",
+    reportConfirm:
+      "Report this message to the Kafeel team? We review reports within 24 hours. To stop all contact, you can also end the link.",
+    reported: "Thank you. The message was reported and we will review it.",
+    providerNote:
+      "Messages are translated automatically by Microsoft or Google translation services.",
     title: "Chat",
     open: "Chat",
     placeholder: "Write a message…",
@@ -189,6 +195,8 @@ export const en: Messages = {
     worker: "Your salary history",
   },
   location: {
+    backgroundNote:
+      "Kafeel collects your location in the background, even when the app is closed or not in use, to show it to your sponsor once every 4 hours.",
     consentTitle: "Sharing your location",
     consentBody:
       'Your sponsor ({sponsor}) asks to know your location once every 4 hours. Only your sponsor sees the last recorded location and its time; no one else sees it. This data is deleted after 30 days. You can stop sharing your location at any time from Settings. Nothing from your screen is recorded, and screen sharing starts only if you press "Agree" on each request, and you can end it at any moment.',
@@ -232,6 +240,14 @@ export const en: Messages = {
     salaryBody: "{sponsor} recorded the salary for {month}: {amount} {currency}",
   },
   admin: {
+    reportSuspendConfirm: "Suspending signs this person out and blocks sign-in. Are you sure?",
+    reports: "Reported messages",
+    reportsNone: "No reports",
+    reportLine: "{reporter} reported {reported}",
+    reportReason: "Reason: {reason}",
+    reportResolve: "Mark as handled",
+    reportResolved: "Handled",
+    reportSuspend: "Suspend {name}",
     dashboard: "Dashboard",
     sponsors: "Sponsors",
     workers: "Workers",

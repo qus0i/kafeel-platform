@@ -9,6 +9,7 @@ export default function AdminLayout() {
       <Stack.Screen name="index" options={{ title: t.app.admin }} />
       <Stack.Screen name="sponsors/index" options={{ title: t.admin.sponsors }} />
       <Stack.Screen name="sponsors/[id]" options={{ title: "" }} />
+      <Stack.Screen name="reports" options={{ title: t.admin.reports }} />
       <Stack.Screen name="plan" options={{ title: t.admin.plan }} />
       <Stack.Screen name="settings" options={{ title: t.settings.title }} />
     </RoleStack>

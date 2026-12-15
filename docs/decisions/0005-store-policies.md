@@ -1,0 +1,42 @@
+# 0005: Apple App Store and Google Play policies
+
+Date: 2026-12-15. Sources read that day: Apple App Review Guidelines (last
+updated 2026-10-16), Google Play Developer Program Policies (background
+location, foreground services, account deletion, payments, malware /
+stalkerware, target API level).
+
+## What the code does for each rule
+
+| Rule                                                                                                                            | Where                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple 1.2 / Play UGC: report objectionable content, block abusive users, act within 24 h, published contact                     | "Report" under every message from the other side (`POST …/messages/:id/report`), admin "Reported messages" screen with suspend + mark handled, ending the link blocks all contact, zero-tolerance clause in the terms, support email on the legal pages |
+| Apple 4.8: another login next to Google                                                                                         | Sign in with Apple in the iOS sponsor app (0003)                                                                                                                                                                                                        |
+| Apple 5.1.1(v) / Play: in-app account deletion + web link                                                                       | Settings → Delete account (0004), `/legal/delete-account`                                                                                                                                                                                               |
+| Apple account deletion: revoke Sign in with Apple tokens                                                                        | iOS asks Apple for a fresh code before deleting; the API exchanges and revokes it (`lib/apple-revoke.ts`, needs `APPLE_TEAM_ID/KEY_ID/PRIVATE_KEY`)                                                                                                     |
+| Apple 5.1.1(i), 5.1.2: privacy policy names every third party, equal protection, retention, how to withdraw consent             | `/legal/privacy`; the chat also says that Microsoft or Google translate messages                                                                                                                                                                        |
+| Play background location: prominent disclosure before the permission, with "location" and "when the app is closed"              | `location.backgroundNote` under the consent text in the worker app; same wording in the privacy policy and store description                                                                                                                            |
+| Play stalkerware: monitoring only of employees, `isMonitoringTool`, persistent notification, own icon, disclosed in the listing | Worker app manifest `android.content.isMonitoringTool = enterprise_management`; location runs as a foreground service with a notification; consent first and withdrawable                                                                               |
+| Play foreground services                                                                                                        | Worker app: `location` and `mediaProjection` only, each started by the worker (consent / "Accept")                                                                                                                                                      |
+| Play special permissions                                                                                                        | `SYSTEM_ALERT_WINDOW` blocked; no `READ_MEDIA_*` (receipts use the system photo picker); location only in the worker app; camera only in the sponsor app                                                                                                |
+| Play target API                                                                                                                 | React Native 0.88 targets API 36 (required since 2026-08-31)                                                                                                                                                                                            |
+
+## Decisions
+
+- **Subscription payment (Qusai, 2026-12-15):** in-app purchase through Apple
+  (iOS) and Google Play Billing (Android). Apple 3.1.1 and Play's payments
+  policy require it for a subscription that unlocks in-app features, and
+  Jordan has no external-payment exception. Until that is built, store
+  builds must not show the current web checkout button.
+- **Admin:** no separate admin app in the stores; admins sign in through the
+  sponsor app (follow-up change). The review notes must say so (Apple 2.3.1:
+  no undocumented features).
+- **Worker app** stays an APK outside the stores (contract), but follows the
+  Play rules above so Play Protect does not flag it.
+
+## Left for store submission (not code)
+
+- Reviewer demo account: a sponsor with an active subscription and a linked
+  worker, plus review notes explaining the worker app and the admin role.
+- Play Console: Data safety, location and foreground-service declarations
+  (with a short video), content rating, account-deletion link.
+- App Store Connect: App Privacy answers, privacy policy URL, age rating.

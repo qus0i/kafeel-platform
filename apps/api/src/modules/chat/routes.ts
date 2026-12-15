@@ -1,4 +1,4 @@
-import { sendMessageSchema } from "@kafeel/shared";
+import { reportMessageSchema, sendMessageSchema } from "@kafeel/shared";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../../db/client";
@@ -8,14 +8,17 @@ import type { Translator } from "../../lib/translator";
 import type { Auth } from "../auth/auth";
 import { type AuthVariables, requireUser } from "../auth/middleware";
 import { requireSubscription } from "../billing/middleware";
-import { listMessages, resolveChatLink, sendMessage } from "./service";
+import { listMessages, reportMessage, resolveChatLink, sendMessage } from "./service";
 
 const workerParam = z.object({ workerId: z.uuid() });
+const reportParam = z.object({ workerId: z.uuid().optional(), id: z.uuid() });
 const pageQuery = z.object({ before: z.string().max(80).optional() });
 
 /**
  * Sponsor: /workers/:workerId/messages. Worker: /mine/messages (their one link).
  * Each message comes back in the reader's language (`translated`) with the original.
+ * Either side can report a message from the other side; reporting needs no
+ * subscription, so a sponsor whose subscription ended can still report.
  */
 export function chatRoutes(db: Db, auth: Auth, translator: Translator | null) {
   const sponsor = requireUser(auth, ["sponsor"]);
@@ -24,6 +27,12 @@ export function chatRoutes(db: Db, auth: Auth, translator: Translator | null) {
   const sendLimit = rateLimit({
     windowMs: 60_000,
     max: 30,
+    keyOf: (c) => (c.get("user") as { id: string } | undefined)?.id,
+  });
+
+  const reportLimit = rateLimit({
+    windowMs: 60_000,
+    max: 10,
     keyOf: (c) => (c.get("user") as { id: string } | undefined)?.id,
   });
 
@@ -49,5 +58,19 @@ export function chatRoutes(db: Db, auth: Auth, translator: Translator | null) {
       const { body } = await parseJson(c, sendMessageSchema);
       const link = await resolveChatLink(db, c.var.user);
       return c.json({ message: await sendMessage(db, translator, link, c.var.user, body) }, 201);
+    })
+    .post("/workers/:workerId/messages/:id/report", sponsor, reportLimit, async (c) => {
+      const { workerId, id } = parseWith(reportParam, c.req.param());
+      const { reason } = await parseJson(c, reportMessageSchema);
+      const link = await resolveChatLink(db, c.var.user, workerId);
+      await reportMessage(db, link, c.var.user.id, id, reason);
+      return c.body(null, 204);
+    })
+    .post("/mine/messages/:id/report", worker, reportLimit, async (c) => {
+      const { id } = parseWith(reportParam, c.req.param());
+      const { reason } = await parseJson(c, reportMessageSchema);
+      const link = await resolveChatLink(db, c.var.user);
+      await reportMessage(db, link, c.var.user.id, id, reason);
+      return c.body(null, 204);
     });
 }

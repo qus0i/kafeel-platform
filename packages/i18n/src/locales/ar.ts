@@ -63,6 +63,11 @@ export const ar = {
     accept: "قبول الدعوة",
   },
   chat: {
+    report: "إبلاغ",
+    reportConfirm:
+      "بدك تبلّغ فريق كفيل عن هاي الرسالة؟ بنراجع البلاغات خلال 24 ساعة. وإذا بدك توقف التواصل نهائياً، بتقدر كمان تفك الارتباط.",
+    reported: "شكراً، وصل البلاغ وراح نراجعه.",
+    providerNote: "الرسائل تُترجم آلياً عبر خدمة الترجمة من Microsoft أو Google.",
     title: "المحادثة",
     open: "محادثة",
     placeholder: "اكتب رسالة…",
@@ -183,6 +188,8 @@ export const ar = {
     worker: "سجل رواتبك",
   },
   location: {
+    backgroundNote:
+      "يجمع «كفيل» موقعك في الخلفية، حتى عندما يكون التطبيق مغلقاً أو غير مستخدَم، ليعرضه لكفيلك مرة كل 4 ساعات.",
     consentTitle: "مشاركة موقعك",
     // Annex C of the contract. Changing it means bumping CONSENT_TEXT_VERSION in packages/shared.
     consentBody:
@@ -226,6 +233,14 @@ export const ar = {
     salaryBody: "سجّل {sponsor} راتب شهر {month}: {amount} {currency}",
   },
   admin: {
+    reportSuspendConfirm: "الإيقاف بيطلّع هالشخص من حسابه وبيمنعه يدخل. متأكد؟",
+    reports: "الرسائل المُبلّغ عنها",
+    reportsNone: "ما في بلاغات",
+    reportLine: "{reporter} بلّغ عن {reported}",
+    reportReason: "السبب: {reason}",
+    reportResolve: "تمّت المعالجة",
+    reportResolved: "تمّت معالجته",
+    reportSuspend: "إيقاف حساب {name}",
     dashboard: "الرئيسية",
     sponsors: "الكفلاء",
     workers: "العاملات",

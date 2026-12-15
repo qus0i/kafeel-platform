@@ -20,9 +20,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ApiError, api } from "../lib/api";
+import { ApiError, api, apiVoid } from "../lib/api";
 import { useSession } from "../lib/auth";
-import { showMessage } from "../lib/dialog";
+import { confirmDestructive, showMessage } from "../lib/dialog";
 import { formatDateTime, rtl, t } from "../lib/i18n";
 import { listen } from "../lib/realtime";
 import { Button, ErrorView, Loading, Muted, Screen } from "./ui";
@@ -181,11 +181,25 @@ export function Chat({ path }: { path: string }) {
           inverted
           data={messages}
           keyExtractor={(m) => m.id}
-          renderItem={({ item }) => <Bubble message={item} mine={item.senderId === me} />}
+          renderItem={({ item }) => (
+            <Bubble
+              message={item}
+              mine={item.senderId === me}
+              reportPath={`${path}/${item.id}/report`}
+            />
+          )}
           contentContainerStyle={styles.list}
           onEndReached={() => void loadOlder()}
           onEndReachedThreshold={0.3}
-          ListFooterComponent={loadingMore ? <ActivityIndicator /> : undefined}
+          // Inverted list: the footer is the top. Says who translates the
+          // messages (App Store 5.1.2: data shared with third parties).
+          ListFooterComponent={
+            loadingMore ? (
+              <ActivityIndicator />
+            ) : nextBefore ? undefined : (
+              <Text style={styles.note}>{t.chat.providerNote}</Text>
+            )
+          }
           ListEmptyComponent={
             <Text style={[styles.empty, { transform: [{ scaleY: -1 }] }]}>{t.chat.empty}</Text>
           }
@@ -218,13 +232,38 @@ export function Chat({ path }: { path: string }) {
   );
 }
 
-function Bubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
+function Bubble({
+  message,
+  mine,
+  reportPath,
+}: {
+  message: ChatMessage;
+  mine: boolean;
+  reportPath: string;
+}) {
   const [original, setOriginal] = useState(false);
+  const [reported, setReported] = useState(false);
+
+  // Store rules (App Store 1.2, Google Play UGC): a message from the other side
+  // can be reported; the platform admin reviews it.
+  function report() {
+    confirmDestructive(t.chat.reportConfirm, () => {
+      apiVoid(reportPath, { method: "POST", body: {} })
+        .then(() => {
+          setReported(true);
+          showMessage(t.chat.reported);
+        })
+        .catch(() => showMessage(t.common.error));
+    });
+  }
   // My own messages are shown as I wrote them; the other side's in my language.
   const translated = !mine && message.translated !== null;
   const shown = translated && !original ? message.translated : message.body;
   return (
-    <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+    <Pressable
+      onLongPress={mine || reported ? undefined : report}
+      style={[styles.bubble, mine ? styles.mine : styles.theirs]}
+    >
       <Text style={[styles.text, mine && { color: colors.primaryText }]}>{shown}</Text>
       <Text style={[styles.meta, mine && { color: colors.primaryText }]}>
         {formatDateTime(message.createdAt)}
@@ -235,7 +274,12 @@ function Bubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
           {original ? t.chat.showTranslation : t.chat.showOriginal}
         </Text>
       ) : null}
-    </View>
+      {mine || reported ? null : (
+        <Text style={styles.report} onPress={report} accessibilityRole="button">
+          {t.chat.report}
+        </Text>
+      )}
+    </Pressable>
   );
 }
 
@@ -254,6 +298,14 @@ const styles = StyleSheet.create({
   text: { fontFamily: fonts.regular, fontSize: 16, color: colors.text },
   meta: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
   toggle: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary },
+  report: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
+  note: {
+    color: colors.textMuted,
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    textAlign: "center",
+    marginBottom: spacing.sm,
+  },
   composer: {
     flexDirection: "row",
     alignItems: "flex-end",
