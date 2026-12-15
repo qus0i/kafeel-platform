@@ -76,17 +76,26 @@ export function createAppleStore(config: Config): AppleStore {
       const signed = n.data?.signedTransactionInfo;
       if (!signed) return null;
       const tx = await tryEach((v) => v.verifyAndDecodeTransaction(signed));
-      return tx.expiresDate ? toPurchase(tx, n.signedDate) : null;
+      if (!tx.expiresDate) return null;
+      // Billing grace period: Apple keeps service on until the grace deadline,
+      // which only the renewal info carries (DID_FAIL_TO_RENEW / GRACE_PERIOD).
+      const renewal = n.data?.signedRenewalInfo;
+      const info = renewal ? await tryEach((v) => v.verifyAndDecodeRenewalInfo(renewal)) : null;
+      return toPurchase(tx, n.signedDate, info?.gracePeriodExpiresDate);
     },
   };
 }
 
-function toPurchase(tx: JWSTransactionDecodedPayload, notifiedAt?: number): StorePurchase {
+function toPurchase(
+  tx: JWSTransactionDecodedPayload,
+  notifiedAt?: number,
+  graceEndsAt?: number,
+): StorePurchase {
   if (!tx.originalTransactionId || !tx.productId || !tx.expiresDate) {
     throw new InvalidStorePurchase("not an auto-renewable subscription transaction");
   }
   const revoked = tx.revocationDate ? new Date(tx.revocationDate) : null;
-  const expires = new Date(tx.expiresDate);
+  const expires = new Date(Math.max(tx.expiresDate, graceEndsAt ?? 0));
   return {
     store: "apple",
     ref: tx.originalTransactionId,

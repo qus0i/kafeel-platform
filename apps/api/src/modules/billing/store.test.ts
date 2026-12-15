@@ -208,6 +208,23 @@ describeDb("in-app subscriptions", () => {
     expect(ok.status).toBe(200);
     const after = await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie });
     expect(new Date(after.body.endsAt).getTime()).toBe(later.getTime());
+
+    // Revoked by Google: the whole subscription ends now.
+    t.storeFake.google.set("tok-1", {
+      ...purchase("google", "tok-1", sponsor.id, new Date(Date.now() - 1000)),
+      active: false,
+      acknowledged: true,
+    });
+    await t.app.request(
+      "/v1/billing/store/google/notifications?token=test-rtdn-token-0123456789abcdef",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(message),
+      },
+    );
+    const revoked = await t.call("GET", "/v1/billing/me", { cookie: sponsor.cookie });
+    expect(revoked.body.status).toBe("expired");
   });
 
   it("a notification for a purchase the app never sent links it by the account id", async () => {
