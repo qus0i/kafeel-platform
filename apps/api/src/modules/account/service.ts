@@ -33,6 +33,21 @@ const OTP_TYPES = ["email-verification", "forget-password", "sign-in", "change-e
  */
 export async function deleteAccount(db: Db, userId: string) {
   const ended = await db.transaction(async (tx) => {
+    // Lock order: the user's active links first, then the user row. Chat,
+    // location and consent writes lock their link and then, through foreign
+    // keys, share-lock the user; taking the links first means we wait for them
+    // instead of deadlocking with them.
+    await tx
+      .select({ id: sponsorWorkerLinks.id })
+      .from(sponsorWorkerLinks)
+      .where(
+        and(
+          eq(sponsorWorkerLinks.status, "active"),
+          or(eq(sponsorWorkerLinks.sponsorId, userId), eq(sponsorWorkerLinks.workerId, userId)),
+        ),
+      )
+      .orderBy(sponsorWorkerLinks.id)
+      .for("update");
     const [user] = await tx
       .select({ id: users.id, email: users.email })
       .from(users)
