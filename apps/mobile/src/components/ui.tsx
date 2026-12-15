@@ -589,8 +589,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonInner: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  buttonText: { fontSize: type.body, fontFamily: fonts.semibold },
+  buttonInner: { flexDirection: "row", alignItems: "center", gap: spacing.sm, maxWidth: "100%" },
+  buttonText: {
+    fontSize: type.body,
+    fontFamily: fonts.semibold,
+    flexShrink: 1,
+    textAlign: "center",
+  },
   iconButton: {
     width: 42,
     height: 42,

@@ -145,16 +145,14 @@ export default function NewSalary() {
             />
           </View>
         ) : (
-          <View style={{ flexDirection: "row", gap: 8 }}>
+          <View style={{ gap: 8 }}>
             <Button
-              grow
               icon="camera"
               label={t.salary.takePhoto}
               kind="secondary"
               onPress={() => void pick(true)}
             />
             <Button
-              grow
               icon="image"
               label={t.salary.pickPhoto}
               kind="secondary"
