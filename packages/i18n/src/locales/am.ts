@@ -159,6 +159,12 @@ export const am: Messages = {
   settings: {
     title: "ቅንብሮች",
     language: "ቋንቋ",
+    deleteAccount: "መለያ ሰርዝ",
+    deleteConfirm:
+      "መለያዎና መረጃዎ ይሰረዛሉ፤ ግንኙነትዎም ይቋረጣል። የደመወዝ መዝገቦች በውሉ መሠረት ለሁለት ዓመት ይቀመጣሉ። ይህ ሊመለስ አይችልም። እርግጠኛ ነዎት?",
+    accountDeleted: "መለያዎ ተሰርዟል",
+    privacy: "የግላዊነት መመሪያ",
+    terms: "የአጠቃቀም ውል",
   },
   salary: {
     title: "ደመወዝ",

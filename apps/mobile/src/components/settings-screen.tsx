@@ -2,9 +2,10 @@ import { ADMIN_LOCALES, LOCALE_NAMES, LOCALES } from "@kafeel/i18n";
 import { colors } from "@kafeel/ui";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Text } from "react-native";
+import { Linking, Text } from "react-native";
+import { API_URL, apiVoid } from "../lib/api";
 import { authClient, useSession } from "../lib/auth";
-import { showMessage } from "../lib/dialog";
+import { confirmDestructive, showMessage } from "../lib/dialog";
 import { locale, setLocale, t } from "../lib/i18n";
 import { stopSharingOnPhone } from "../lib/location-sharing";
 import { unregisterPush } from "../lib/push";
@@ -31,6 +32,21 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
     await authClient.signOut();
   }
 
+  // Store rule (Apple 5.1.1(v), Google Play): users can delete their account in the app.
+  async function deleteAccount() {
+    try {
+      await stopSharingOnPhone().catch(() => undefined);
+      await stopScreenShare().catch(() => undefined);
+      await unregisterPush().catch(() => undefined);
+      await apiVoid("/v1/account", { method: "DELETE", body: { confirm: true } });
+    } catch {
+      return showMessage(t.common.error);
+    }
+    // The server already removed the session; this clears it on the phone.
+    await authClient.signOut().catch(() => undefined);
+    showMessage(t.settings.accountDeleted);
+  }
+
   return (
     <Screen>
       {session && !session.user.emailVerified ? (
@@ -49,7 +65,30 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
         </Card>
       ))}
       {children}
+      {variant === "admin" ? null : (
+        <Row>
+          {(["privacy", "terms"] as const).map((page) => (
+            <Text
+              key={page}
+              accessibilityRole="link"
+              style={{ color: colors.primary, textDecorationLine: "underline" }}
+              onPress={() =>
+                void Linking.openURL(`${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`)
+              }
+            >
+              {t.settings[page]}
+            </Text>
+          ))}
+        </Row>
+      )}
       <Button label={t.auth.signOut} kind="secondary" onPress={() => void signOut()} />
+      {variant === "admin" ? null : (
+        <Button
+          label={t.settings.deleteAccount}
+          kind="danger"
+          onPress={() => confirmDestructive(t.settings.deleteConfirm, () => void deleteAccount())}
+        />
+      )}
     </Screen>
   );
 }

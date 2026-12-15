@@ -64,7 +64,7 @@ export async function getStats(db: Db): Promise<AdminStats> {
     })
     .from(users)
     .leftJoin(sub, eq(sub.sponsorId, users.id))
-    .where(eq(users.role, "sponsor"));
+    .where(and(eq(users.role, "sponsor"), isNull(users.deletedAt)));
 
   const [workersRow] = await db
     .select({
@@ -76,7 +76,7 @@ export async function getStats(db: Db): Promise<AdminStats> {
       sponsorWorkerLinks,
       and(eq(sponsorWorkerLinks.workerId, users.id), eq(sponsorWorkerLinks.status, "active")),
     )
-    .where(eq(users.role, "worker"));
+    .where(and(eq(users.role, "worker"), isNull(users.deletedAt)));
 
   return {
     sponsors: sponsorsRow ?? { total: 0, active: 0, expired: 0, none: 0, suspended: 0 },
@@ -139,7 +139,7 @@ export async function listSponsors(
   const { query, status: statusExpr } = sponsorSelection(db);
   const pattern = q ? `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%` : undefined;
   const where = and(
-    eq(users.role, "sponsor"),
+    and(eq(users.role, "sponsor"), isNull(users.deletedAt)),
     pattern ? or(ilike(users.name, pattern), ilike(users.email, pattern)) : undefined,
     status ? sql`${statusExpr} = ${status}` : undefined,
   );
@@ -157,7 +157,7 @@ export async function listSponsors(
     .leftJoin(sub, eq(sub.sponsorId, users.id))
     .where(
       and(
-        eq(users.role, "sponsor"),
+        and(eq(users.role, "sponsor"), isNull(users.deletedAt)),
         pattern ? or(ilike(users.name, pattern), ilike(users.email, pattern)) : undefined,
         status ? sql`${statusSql(sub.endsAt)} = ${status}` : undefined,
       ),
@@ -173,7 +173,9 @@ export async function listSponsors(
 
 export async function getSponsor(db: Db, id: string): Promise<AdminSponsorDetail> {
   const { query } = sponsorSelection(db);
-  const [row] = await query.where(and(eq(users.id, id), eq(users.role, "sponsor")));
+  const [row] = await query.where(
+    and(eq(users.id, id), and(eq(users.role, "sponsor"), isNull(users.deletedAt))),
+  );
   if (!row) throw notFound("sponsor_not_found");
 
   // Names of linked workers only: no worker data beyond what the admin needs to support the account.

@@ -159,6 +159,12 @@ export const ti: Messages = {
   settings: {
     title: "ቅጥዕታት",
     language: "ቋንቋ",
+    deleteAccount: "ሕሳብ ደምስስ",
+    deleteConfirm:
+      "ሕሳብካን ሓበሬታኻን ክድምሰስ እዩ፡ ርክብካ ድማ ክቋረጽ እዩ። መዝገብ ደሞዝ ከም ውዕሉ ንኽልተ ዓመት ይዕቀብ። እዚ ክምለስ ኣይክእልን እዩ። ርግጸኛ ዲኻ?",
+    accountDeleted: "ሕሳብካ ተደምሲሱ",
+    privacy: "ፖሊሲ ብሕትውና",
+    terms: "ውዕል ኣጠቓቕማ",
   },
   salary: {
     title: "ደሞዝ",

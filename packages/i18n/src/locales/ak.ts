@@ -163,6 +163,12 @@ export const ak: Messages = {
   settings: {
     title: "Nhyehyɛe",
     language: "Kasa",
+    deleteAccount: "Popa akawnt",
+    deleteConfirm:
+      "Wɔbɛpopa wo akawnt ne wo nsɛm, na wo nkitahodi bɛba awiei. Wɔbɛkora akatua ho nkrataa mfe abien, sɛnea nhyehyɛe no ka no. Wontumi nsan nyɛ eyi. Wo ani gye ho ampa?",
+    accountDeleted: "Wɔapopa wo akawnt",
+    privacy: "Kokoam ho nhyehyɛe",
+    terms: "Mmara a ɛfa dwumadi ho",
   },
   salary: {
     title: "Akatua",

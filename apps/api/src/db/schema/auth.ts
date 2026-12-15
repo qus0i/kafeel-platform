@@ -27,6 +27,12 @@ export const users = pgTable(
     locale: text().notNull().default("ar"),
     /** Set when an admin suspends the account; sign-in and every API call are refused. */
     suspendedAt: timestamp({ withTimezone: true }),
+    /**
+     * Set when the user deletes their account (store rule, contract 12.6). The
+     * row stays so salary records keep their link for two years, but name,
+     * email, username, sign-in methods and sessions are wiped.
+     */
+    deletedAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
   (t) => [index("users_role_idx").on(t.role)],

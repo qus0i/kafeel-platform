@@ -164,6 +164,12 @@ export const om: Messages = {
   settings: {
     title: "Qindaa'ina",
     language: "Afaan",
+    deleteAccount: "Herrega haqi",
+    deleteConfirm:
+      "Herregni fi odeeffannoon kee ni haqama, walitti hidhamni kees ni addaan citu. Galmeen mindaa akka waliigaltee waggaa lamaaf ni kuufama. Kun deebi'uu hin danda'u. Mirkaneeffatteettaa?",
+    accountDeleted: "Herregni kee haqameera",
+    privacy: "Imaammata dhuunfaa",
+    terms: "Haala itti fayyadamaa",
   },
   salary: {
     title: "Mindaa",

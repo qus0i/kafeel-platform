@@ -74,6 +74,7 @@ export function createAuth(db: Db, env: AuthEnv, mailer: Mailer) {
         role: { type: "string", required: false, defaultValue: "sponsor", input: false },
         locale: { type: "string", required: false, defaultValue: "ar", input: true },
         suspendedAt: { type: "date", required: false, input: false },
+        deletedAt: { type: "date", required: false, input: false },
       },
     },
     rateLimit: {
@@ -142,9 +143,15 @@ export function createAuth(db: Db, env: AuthEnv, mailer: Mailer) {
         create: {
           before: async (session) => {
             const [row] = await db
-              .select({ suspendedAt: schema.users.suspendedAt })
+              .select({ suspendedAt: schema.users.suspendedAt, deletedAt: schema.users.deletedAt })
               .from(schema.users)
               .where(eq(schema.users.id, session.userId));
+            if (row?.deletedAt) {
+              throw new APIError("UNAUTHORIZED", {
+                code: "ACCOUNT_DELETED",
+                message: "Account deleted",
+              });
+            }
             if (row?.suspendedAt) {
               throw new APIError("FORBIDDEN", {
                 code: "ACCOUNT_SUSPENDED",
