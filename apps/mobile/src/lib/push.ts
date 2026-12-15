@@ -3,10 +3,9 @@ import * as Notifications from "expo-notifications";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { apiVoid } from "./api";
-import { variant } from "./variant";
 
 const STORED_TOKEN = "kafeel-push-token";
-const enabled = Platform.OS !== "web" && (variant === "sponsor" || variant === "worker");
+const enabled = Platform.OS !== "web";
 
 if (enabled) {
   // Show notifications that arrive while the app is open, too.

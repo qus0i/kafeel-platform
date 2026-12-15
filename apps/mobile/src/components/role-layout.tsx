@@ -6,20 +6,21 @@ import { useSession } from "../lib/auth";
 import { rtl, t } from "../lib/i18n";
 import { registerForPush } from "../lib/push";
 import { stopScreenShare } from "../lib/screen-share";
-import { variant } from "../lib/variant";
+import { roleFitsApp } from "../lib/variant";
 import { Loading } from "./ui";
 
-/** A stack of screens that exists only in one app variant and only for that role. */
+/** A stack of screens for one role, in the app that hosts that role. */
 export function RoleStack({ only: role, children }: { only: Role; children: ReactNode }) {
   const { data: session, isPending } = useSession();
   const userId = session?.user.role === role ? session.user.id : null;
   useEffect(() => {
-    if (userId) void registerForPush().catch(() => undefined);
+    // Admins get no pushes.
+    if (userId && role !== "admin") void registerForPush().catch(() => undefined);
     // Signed out (or the session expired): nothing may keep streaming her screen.
     if (!userId && !isPending) void stopScreenShare();
-  }, [userId, isPending]);
+  }, [userId, isPending, role]);
 
-  if (variant !== role) return <Redirect href="/" />;
+  if (!roleFitsApp(role)) return <Redirect href="/" />;
   if (isPending) return <Loading />;
   if (session?.user.role !== role) return <Redirect href="/sign-in" />;
 

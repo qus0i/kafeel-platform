@@ -2,18 +2,17 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 import { AndroidConfig, type ConfigPlugin, withAndroidManifest } from "expo/config-plugins";
 
 /**
- * One codebase, three apps. APP_VARIANT is set at build time (eas.json) or
- * when starting the dev server (pnpm start:sponsor / start:worker / start:admin).
+ * One codebase, two apps. Admins sign in through the sponsor app. APP_VARIANT is set at build time (eas.json) or
+ * when starting the dev server (pnpm start:sponsor / start:worker).
  * Final app name: Kafeel (كفيل). Bundle IDs and Android package names are
  * permanent once an app is uploaded to a store; the Android ones are also
  * registered in Firebase (push).
  */
-type Variant = "sponsor" | "worker" | "admin";
+type Variant = "sponsor" | "worker";
 
 const VARIANTS: Record<Variant, { name: string; id: string; scheme: string }> = {
   sponsor: { name: "Kafeel", id: "com.kafeel.sponsor", scheme: "kafeel-sponsor" },
   worker: { name: "Kafeel Worker", id: "com.kafeel.worker", scheme: "kafeel-worker" },
-  admin: { name: "Kafeel Admin", id: "com.kafeel.admin", scheme: "kafeel-admin" },
 };
 
 /**
@@ -23,7 +22,6 @@ const VARIANTS: Record<Variant, { name: string; id: string; scheme: string }> = 
 const EAS_PROJECT_IDS: Record<Variant, string> = {
   sponsor: "3c3fbdfc-50c6-49d7-8c5b-b7d45d0e10a6",
   worker: "5a09add5-478c-4d45-a86a-be7d0ef7f8a2",
-  admin: "605b4a77-619a-4d5a-8550-b8fa49bf1f9e",
 };
 
 const LOCATION_PERMISSIONS = [
@@ -102,7 +100,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Firebase project holding both Android apps (sponsor + worker package
       // names) covers both variants. On EAS it is a "file" environment variable
       // named GOOGLE_SERVICES_JSON; it is never committed.
-      ...(variant !== "admin" && process.env.GOOGLE_SERVICES_JSON
+      ...(process.env.GOOGLE_SERVICES_JSON
         ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
         : {}),
       // expo-location is linked on Android for every variant; only the worker app may ask for
@@ -140,19 +138,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Map of the worker's last location (sponsor app, OpenFreeMap tiles). The
       // module is autolinked into every build, so its native setup runs for all.
       "@maplibre/maplibre-react-native",
-      ...(variant === "admin"
-        ? []
-        : [
-            ["expo-notifications", { color: "#0F5B52" }] as [string, Record<string, unknown>],
-            // Live screen sharing: the worker publishes (with LiveKit's screen-capture
-            // foreground service), the sponsor watches.
-            [
-              "@livekit/react-native-expo-plugin",
-              { android: { enableScreenShareService: variant === "worker" } },
-            ] as [string, Record<string, unknown>],
-          ]),
+      ["expo-notifications", { color: "#0F5B52" }],
+      // Live screen sharing: the worker publishes (with LiveKit's screen-capture
+      // foreground service), the sponsor watches.
+      [
+        "@livekit/react-native-expo-plugin",
+        { android: { enableScreenShareService: variant === "worker" } },
+      ],
       // Worker-only native modules stay behind `variant === "worker"` so the
-      // sponsor and admin apps stay clean for store review. The worker app ships
+      // sponsor app stays clean for store review. The worker app ships
       // for Android only (APK), and iOS builds do not link expo-location at all
       // (see "expo.autolinking" in package.json).
       ...(variant === "sponsor"

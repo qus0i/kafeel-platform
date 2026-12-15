@@ -4,7 +4,7 @@ import { SocialButtons } from "../components/social-buttons";
 import { AuthScreen, Button, Field, FormMessage } from "../components/ui";
 import { authClient, signInErrorKey, useSession } from "../lib/auth";
 import { t } from "../lib/i18n";
-import { variant } from "../lib/variant";
+import { roleFitsApp, variant } from "../lib/variant";
 
 /**
  * Email or username + password for all three apps, plus Google/Apple for the
@@ -19,7 +19,7 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (session?.user.role === variant) return <Redirect href="/" />;
+  if (roleFitsApp(session?.user.role)) return <Redirect href="/" />;
 
   async function submit() {
     setBusy(true);
@@ -34,7 +34,7 @@ export default function SignIn() {
         setError(key ? t.auth[key] : t.common.error);
         return;
       }
-      if (res.data.user.role !== variant) {
+      if (!roleFitsApp(res.data.user.role)) {
         await authClient.signOut();
         setError(t.auth.wrongApp);
         return;

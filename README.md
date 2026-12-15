@@ -1,12 +1,12 @@
 # kafeel-platform
 
-Code for the Kafeel platform: three mobile apps (sponsor, worker, admin) built
+Code for the Kafeel platform: two mobile apps (sponsor, worker; admins sign in through the sponsor app) built
 from one Expo codebase, the API, and a Cloudflare Worker for private files.
 `kafeel` is a working name.
 
 ```
 apps/
-  mobile/        Expo app, 3 variants via APP_VARIANT: sponsor, worker, admin
+  mobile/        Expo app, 2 variants via APP_VARIANT: sponsor (also admin), worker
   api/           Hono + Drizzle + Socket.IO + pg-boss on Node.js 22
   files-worker/  Cloudflare Worker in front of R2 (receipt images)
 packages/
@@ -38,10 +38,10 @@ In a second terminal, start one of the apps:
 
 ```bash
 cp apps/mobile/.env.example apps/mobile/.env.local
-pnpm --filter @kafeel/mobile start:sponsor  # or start:worker / start:admin
+pnpm --filter @kafeel/mobile start:sponsor  # or start:worker
 ```
 
-Scan the QR code with Expo Go for the admin app. The sponsor app (map) and the
+The sponsor app (map) and the
 worker app (background location) use native modules, so they need a
 development build instead of Expo Go, made once per phone:
 `eas build --profile sponsor-development` or
@@ -64,9 +64,9 @@ variant is running and whether it can reach the API.
 
 Fill the local database with made-up accounts (admin `admin@example.com`,
 password `password123`): `pnpm --filter @kafeel/api db:seed`. Then
-`pnpm --filter @kafeel/mobile start:admin` and sign in.
+`pnpm --filter @kafeel/mobile start:sponsor` and sign in as the admin.
 
-Create an admin account for the admin app:
+Create an admin account (it signs in through the sponsor app):
 `pnpm --filter @kafeel/api admin:create --email you@example.com --name "Admin"`.
 
 API integration tests need a throwaway database: create `kafeel_test` in the

@@ -11,13 +11,14 @@ import { stopSharingOnPhone } from "../lib/location-sharing";
 import { unregisterPush } from "../lib/push";
 import { stopScreenShare } from "../lib/screen-share";
 import { appleCodeForDeletion } from "../lib/social-sign-in";
-import { variant } from "../lib/variant";
 import { Icon } from "./icon";
 import { Avatar, Button, Card, Heading, ListGroup, ListItem, Screen } from "./ui";
 
 /** Language and sign-out, shared by all three apps. The language is also saved on the account for chat translation. */
 export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
   const { data: session } = useSession();
+  // Admins use the sponsor app; their screens are Arabic and English only (annex A-2).
+  const isAdmin = session?.user.role === "admin";
   async function choose(next: (typeof LOCALES)[number]) {
     // Save on the account first: chat translation reads it there. If that fails
     // (offline, expired session) keep the current language and say so.
@@ -82,7 +83,7 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
       ) : null}
       <Heading>{t.settings.language}</Heading>
       <ListGroup>
-        {(variant === "admin" ? ADMIN_LOCALES : LOCALES).map((l) => (
+        {(isAdmin ? ADMIN_LOCALES : LOCALES).map((l) => (
           <ListItem
             key={l}
             title={LOCALE_NAMES[l]}
@@ -92,7 +93,7 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
         ))}
       </ListGroup>
       {children}
-      {variant === "admin" ? null : (
+      {isAdmin ? null : (
         <ListGroup>
           <ListItem icon="shield" title={t.settings.privacy} onPress={() => legal("privacy")} />
           <ListItem icon="doc" title={t.settings.terms} onPress={() => legal("terms")} />
@@ -104,7 +105,7 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
         kind="secondary"
         onPress={() => void signOut()}
       />
-      {variant === "admin" ? null : (
+      {isAdmin ? null : (
         <Button
           icon="trash"
           label={t.settings.deleteAccount}

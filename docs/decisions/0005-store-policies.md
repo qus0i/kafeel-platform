@@ -27,8 +27,9 @@ stalkerware, target API level).
   policy require it for a subscription that unlocks in-app features, and
   Jordan has no external-payment exception. Until that is built, store
   builds must not show the current web checkout button.
-- **Admin:** no separate admin app in the stores; admins sign in through the
-  sponsor app (follow-up change). The review notes must say so (Apple 2.3.1:
+- **Admin (Qusai, 2026-12-15):** no separate admin app; admins sign in
+  through the sponsor app and land on the admin screens (`appRoles` in
+  `apps/mobile/src/lib/variant.ts`). The review notes must say so (Apple 2.3.1:
   no undocumented features).
 - **Worker app** stays an APK outside the stores (contract), but follows the
   Play rules above so Play Protect does not flag it.
@@ -36,7 +37,8 @@ stalkerware, target API level).
 ## Left for store submission (not code)
 
 - Reviewer demo account: a sponsor with an active subscription and a linked
-  worker, plus review notes explaining the worker app and the admin role.
+  worker, plus review notes explaining the worker app and that staff accounts open
+  admin screens.
 - Play Console: Data safety, location and foreground-service declarations
   (with a short video), content rating, account-deletion link.
 - App Store Connect: App Privacy answers, privacy policy URL, age rating.
