@@ -59,6 +59,24 @@ const withMonitoringToolFlag: ConfigPlugin = (config) =>
     return c;
   });
 
+/**
+ * A build made on EAS for testers or a store must reach a real server over
+ * HTTPS. Without EXPO_PUBLIC_API_URL (an EAS environment variable per build
+ * environment, see docs/test-builds.md) the app would fall back to localhost
+ * and nobody, App Review included, could sign in. Local runs are not checked.
+ */
+function checkApiUrl() {
+  const profile = process.env.EAS_BUILD_PROFILE ?? "";
+  if (process.env.EAS_BUILD !== "true" || profile.endsWith("-development")) return;
+  const url = process.env.EXPO_PUBLIC_API_URL ?? "";
+  if (!url.startsWith("https://")) {
+    throw new Error(
+      `EXPO_PUBLIC_API_URL must be an https:// address for the "${profile}" build; got "${url}". ` +
+        "Set it in the profile's EAS environment (docs/test-builds.md).",
+    );
+  }
+}
+
 function readVariant(): Variant {
   const v = process.env.APP_VARIANT ?? "sponsor";
   if (!(v in VARIANTS)) {
@@ -69,6 +87,7 @@ function readVariant(): Variant {
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variant = readVariant();
+  checkApiUrl();
   const v = VARIANTS[variant];
   const projectId = process.env.EAS_PROJECT_ID || EAS_PROJECT_IDS[variant];
 
@@ -86,6 +105,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supportsTablet: false,
       // Sign in with Apple (sponsor app only; Apple requires it next to Google).
       usesAppleSignIn: variant === "sponsor",
+      // The map module (MapLibre) contains code that can ask for location, so
+      // App Store Connect refuses a binary without this text (ITMS-90683),
+      // even though the sponsor app never asks: it only shows the worker's
+      // last location, which the server sends.
+      ...(variant === "sponsor"
+        ? {
+            infoPlist: {
+              NSLocationWhenInUseUsageDescription:
+                "Kafeel shows your worker's last shared location on a map. It does not use your own location.",
+            },
+          }
+        : {}),
     },
     android: {
       package: v.id,
@@ -183,6 +214,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     extra: {
       variant,
+      // Builds for App Store / Google Play (the *-production profiles) may only
+      // sell through the store; test builds may still use the web sandbox gateway.
+      storeBuild: (process.env.EAS_BUILD_PROFILE ?? "").endsWith("-production"),
       // Needed for EAS builds and push tokens.
       ...(projectId ? { eas: { projectId } } : {}),
       supportsRTL: true,
