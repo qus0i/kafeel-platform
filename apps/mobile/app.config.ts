@@ -105,15 +105,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supportsTablet: false,
       // Sign in with Apple (sponsor app only; Apple requires it next to Google).
       usesAppleSignIn: variant === "sponsor",
-      // The map module (MapLibre) contains code that can ask for location, so
-      // App Store Connect refuses a binary without this text (ITMS-90683),
-      // even though the sponsor app never asks: it only shows the worker's
-      // last location, which the server sends.
+      // App Store Connect refuses a binary whose code can ask for a permission
+      // without a text for it (ITMS-90683), even when the app never asks. The
+      // map module (MapLibre) contains a location request, and the screen
+      // viewer's WebRTC module a microphone request. The sponsor app only shows
+      // the worker's last location, which the server sends, and only watches
+      // her screen. (Camera and photos come from expo-image-picker's plugin.)
       ...(variant === "sponsor"
         ? {
             infoPlist: {
               NSLocationWhenInUseUsageDescription:
                 "Kafeel shows your worker's last shared location on a map. It does not use your own location.",
+              NSMicrophoneUsageDescription:
+                "Kafeel does not use your microphone. The screen-sharing viewer is built on a calling library that includes it.",
             },
           }
         : {}),
