@@ -58,6 +58,9 @@ export function LocationConsentSection() {
         <Notice icon="pin">{format(t.location.sharing, { sponsor })}</Notice>
         {!phoneOn || denied ? (
           <Card>
+            {/* Play's prominent disclosure comes before every permission prompt,
+                also when sharing restarts on a new phone or after a refusal. */}
+            <Body bold>{t.location.backgroundNote}</Body>
             <Muted>{t.location.permissionNeeded}</Muted>
             <Button label={t.location.start} onPress={() => void share(false)} busy={busy} />
             <Button

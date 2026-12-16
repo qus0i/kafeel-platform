@@ -1,17 +1,18 @@
 import { ADMIN_LOCALES, LOCALE_NAMES, LOCALES } from "@kafeel/i18n";
+import { billingStatusSchema } from "@kafeel/shared";
 import { colors } from "@kafeel/ui";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Linking } from "react-native";
-import { API_URL, apiVoid } from "../lib/api";
+import { api, apiVoid } from "../lib/api";
 import { authClient, useSession } from "../lib/auth";
 import { confirmDestructive, showMessage } from "../lib/dialog";
-import { locale, setLocale, t } from "../lib/i18n";
+import { format, locale, setLocale, t } from "../lib/i18n";
 import { stopSharingOnPhone } from "../lib/location-sharing";
 import { unregisterPush } from "../lib/push";
 import { stopScreenShare } from "../lib/screen-share";
 import { appleCodeForDeletion } from "../lib/social-sign-in";
 import { Icon } from "./icon";
+import { openLegal } from "./legal-links";
 import { Avatar, Button, Card, Heading, ListGroup, ListItem, Screen } from "./ui";
 
 /** Language and sign-out, shared by all three apps. The language is also saved on the account for chat translation. */
@@ -56,8 +57,21 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
     showMessage(t.settings.accountDeleted);
   }
 
-  const legal = (page: "privacy" | "terms") =>
-    void Linking.openURL(`${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`);
+  /**
+   * Apple's account-deletion guidance: a subscription bought through the store
+   * keeps renewing after the account is gone, so say so before confirming.
+   */
+  async function confirmDelete() {
+    let message = t.settings.deleteConfirm;
+    if (session?.user.role === "sponsor") {
+      const billing = await api("/v1/billing/me", billingStatusSchema).catch(() => null);
+      if (billing?.managedBy && billing.status === "active") {
+        const store = billing.managedBy === "apple" ? "App Store" : "Google Play";
+        message = `${format(t.settings.deleteKeepsSubscription, { store })}\n\n${message}`;
+      }
+    }
+    confirmDestructive(message, () => void deleteAccount());
+  }
 
   return (
     <Screen>
@@ -95,8 +109,8 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
       {children}
       {isAdmin ? null : (
         <ListGroup>
-          <ListItem icon="shield" title={t.settings.privacy} onPress={() => legal("privacy")} />
-          <ListItem icon="doc" title={t.settings.terms} onPress={() => legal("terms")} />
+          <ListItem icon="shield" title={t.settings.privacy} onPress={() => openLegal("privacy")} />
+          <ListItem icon="doc" title={t.settings.terms} onPress={() => openLegal("terms")} />
         </ListGroup>
       )}
       <Button
@@ -110,7 +124,7 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
           icon="trash"
           label={t.settings.deleteAccount}
           kind="dangerGhost"
-          onPress={() => confirmDestructive(t.settings.deleteConfirm, () => void deleteAccount())}
+          onPress={() => void confirmDelete()}
         />
       )}
     </Screen>

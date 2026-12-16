@@ -60,6 +60,7 @@ export const am: Messages = {
     passwordHint: "ቢያንስ 8 ፊደላት",
     emailTaken: "ይህ ኢሜይል አስቀድሞ ተመዝግቧል",
     weakPassword: "የይለፍ ቃሉ ቢያንስ 8 ፊደላት መሆን አለበት",
+    agree: "መለያ በመፍጠር የአጠቃቀም ውሎችን እና የግላዊነት መመሪያን ይቀበላሉ። ስድብ ወይም አጸያፊ መልዕክቶች አይፈቀዱም።",
   },
   join: {
     title: "ከአሠሪዎ ጋር ይገናኙ",
@@ -126,6 +127,9 @@ export const am: Messages = {
     refresh: "ሁኔታውን አድስ",
     unavailable: "ክፍያ አሁን አይገኝም",
     required: "ይህ ባህሪ ንቁ ምዝገባ ያስፈልገዋል",
+    includes:
+      "የደንበኝነት ምዝገባው የደሞዝ መዝገቦችን፣ ከትርጉም ጋር ውይይትን፣ የሠራተኛዎን የመጨረሻ ቦታ (በፈቃዷ) እና ማያ ገጽ ማጋራትን ያካትታል።",
+    storeUnavailable: "በመደብሩ በኩል መመዝገብ አሁን አይቻልም። ቆይተው እንደገና ይሞክሩ።",
   },
   reset: {
     title: "የይለፍ ቃል መልሶ ማግኛ",
@@ -179,6 +183,8 @@ export const am: Messages = {
     accountDeleted: "መለያዎ ተሰርዟል",
     privacy: "የግላዊነት መመሪያ",
     terms: "የአጠቃቀም ውል",
+    deleteKeepsSubscription:
+      "መለያውን መሰረዝ የ{store} ምዝገባዎን አይሰርዝም፤ መታደሱን ይቀጥላል። መጀመሪያ በ{store} ምዝገባዎችዎ ውስጥ ይሰርዙት።",
   },
   salary: {
     title: "ደመወዝ",

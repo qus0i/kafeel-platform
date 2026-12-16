@@ -2,12 +2,14 @@ import { type BillingStatus, checkoutResponseSchema, formatMinor } from "@kafeel
 import { colors, fonts, radius, spacing } from "@kafeel/ui";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { Linking, Platform, StyleSheet, Text, View } from "react-native";
-import { API_URL, api } from "../lib/api";
+import { Platform, StyleSheet, Text, View } from "react-native";
+import { api } from "../lib/api";
 import { showMessage } from "../lib/dialog";
-import { format, formatDate, locale, t } from "../lib/i18n";
+import { format, formatDate, t } from "../lib/i18n";
 import { useStoreSubscription } from "../lib/store-billing";
+import { storeBuild } from "../lib/variant";
 import { Icon } from "./icon";
+import { openLegal } from "./legal-links";
 import { Button, start } from "./ui";
 
 /**
@@ -44,6 +46,9 @@ export function SubscriptionCard({
 
   const active = s.status === "active";
   const storeName = Platform.OS === "ios" ? "App Store" : "Google Play";
+  // A store build sells only through App Store / Google Play (Apple 3.1.1,
+  // Play payments policy): never the web checkout, even if the server offers one.
+  const webCheckout = s.canPay && !storeBuild;
   const subColor = !active && { color: colors.textMuted };
   return (
     <View style={[styles.card, !active && styles.inactive]}>
@@ -78,7 +83,13 @@ export function SubscriptionCard({
               {format(t.billing.storeTerms, { price: store.price, store: storeName })}
             </Text>
           ) : null}
-          {store.error ? <Text style={[styles.sub, subColor]}>{t.billing.storeError}</Text> : null}
+          {active ? null : <Text style={[styles.sub, subColor]}>{t.billing.includes}</Text>}
+          {store.error ? (
+            <Text style={[styles.sub, subColor]}>
+              {/* No price means the product never loaded: say the store is unavailable. */}
+              {store.price ? t.billing.storeError : t.billing.storeUnavailable}
+            </Text>
+          ) : null}
           {s.managedBy ? (
             <Button label={t.billing.manage} kind="secondary" onPress={() => void store.manage()} />
           ) : (
@@ -86,6 +97,8 @@ export function SubscriptionCard({
               label={active ? t.billing.renew : t.billing.subscribe}
               kind={active ? "secondary" : "primary"}
               busy={store.busy}
+              // Apple 3.1.2: the price and terms above must be shown before buying.
+              disabled={!store.price}
               onPress={() => void store.subscribe()}
             />
           )}
@@ -101,11 +114,7 @@ export function SubscriptionCard({
                 key={page}
                 accessibilityRole="link"
                 style={[styles.link, active && { color: colors.primaryText }]}
-                onPress={() =>
-                  void Linking.openURL(
-                    `${API_URL}/legal/${page}${locale === "ar" ? "" : "?lang=en"}`,
-                  )
-                }
+                onPress={() => openLegal(page)}
               >
                 {t.settings[page]}
               </Text>
@@ -114,7 +123,7 @@ export function SubscriptionCard({
         </>
       ) : (
         <>
-          {s.plan ? (
+          {s.plan && webCheckout ? (
             <Text style={[styles.sub, subColor]}>
               {format(t.billing.price, {
                 amount: formatMinor(s.plan.priceMinor, s.plan.currency),
@@ -123,14 +132,16 @@ export function SubscriptionCard({
               })}
             </Text>
           ) : null}
-          {s.canPay ? (
+          {webCheckout ? (
             <Button
               label={active ? t.billing.renew : t.billing.subscribe}
               kind={active ? "secondary" : "primary"}
               busy={busy}
               onPress={() => void pay()}
             />
-          ) : null}
+          ) : active ? null : (
+            <Text style={[styles.sub, subColor]}>{t.billing.storeUnavailable}</Text>
+          )}
         </>
       )}
     </View>

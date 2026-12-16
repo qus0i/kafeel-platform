@@ -8,6 +8,12 @@ import Constants from "expo-constants";
  */
 export const variant = (Constants.expoConfig?.extra?.variant ?? "sponsor") as "sponsor" | "worker";
 
+/**
+ * A build for App Store / Google Play. There the subscription is only sold
+ * through the store (Apple 3.1.1, Play payments policy), never a web checkout.
+ */
+export const storeBuild = Constants.expoConfig?.extra?.storeBuild === true;
+
 /** The account roles that can use this app. */
 export const appRoles: readonly Role[] = variant === "worker" ? ["worker"] : ["sponsor", "admin"];
 

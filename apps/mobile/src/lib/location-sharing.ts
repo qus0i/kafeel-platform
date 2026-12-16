@@ -5,6 +5,7 @@ import {
   locationReportResponseSchema,
 } from "@kafeel/shared";
 import type * as LocationModule from "expo-location";
+import * as Notifications from "expo-notifications";
 import type * as TaskManagerModule from "expo-task-manager";
 import { Platform } from "react-native";
 import { ApiError, api } from "./api";
@@ -78,6 +79,10 @@ async function stopBackgroundUpdates() {
 
 /** Asks for "all the time" location access. Returns false if the worker refuses. */
 async function ensurePermissions(): Promise<boolean> {
+  // Android 13+ hides the sharing notification (the contract's "visible sign",
+  // 12.5) when notifications are refused, so ask for them first. Best effort:
+  // the system only asks again if the worker has not refused for good.
+  if (background) await Notifications.requestPermissionsAsync().catch(() => undefined);
   const fg = await Location().requestForegroundPermissionsAsync();
   if (fg.status !== "granted") return false;
   if (!background) return true;
