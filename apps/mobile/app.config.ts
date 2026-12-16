@@ -110,14 +110,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // map module (MapLibre) contains a location request, and the screen
       // viewer's WebRTC module a microphone request. The sponsor app only shows
       // the worker's last location, which the server sends, and only watches
-      // her screen. (Camera and photos come from expo-image-picker's plugin.)
+      // her screen. The microphone, camera and photo texts are set through
+      // expo-image-picker's plugin below, which owns those keys.
       ...(variant === "sponsor"
         ? {
             infoPlist: {
               NSLocationWhenInUseUsageDescription:
                 "Kafeel shows your worker's last shared location on a map. It does not use your own location.",
-              NSMicrophoneUsageDescription:
-                "Kafeel does not use your microphone. The screen-sharing viewer is built on a calling library that includes it.",
             },
           }
         : {}),
@@ -195,7 +194,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
               {
                 photosPermission: "Choose a photo of a salary receipt.",
                 cameraPermission: "Take a photo of a salary receipt.",
-                microphonePermission: false,
+                // iOS needs this text (see ios.infoPlist above); `false` would
+                // delete it. Android's RECORD_AUDIO stays blocked (CALL_PERMISSIONS).
+                microphonePermission:
+                  "Kafeel does not use your microphone. The screen-sharing viewer is built on a calling library that includes it.",
               },
             ] as [string, Record<string, unknown>],
           ]
