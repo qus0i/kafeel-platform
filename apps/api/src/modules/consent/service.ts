@@ -19,18 +19,31 @@ export function onLocationConsentWithdrawn(handler: ConsentHandler) {
   withdrawnHandlers.push(handler);
 }
 
-/** Latest location consent for a link: granted, withdrawn, or none yet. */
+/**
+ * Latest location consent for a link: granted, withdrawn, or none yet. A grant
+ * counts only for the current consent text (annex C): once the wording changes
+ * and CONSENT_TEXT_VERSION is bumped, an older grant reads as "none", so no
+ * location is stored or shown until the worker agrees to the new text.
+ */
 export async function locationConsentState(
   db: Db | Tx,
   linkId: string,
 ): Promise<{ state: ConsentState; at: Date | null }> {
   const [row] = await db
-    .select({ action: consents.action, createdAt: consents.createdAt })
+    .select({
+      action: consents.action,
+      textVersion: consents.textVersion,
+      createdAt: consents.createdAt,
+    })
     .from(consents)
     .where(and(eq(consents.linkId, linkId), eq(consents.kind, "location")))
     .orderBy(desc(consents.createdAt))
     .limit(1);
-  return row ? { state: row.action, at: row.createdAt } : { state: "none", at: null };
+  if (!row) return { state: "none", at: null };
+  if (row.action === "granted" && row.textVersion !== CONSENT_TEXT_VERSION) {
+    return { state: "none", at: null };
+  }
+  return { state: row.action, at: row.createdAt };
 }
 
 export async function getMyLocationConsent(db: Db, workerId: string): Promise<ConsentResponse> {

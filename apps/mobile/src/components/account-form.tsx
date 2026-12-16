@@ -2,6 +2,7 @@ import { useState } from "react";
 import { authClient } from "../lib/auth";
 import { signUpErrorMessage } from "../lib/auth-errors";
 import { locale, t } from "../lib/i18n";
+import { TermsNotice } from "./legal-links";
 import { Button, Field, FormMessage } from "./ui";
 
 /**
@@ -82,6 +83,7 @@ export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDon
         placeholder={t.signUp.passwordHint}
       />
       {error ? <FormMessage>{error}</FormMessage> : null}
+      <TermsNotice />
       <Button
         label={t.signUp.create}
         onPress={() => void submit()}

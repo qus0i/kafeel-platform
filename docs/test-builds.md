@@ -28,8 +28,16 @@ for v in sponsor worker; do
   APP_VARIANT=$v npx eas-cli env:create --environment preview \
     --name EXPO_PUBLIC_API_URL --value "https://staging-api.<domain>" \
     --visibility plaintext --non-interactive
+  APP_VARIANT=$v npx eas-cli env:create --environment production \
+    --name EXPO_PUBLIC_API_URL --value "https://api.<domain>" \
+    --visibility plaintext --non-interactive
 done
 ```
+
+The `*-preview` profiles read the `preview` environment and the
+`*-production` (store) profiles read `production`. A build on EAS stops with an
+error when its environment has no `https://` address (`checkApiUrl` in
+`app.config.ts`), so a store build can never point at localhost.
 
 ## Each time
 

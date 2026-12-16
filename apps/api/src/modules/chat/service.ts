@@ -282,6 +282,7 @@ export async function listReports(db: Db): Promise<ChatReport[]> {
     id: r.id,
     body: r.body,
     reason: r.reason,
+    inChat: r.messageId !== null,
     status: r.status,
     createdAt: r.createdAt.toISOString(),
     reporter: party(r.reporterId),
@@ -297,6 +298,62 @@ export async function resolveReport(db: Db, id: string) {
     .where(eq(chatReports.id, id))
     .returning({ id: chatReports.id });
   if (!row) throw notFound("report_not_found");
+}
+
+/**
+ * Admin: removes a reported message from the chat, for both sides, and closes
+ * every report about it (Apple 1.2: act on objectionable content). The reports
+ * keep their copy of the text; the admin can still suspend the sender.
+ */
+export async function removeReportedMessage(db: Db, id: string) {
+  const removed = await db.transaction(async (tx) => {
+    const [report] = await tx
+      .select({ messageId: chatReports.messageId })
+      .from(chatReports)
+      .where(eq(chatReports.id, id));
+    if (!report) throw notFound("report_not_found");
+    // Lock the message before touching its reports: ending the link deletes the
+    // messages first and then clears their reports, so the same order means the
+    // two wait for each other instead of deadlocking. Gone already (removed
+    // before, or the link ended): only the report is left to close.
+    const [message] = report.messageId
+      ? await tx
+          .select({
+            id: chatMessages.id,
+            linkId: chatMessages.linkId,
+            sponsorId: sponsorWorkerLinks.sponsorId,
+            workerId: sponsorWorkerLinks.workerId,
+          })
+          .from(chatMessages)
+          .innerJoin(sponsorWorkerLinks, eq(sponsorWorkerLinks.id, chatMessages.linkId))
+          .where(eq(chatMessages.id, report.messageId))
+          .for("update", { of: chatMessages })
+      : [];
+    // This report and, before the delete clears their messageId, the message's other reports.
+    await tx
+      .update(chatReports)
+      .set({ status: "resolved", resolvedAt: new Date() })
+      .where(
+        and(
+          message
+            ? or(eq(chatReports.id, id), eq(chatReports.messageId, message.id))
+            : eq(chatReports.id, id),
+          eq(chatReports.status, "open"),
+        ),
+      );
+    if (!message) return null;
+    await tx.delete(chatMessages).where(eq(chatMessages.id, message.id));
+    return message;
+  });
+  // Open chats on both sides drop it now; the next reload would too.
+  if (removed) {
+    void emit("chatMessageRemoved", {
+      linkId: removed.linkId,
+      messageId: removed.id,
+      sponsorId: removed.sponsorId,
+      workerId: removed.workerId,
+    });
+  }
 }
 
 /** Reports are kept one year (privacy policy), then deleted by the daily job. */

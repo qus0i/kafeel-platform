@@ -1,6 +1,7 @@
 import {
   CHAT_MAX_LENGTH,
   type ChatMessage,
+  type ChatPage,
   chatMessageResponseSchema,
   chatPageSchema,
 } from "@kafeel/shared";
@@ -60,6 +61,10 @@ export function Chat({ path }: { path: string }) {
     });
   }, []);
 
+  const drop = useCallback((ids: ReadonlySet<string>) => {
+    if (ids.size) setMessages((current) => current.filter((m) => !ids.has(m.id)));
+  }, []);
+
   const gone = useRef(false);
   const endConversation = useCallback(() => {
     gone.current = true;
@@ -69,6 +74,8 @@ export function Chat({ path }: { path: string }) {
   }, []);
 
   const loadLatest = useCallback(async () => {
+    // What the screen held when asking, to spot messages removed meanwhile.
+    const asked = new Set(messagesRef.current.map((m) => m.id));
     try {
       const page = await api(path, chatPageSchema);
       // A slower request must not bring back a conversation that already ended.
@@ -83,6 +90,8 @@ export function Chat({ path }: { path: string }) {
         // over from it so older pages load without a gap.
         setMessages([]);
         setNextBefore(page.nextBefore);
+      } else {
+        drop(removedFrom(current, asked, page));
       }
       merge(page.messages);
       setState("ok");
@@ -90,7 +99,7 @@ export function Chat({ path }: { path: string }) {
       if (err instanceof ApiError && err.status === 404) return endConversation();
       setState((s) => (s === "ok" ? s : "error"));
     }
-  }, [path, merge, endConversation]);
+  }, [path, merge, drop, endConversation]);
 
   useEffect(() => {
     void loadLatest();
@@ -104,6 +113,8 @@ export function Chat({ path }: { path: string }) {
         }
         merge([m]);
       },
+      // A moderator removed a message (App Store 1.2): gone from both sides at once.
+      chatRemoved: (id) => drop(new Set([id])),
       // Messages sent while the phone was offline or in the background are not
       // replayed by the socket, so fetch the latest page again.
       connected: () => void loadLatest(),
@@ -119,7 +130,7 @@ export function Chat({ path }: { path: string }) {
       off();
       app.remove();
     };
-  }, [loadLatest, merge]);
+  }, [loadLatest, merge, drop]);
 
   async function loadOlder() {
     if (!nextBefore || loadingMore) return;
@@ -231,6 +242,23 @@ export function Chat({ path }: { path: string }) {
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+/**
+ * Messages a moderator removed while the screen was open, for a screen that
+ * missed the realtime event: held before the reload and missing from the
+ * newest page, within the stretch it covers. With no older page that is the
+ * whole conversation, otherwise only what is newer than its oldest message.
+ * Messages that arrived during the reload were not held, so they are kept.
+ */
+function removedFrom(held: ChatMessage[], asked: ReadonlySet<string>, page: ChatPage) {
+  const returned = new Set(page.messages.map((m) => m.id));
+  const oldest = page.messages.at(-1)?.createdAt;
+  const covered = (m: ChatMessage) =>
+    !page.nextBefore || (oldest !== undefined && m.createdAt > oldest);
+  return new Set(
+    held.filter((m) => asked.has(m.id) && !returned.has(m.id) && covered(m)).map((m) => m.id),
   );
 }
 

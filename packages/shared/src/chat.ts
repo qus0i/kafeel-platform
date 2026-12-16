@@ -27,6 +27,7 @@ export const chatPageSchema = z.object({
   /** Pass as `before` to load older messages; null at the start of the conversation. */
   nextBefore: z.string().nullable(),
 });
+export type ChatPage = z.infer<typeof chatPageSchema>;
 export const chatMessageResponseSchema = z.object({ message: chatMessageSchema });
 
 /**
@@ -50,6 +51,8 @@ export const chatReportSchema = z.object({
   /** The reported text as it was when reported; kept after the chat is deleted. */
   body: z.string(),
   reason: z.string().nullable(),
+  /** The message is still in the chat (not removed by an admin, link not ended). */
+  inChat: z.boolean(),
   status: z.enum(["open", "resolved"]),
   createdAt: z.iso.datetime(),
   reporter: reportPartySchema,

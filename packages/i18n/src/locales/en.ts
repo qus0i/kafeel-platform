@@ -55,6 +55,8 @@ export const en: Messages = {
     passwordHint: "At least 8 characters",
     emailTaken: "This email is already registered",
     weakPassword: "The password must be at least 8 characters",
+    agree:
+      "By creating an account you agree to the Terms of use and the Privacy policy. Abusive or offensive messages are not allowed.",
   },
   join: {
     title: "Join your sponsor",
@@ -124,6 +126,9 @@ export const en: Messages = {
     refresh: "Refresh status",
     unavailable: "Payment is not available right now",
     required: "This feature needs an active subscription",
+    includes:
+      "The subscription includes salary records, chat with translation, your worker's last location (with her consent) and screen sharing.",
+    storeUnavailable: "Subscribing through the store is not available right now. Try again later.",
   },
   reset: {
     title: "Reset password",
@@ -180,6 +185,8 @@ export const en: Messages = {
     accountDeleted: "Your account was deleted",
     privacy: "Privacy policy",
     terms: "Terms of use",
+    deleteKeepsSubscription:
+      "Deleting your account does not cancel your {store} subscription; it keeps renewing. Cancel it first in your {store} subscriptions.",
   },
   salary: {
     title: "Salaries",
@@ -311,5 +318,9 @@ export const en: Messages = {
       invalidPrice: "Enter the price as a number, e.g. 5 or 5.500",
       invalidDuration: "Enter the duration in days, from 1 to 3660",
     },
+    reportRemove: "Remove the message from the chat",
+    reportRemoveConfirm:
+      "The message will be removed from the chat for both sides. The report keeps its text. Continue?",
+    reportNotInChat: "The message is no longer in the chat",
   },
 };

@@ -60,6 +60,8 @@ export const lg: Messages = {
     passwordHint: "Waakiri ennukuta 8",
     emailTaken: "Imeeyili eno yawandiisibwa dda",
     weakPassword: "Ekigambo ky'ekyama kirina okuba n'ennukuta waakiri 8",
+    agree:
+      "Bw'okola akawunti, okkiriza Amateeka g'Enkozesa n'Enkola y'Ebyekyama. Obubaka obuvuma oba obw'obuswavu tebukkirizibwa.",
   },
   join: {
     title: "Yegatte ku mukama wo",
@@ -128,6 +130,9 @@ export const lg: Messages = {
     refresh: "Zza buggya embeera",
     unavailable: "Okusasula tekusoboka kati",
     required: "Ekintu kino kyetaaga okwewandiisa okukola",
+    includes:
+      "Okwewandiisa kuzingiramu ebiwandiiko by'emisaala, okunyumya n'okuvvuunula, ekifo eky'enkomerero eky'omukozi wo (ng'akkirizza) n'okugabana ssirini.",
+    storeUnavailable: "Okwewandiisa ng'oyita mu dduuka tekusoboka kati. Gezaako oluvannyuma.",
   },
   reset: {
     title: "Okuzzaawo ekigambo eky'ekyama",
@@ -185,6 +190,8 @@ export const lg: Messages = {
     accountDeleted: "Akawunti yo esaziddwamu",
     privacy: "Enkola y'ebyekusifu",
     terms: "Amateeka g'okukozesa",
+    deleteKeepsSubscription:
+      "Okusazaamu akawunti tekusazaamu kwewandiisa kwo okwa {store}; kugenda mu maaso nga kuzzibwa buggya. Sooka okukusazaamu mu kwewandiisa kwo okwa {store}.",
   },
   salary: {
     title: "Emisaala",

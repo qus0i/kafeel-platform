@@ -91,7 +91,8 @@ async function nameOf(db: Db, id: string) {
 /**
  * Wires app events to pushes. Called once at startup; returns a function that
  * unsubscribes (tests). Nothing here reveals a location, a message text or a
- * receipt: only that something happened.
+ * receipt: only that something happened (and, for a recorded salary, its month
+ * and amount, so the worker sees what was recorded).
  */
 export function startNotifications(
   db: Db,

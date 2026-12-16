@@ -11,6 +11,8 @@ import { API_URL } from "./config";
 
 type Listener = {
   chat?: (message: ChatMessage) => void;
+  /** A moderator removed a chat message: drop it from the screen. */
+  chatRemoved?: (messageId: string) => void;
   screen?: (session: ScreenSession) => void;
   /** A link of this user ended (its chat is gone). */
   linkEnded?: (linkId: string) => void;
@@ -38,6 +40,11 @@ function connect() {
   socket.on("chat:message", (raw: unknown) => {
     const parsed = chatMessageSchema.safeParse(raw);
     if (parsed.success) for (const l of listeners) l.chat?.(parsed.data);
+  });
+  socket.on("chat:removed", (raw: { messageId?: unknown }) => {
+    if (typeof raw?.messageId === "string") {
+      for (const l of listeners) l.chatRemoved?.(raw.messageId);
+    }
   });
   socket.on("screen:session", (raw: unknown) => {
     const parsed = screenSessionSchema.safeParse(raw);

@@ -60,6 +60,8 @@ export const ak: Messages = {
     passwordHint: "Ɛnsua sen nkyerɛwde 8",
     emailTaken: "Wɔakyerɛw email yi din dedaw",
     weakPassword: "Ahintasɛm no nkyerɛwde nnsua sen 8",
+    agree:
+      "Sɛ woyɛ account a, wopene Nhyehyɛe a ɛfa Dwumadie ho ne Kokoam Nhyehyɛe no so. Nkra a ɛyɛ atennidi anaa animguaseɛ nni ho kwan.",
   },
   join: {
     title: "Ka w'adwumawura ho",
@@ -127,6 +129,9 @@ export const ak: Messages = {
     refresh: "Yɛ tebea no foforɔ",
     unavailable: "Sika tua nni hɔ seesei",
     required: "Saa adeɛ yi hia abɔnten tua a ɛreyɛ adwuma",
+    includes:
+      "Subscription no ka akatua ho nkrataa, nkɔmmɔbɔ a wɔkyerɛ ase, w'odwumayɛni beae a ɛtwa to (ne ho kwan so) ne screen kyɛ ho.",
+    storeUnavailable: "Wontumi mfa store no so nyɛ subscription seesei. Sɔ hwɛ bio akyiri yi.",
   },
   reset: {
     title: "San nya wo password",
@@ -183,6 +188,8 @@ export const ak: Messages = {
     accountDeleted: "Wɔapopa wo akawnt",
     privacy: "Kokoam ho nhyehyɛe",
     terms: "Mmara a ɛfa dwumadi ho",
+    deleteKeepsSubscription:
+      "Sɛ wopopa account no a, ɛnnyae wo {store} subscription no; ɛbɛkɔ so ayɛ foforo. Di kan gyae no wɔ wo {store} subscriptions mu.",
   },
   salary: {
     title: "Akatua",

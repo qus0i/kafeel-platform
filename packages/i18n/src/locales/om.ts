@@ -60,6 +60,8 @@ export const om: Messages = {
     passwordHint: "Yoo xiqqaate qubee 8",
     emailTaken: "Imeeliin kun duraan galmaa'eera",
     weakPassword: "Jechi icciitii yoo xiqqaate qubee 8 qabaachuu qaba",
+    agree:
+      "Herrega uumuudhaan Haalawwan Itti Fayyadamaa fi Imaammata Dhuunfaa ni fudhattu. Ergaan arrabsoo ykn kan nama aarsu hin hayyamamu.",
   },
   join: {
     title: "Hojjechiisaa kee wajjin walitti qabami",
@@ -127,6 +129,9 @@ export const om: Messages = {
     refresh: "Haala haaromsi",
     unavailable: "Kaffaltiin amma hin jiru",
     required: "Amaloonni kun galmee hojii irra jiru barbaada",
+    includes:
+      "Galmeen galmee mindaa, haasawa hiikkaa wajjin, bakka dhumaa hojjettuu keessanii (hayyama ishee waliin) fi iskiriinii qooddachuu of keessaa qaba.",
+    storeUnavailable: "Amma karaa kuusaa galmaa'uun hin danda'amu. Booda irra deebi'aa yaalaa.",
   },
   reset: {
     title: "Jecha icciitii deebisuu",
@@ -184,6 +189,8 @@ export const om: Messages = {
     accountDeleted: "Herregni kee haqameera",
     privacy: "Imaammata dhuunfaa",
     terms: "Haala itti fayyadamaa",
+    deleteKeepsSubscription:
+      "Herrega haquun galmee {store} keessanii hin dhaabu; haaromfamuu itti fufa. Dursa galmeewwan {store} keessan keessatti dhaabaa.",
   },
   salary: {
     title: "Mindaa",

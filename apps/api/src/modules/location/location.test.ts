@@ -53,6 +53,36 @@ describeDb("consent and location", () => {
     expect(latest.body).toEqual({ consent: "none", location: null });
   });
 
+  it("a grant for an older consent text no longer counts once the text changes", async () => {
+    const { sponsor, worker } = await linkedPair(" Old Text");
+    const { grant } = await bodies(worker.cookie);
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+    const stored = await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(stored.body).toEqual({ stored: true });
+
+    // As if CONSENT_TEXT_VERSION had been bumped after this worker agreed.
+    await t.db
+      .update(consents)
+      .set({ textVersion: "2000-01-01" })
+      .where(sql`${consents.linkId} = ${grant.linkId}`);
+
+    const state = await t.call("GET", "/v1/consent/location", { cookie: worker.cookie });
+    expect(state.body.state).toBe("none");
+    const latest = await t.call("GET", `/v1/location/workers/${worker.id}/latest`, {
+      cookie: sponsor.cookie,
+    });
+    expect(latest.body).toEqual({ consent: "none", location: null });
+    await ageAllPoints(300);
+    const refused = await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(refused.status).toBe(409);
+    expect(refused.body.error).toBe("consent_required");
+
+    // Agreeing to the current text turns sharing back on.
+    await t.call("POST", "/v1/consent/location", { cookie: worker.cookie, body: grant });
+    const again = await t.call("POST", "/v1/location", { cookie: worker.cookie, body: point() });
+    expect(again.body).toEqual({ stored: true });
+  });
+
   it("acceptance test 4: withdrawal hides the location at once and is logged", async () => {
     const { sponsor, worker } = await linkedPair();
     const { grant, withdraw } = await bodies(worker.cookie);

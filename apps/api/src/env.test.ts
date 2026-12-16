@@ -30,6 +30,12 @@ describe("loadEnv", () => {
     expect(env.AUTH_TRUSTED_ORIGINS).toEqual(["kafeel-admin://", "kafeel-sponsor://"]);
   });
 
+  it("treats empty legal settings as unset, so the pages show their defaults", () => {
+    const env = loadEnv({ ...minimal, LEGAL_OPERATOR: "", SUPPORT_EMAIL: "" });
+    expect(env.LEGAL_OPERATOR).toBeUndefined();
+    expect(env.SUPPORT_EMAIL).toBeUndefined();
+  });
+
   it("treats empty store settings as unset and checks the Play key", () => {
     const env = loadEnv({
       ...minimal,

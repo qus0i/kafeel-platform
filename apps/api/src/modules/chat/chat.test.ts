@@ -244,6 +244,7 @@ describeDb("chat", () => {
     expect(mine[0]).toMatchObject({
       body: "رسالة مسيئة",
       reason: "insult",
+      inChat: false,
       status: "open",
       reported: { id: sponsor.id, role: "sponsor", suspended: false },
     });
@@ -255,5 +256,61 @@ describeDb("chat", () => {
     expect(after.body.reports.find((r: { id: string }) => r.id === mine[0].id).status).toBe(
       "resolved",
     );
+  });
+
+  it("the admin removes a reported message from the chat for both sides", async () => {
+    const { sponsor, worker } = await pair("Remover");
+    const bad = await t.call("POST", "/v1/chat/mine/messages", {
+      cookie: worker.cookie,
+      body: { body: "كلام مسيء" },
+    });
+    await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+      body: { body: "رسالة عادية" },
+    });
+    const reported = await t.call(
+      "POST",
+      `/v1/chat/workers/${worker.id}/messages/${bad.body.message.id}/report`,
+      { cookie: sponsor.cookie, body: {} },
+    );
+    expect(reported.status).toBe(204);
+
+    const admin = await t.makeAdmin();
+    const list = await t.call("GET", "/v1/admin/reports", { cookie: admin.cookie });
+    const report = list.body.reports.find(
+      (r: { reporter: { id: string } }) => r.reporter.id === sponsor.id,
+    );
+    expect(report).toMatchObject({ inChat: true, status: "open" });
+
+    // Only admins.
+    const denied = await t.call("POST", `/v1/admin/reports/${report.id}/remove-message`, {
+      cookie: sponsor.cookie,
+    });
+    expect(denied.status).toBe(403);
+
+    const removed = await t.call("POST", `/v1/admin/reports/${report.id}/remove-message`, {
+      cookie: admin.cookie,
+    });
+    expect(removed.status).toBe(204);
+    // Again: nothing left to remove, still fine.
+    const again = await t.call("POST", `/v1/admin/reports/${report.id}/remove-message`, {
+      cookie: admin.cookie,
+    });
+    expect(again.status).toBe(204);
+
+    for (const cookie of [sponsor.cookie, worker.cookie]) {
+      const path =
+        cookie === sponsor.cookie
+          ? `/v1/chat/workers/${worker.id}/messages`
+          : "/v1/chat/mine/messages";
+      const read = await t.call("GET", path, { cookie });
+      expect(read.body.messages.map((m: { body: string }) => m.body)).toEqual(["رسالة عادية"]);
+    }
+    const after = await t.call("GET", "/v1/admin/reports", { cookie: admin.cookie });
+    expect(after.body.reports.find((r: { id: string }) => r.id === report.id)).toMatchObject({
+      body: "كلام مسيء",
+      inChat: false,
+      status: "resolved",
+    });
   });
 });

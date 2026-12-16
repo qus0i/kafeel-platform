@@ -60,6 +60,7 @@ export const ti: Messages = {
     passwordHint: "እንተወሓደ 8 ፊደላት",
     emailTaken: "እዚ ኢመይል ቀደም ተመዝጊቡ እዩ",
     weakPassword: "መሕለፊ ቃል እንተወሓደ 8 ፊደላት ክኸውን ኣለዎ",
+    agree: "ሕሳብ ብምፍጣርኩም ውዕላት ኣጠቓቕማን ፖሊሲ ብሕትውናን ትቕበሉ። ጸርፊ ወይ ዘሕርቕ መልእኽትታት ኣይፍቀድን።",
   },
   join: {
     title: "ምስ ኣስራሒኹም ተራኸቡ",
@@ -126,6 +127,9 @@ export const ti: Messages = {
     refresh: "ኩነታት ኣሐድስ",
     unavailable: "ክፍሊት ሕጂ ኣይርከብን",
     required: "እዚ ባህሪ ንጡፍ ምዝገባ የድልዮ",
+    includes:
+      "ምዝገባ መዝገብ ደሞዝ፣ ምስ ትርጉም ዝኸይድ ዕላል፣ ናይ ሰራሕተኛኹም ናይ መወዳእታ ቦታ (ብፍቓዳ) ከምኡ'ውን ምክፋል ስክሪን የጠቓልል።",
+    storeUnavailable: "ብመኽዘን ምምዝጋብ ሕጂ ኣይከኣልን። ጸኒሕኩም ደጊምኩም ፈትኑ።",
   },
   reset: {
     title: "ቃለ-ሕላፍ ምምላስ",
@@ -179,6 +183,8 @@ export const ti: Messages = {
     accountDeleted: "ሕሳብካ ተደምሲሱ",
     privacy: "ፖሊሲ ብሕትውና",
     terms: "ውዕል ኣጠቓቕማ",
+    deleteKeepsSubscription:
+      "ሕሳብ ምድምሳስ ምዝገባ {store} ኣየቋርጾን፣ ምሕዳሱ ይቕጽል። ቅድሚ ኹሉ ኣብ ምዝገባታት {store} ኣቋርጽዎ።",
   },
   salary: {
     title: "ደሞዝ",

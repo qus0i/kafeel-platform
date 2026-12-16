@@ -94,6 +94,37 @@ describeDb("realtime", () => {
     expect((await got).linkId).toBe(links.body.links[0].id);
   });
 
+  it("tells both open chats when a moderator removes a message", async () => {
+    const sponsor = await t.signUp("Mr Sponsor");
+    const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });
+    const worker = await t.signUp("Mr Worker", { inviteCode: inv.body.invitation.code });
+    const sent = await t.call("POST", "/v1/chat/mine/messages", {
+      cookie: worker.cookie,
+      body: { body: "abuse" },
+    });
+    await t.call("POST", `/v1/chat/workers/${worker.id}/messages/${sent.body.message.id}/report`, {
+      cookie: sponsor.cookie,
+      body: {},
+    });
+    const admin = await t.makeAdmin();
+    const list = await t.call("GET", "/v1/admin/reports", { cookie: admin.cookie });
+    const report = list.body.reports.find(
+      (r: { reporter: { id: string } }) => r.reporter.id === sponsor.id,
+    );
+    const both = [open(sponsor.cookie), open(worker.cookie)];
+    const heard = both.map(
+      (s) => new Promise<{ linkId: string; messageId: string }>((r) => s.on("chat:removed", r)),
+    );
+    await Promise.all(both.map((s) => new Promise<void>((r) => s.on("connect", () => r()))));
+    const removed = await t.call("POST", `/v1/admin/reports/${report.id}/remove-message`, {
+      cookie: admin.cookie,
+    });
+    expect(removed.status).toBe(204);
+    for (const got of await Promise.all(heard)) {
+      expect(got).toEqual({ linkId: sent.body.message.linkId, messageId: sent.body.message.id });
+    }
+  });
+
   it("keeps chat messages from a sponsor without a subscription", async () => {
     const sponsor = await t.signUp("Np Sponsor");
     const inv = await t.call("POST", "/v1/links/invitations", { cookie: sponsor.cookie });

@@ -60,6 +60,8 @@ export const rn: Messages = {
     passwordHint: "Nibura indome 8",
     emailTaken: "Iyi imeyili yaranditswe kera",
     weakPassword: "Ijambo ry'ibanga ritegerezwa kugira nibura indome 8",
+    agree:
+      "Mu kurema konte, wemeye Amategeko y'ikoreshwa n'Ingingo z'ibanga. Ubutumwa butuka canke buteye isoni ntibwemewe.",
   },
   join: {
     title: "Ifatanye n'umukoresha wawe",
@@ -128,6 +130,10 @@ export const rn: Messages = {
     refresh: "Vugurura uko bimeze",
     unavailable: "Kuriha ntibishoboka ubu",
     required: "Iki gikorwa gisaba ifatabuguzi rikora",
+    includes:
+      "Ukwiyandikisha kurimwo ibitabo vy'imishahara, ikiganiro gifise ubuhinduzi, ahantu ha nyuma umukozi wawe yari ari (abiyemeje) no gusangira isekirini.",
+    storeUnavailable:
+      "Kwiyandikisha biciye mw'iduka ntibishoboka ubu. Musubire mugerageze hanyuma.",
   },
   reset: {
     title: "Gusubirana ijambo ry'ibanga",
@@ -185,6 +191,8 @@ export const rn: Messages = {
     accountDeleted: "Konti yawe yafuswe",
     privacy: "Politike y'ibanga",
     terms: "Amategeko yo gukoresha",
+    deleteKeepsSubscription:
+      "Gufuta konte ntibihagarika ukwiyandikisha kwawe kuri {store}; birabandanya kwisubiramwo. Banza ubihagarike mu kwiyandikisha kwawe kuri {store}.",
   },
   salary: {
     title: "Imishahara",

@@ -18,7 +18,8 @@ import { useQuery } from "../../lib/use-query";
 
 /**
  * Messages users reported (App Store 1.2, Google Play UGC): the admin reads the
- * reported text only, can suspend the sender and marks the report handled.
+ * reported text only, can remove the message from the chat, suspend the sender
+ * and mark the report handled.
  */
 export default function Reports() {
   const reports = useQuery(() => api("/v1/admin/reports", chatReportListSchema));
@@ -51,6 +52,22 @@ export default function Reports() {
           </Muted>
           <Body bold>{r.body}</Body>
           {r.reason ? <Muted>{format(t.admin.reportReason, { reason: r.reason })}</Muted> : null}
+          {r.inChat ? (
+            <Button
+              icon="trash"
+              label={t.admin.reportRemove}
+              kind="dangerSoft"
+              busy={busy === `m-${r.id}`}
+              onPress={() =>
+                confirmDestructive(
+                  t.admin.reportRemoveConfirm,
+                  () => void run(`m-${r.id}`, `/v1/admin/reports/${r.id}/remove-message`),
+                )
+              }
+            />
+          ) : (
+            <Muted>{t.admin.reportNotInChat}</Muted>
+          )}
           {r.reported.suspended ? null : (
             <Button
               label={format(t.admin.reportSuspend, { name: r.reported.name })}
