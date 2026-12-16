@@ -24,6 +24,8 @@ export type AppEvents = {
     forRecipient: import("@kafeel/shared").ChatMessage;
     forSender: import("@kafeel/shared").ChatMessage;
   };
+  /** A moderator removed a reported chat message. */
+  chatMessageRemoved: { linkId: string; messageId: string; sponsorId: string; workerId: string };
   /** A payment succeeded and the sponsor's paid time now runs until `endsAt`. */
   subscriptionActivated: { sponsorId: string; endsAt: Date };
   /** A screen-share session was requested, started, declined or ended. */

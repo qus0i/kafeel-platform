@@ -27,6 +27,7 @@ export const chatPageSchema = z.object({
   /** Pass as `before` to load older messages; null at the start of the conversation. */
   nextBefore: z.string().nullable(),
 });
+export type ChatPage = z.infer<typeof chatPageSchema>;
 export const chatMessageResponseSchema = z.object({ message: chatMessageSchema });
 
 /**

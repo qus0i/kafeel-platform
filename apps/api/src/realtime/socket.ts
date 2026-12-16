@@ -11,7 +11,8 @@ import { hasActiveSubscription } from "../modules/billing/service";
  * Real-time channel (path /realtime). The phone connects with its session
  * cookie in `auth.cookie` (or a Cookie header on the web) and joins its own
  * room, `user:<id>`. It carries new chat messages, each already in the
- * receiving user's language, link endings and screen-share session changes.
+ * receiving user's language, removed messages, link endings and screen-share
+ * session changes.
  * The REST API stays the source of truth, so a missed event is only a delay
  * until the next reload.
  *
@@ -85,6 +86,14 @@ export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], au
     };
     await Promise.all([send(e.recipientId, e.forRecipient), send(e.senderId, e.forSender)]);
   });
+  // An open chat drops a message a moderator removed. Only ids: nothing private.
+  const offRemoved = on("chatMessageRemoved", async (e) => {
+    const payload = { linkId: e.linkId, messageId: e.messageId };
+    await Promise.all([
+      deliver(e.sponsorId, "chat:removed", payload),
+      deliver(e.workerId, "chat:removed", payload),
+    ]);
+  });
   // Lets an open chat close at once when either side ends the link.
   const offLink = on("linkEnded", async (e) => {
     await Promise.all([
@@ -100,6 +109,7 @@ export function attachRealtime(httpServer: HttpServer, corsOrigins: string[], au
   });
   io.on("close", () => {
     off();
+    offRemoved();
     offLink();
     offScreen();
   });
