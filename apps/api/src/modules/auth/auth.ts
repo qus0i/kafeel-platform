@@ -44,7 +44,12 @@ export function createAuth(db: Db, env: AuthEnv, mailer: Mailer) {
     basePath: "/api/auth",
     trustedOrigins: [...env.CORS_ORIGINS, ...env.AUTH_TRUSTED_ORIGINS],
     database: drizzleAdapter(db, { provider: "pg", schema, usePlural: true }),
-    advanced: { database: { generateId: "uuid" } },
+    advanced: {
+      database: { generateId: "uuid" },
+      // Rate limits count per client IP. Caddy sets X-Forwarded-For to the
+      // client it trusts (see lib/rate-limit.ts), so read only that header.
+      ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,

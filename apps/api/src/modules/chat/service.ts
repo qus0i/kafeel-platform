@@ -282,6 +282,7 @@ export async function listReports(db: Db): Promise<ChatReport[]> {
     id: r.id,
     body: r.body,
     reason: r.reason,
+    inChat: r.messageId !== null,
     status: r.status,
     createdAt: r.createdAt.toISOString(),
     reporter: party(r.reporterId),
@@ -297,6 +298,34 @@ export async function resolveReport(db: Db, id: string) {
     .where(eq(chatReports.id, id))
     .returning({ id: chatReports.id });
   if (!row) throw notFound("report_not_found");
+}
+
+/**
+ * Admin: removes a reported message from the chat, for both sides, and closes
+ * every report about it (Apple 1.2: act on objectionable content). The reports
+ * keep their copy of the text; the admin can still suspend the sender.
+ */
+export async function removeReportedMessage(db: Db, id: string) {
+  await db.transaction(async (tx) => {
+    const [report] = await tx
+      .select({ messageId: chatReports.messageId })
+      .from(chatReports)
+      .where(eq(chatReports.id, id))
+      .for("update");
+    if (!report) throw notFound("report_not_found");
+    const resolved = { status: "resolved" as const, resolvedAt: new Date() };
+    await tx
+      .update(chatReports)
+      .set(resolved)
+      .where(and(eq(chatReports.id, id), eq(chatReports.status, "open")));
+    if (!report.messageId) return; // Already gone: removed before, or the link ended.
+    // Close the other reports of this message first: deleting it clears their messageId.
+    await tx
+      .update(chatReports)
+      .set(resolved)
+      .where(and(eq(chatReports.messageId, report.messageId), eq(chatReports.status, "open")));
+    await tx.delete(chatMessages).where(eq(chatMessages.id, report.messageId));
+  });
 }
 
 /** Reports are kept one year (privacy policy), then deleted by the daily job. */

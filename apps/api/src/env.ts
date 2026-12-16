@@ -91,9 +91,9 @@ const envSchema = z.object({
   /** Secret in the Pub/Sub push URL for Play's real-time notifications (openssl rand -hex 24). */
   GOOGLE_PLAY_RTDN_TOKEN: unsetIfEmpty(z.string().min(24).optional()),
   /** Who runs the service, as named in the privacy policy and terms (/legal/*). */
-  LEGAL_OPERATOR: z.string().optional(),
+  LEGAL_OPERATOR: unsetIfEmpty(z.string().optional()),
   /** Contact address in the privacy policy, terms and account-deletion page. */
-  SUPPORT_EMAIL: z.email().optional(),
+  SUPPORT_EMAIL: unsetIfEmpty(z.email().optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;

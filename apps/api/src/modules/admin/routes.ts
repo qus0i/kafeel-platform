@@ -5,7 +5,7 @@ import type { Db } from "../../db/client";
 import { parseJson, parseWith } from "../../lib/http";
 import type { Auth } from "../auth/auth";
 import { type AuthVariables, requireUser } from "../auth/middleware";
-import { listReports, resolveReport } from "../chat/service";
+import { listReports, removeReportedMessage, resolveReport } from "../chat/service";
 import { getPlan, getSponsor, getStats, listSponsors, setPlan, setSuspended } from "./service";
 
 const idParam = z.object({ id: z.uuid() });
@@ -38,6 +38,12 @@ export function adminRoutes(db: Db, auth: Auth) {
       .post("/reports/:id/resolve", async (c) => {
         const { id } = parseWith(idParam, c.req.param());
         await resolveReport(db, id);
+        return c.body(null, 204);
+      })
+      // Deletes the reported message from the chat and closes its reports.
+      .post("/reports/:id/remove-message", async (c) => {
+        const { id } = parseWith(idParam, c.req.param());
+        await removeReportedMessage(db, id);
         return c.body(null, 204);
       })
       .get("/plan", async (c) => c.json({ plan: await getPlan(db) }))

@@ -73,14 +73,14 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
   return {
     ar: {
       title: "سياسة الخصوصية",
-      intro: `توضّح هذه السياسة البيانات التي تجمعها تطبيقات «كفيل» (تطبيق الكفيل، وتطبيق العاملة، وتطبيق المدير)، ولماذا، ومدة الاحتفاظ بها. الجهة المسؤولة عن البيانات: ${operator}. للتواصل: ${email}.`,
+      intro: `توضّح هذه السياسة البيانات التي تجمعها تطبيقات «كفيل» (تطبيق الكفيل، ويدخل منه مدير المنصة أيضاً، وتطبيق العاملة)، ولماذا، ومدة الاحتفاظ بها. الجهة المسؤولة عن البيانات: ${operator}. للتواصل: ${email}.`,
       sections: [
         {
           h: "البيانات التي نجمعها",
           p: [
             "بيانات الحساب: الاسم، والبريد الإلكتروني، واسم المستخدم إن وُجد، ولغة التطبيق. تُحفظ كلمة المرور مشفّرة ولا يمكن لأحد قراءتها. عند الدخول بحساب Google أو Apple نستلم الاسم والبريد الإلكتروني فقط.",
-            "الاشتراك: حالة اشتراك الكفيل وسجل مدفوعاته. بيانات البطاقة تُدخل في صفحة بوابة الدفع مباشرة ولا تصل إلينا.",
-            "الموقع (تطبيق العاملة فقط): بعد موافقة العاملة الصريحة فقط، يجمع التطبيق موقعها في الخلفية، حتى عندما يكون التطبيق مغلقاً أو غير مستخدَم، ويرسله مرة كل 4 ساعات، ويظهر إشعار دائم ما دامت المشاركة فعّالة. يرى الكفيل المرتبط بها آخر موقع ووقته فقط، ولا يراه أحد غيره.",
+            "الاشتراك: حالة اشتراك الكفيل ومدته. الشراء والتجديد والإلغاء تتم عبر App Store أو Google Play، ونستلم منهما فقط ما يثبت الاشتراك ومدته. بيانات البطاقة لا تصل إلينا.",
+            "الموقع (تطبيق العاملة فقط): بعد موافقة العاملة الصريحة فقط، يجمع التطبيق موقعها في الخلفية، حتى عندما يكون التطبيق مغلقاً أو غير مستخدَم، ويرسله مرة كل 4 ساعات، ويظهر إشعار دائم ما دامت المشاركة فعّالة. يرى الكفيل المرتبط بها آخر موقع ووقته فقط، ولا يراه أحد غيره. تُرسم الخريطة في تطبيق الكفيل من خدمة الخرائط OpenFreeMap، التي تستلم المنطقة المعروضة فقط، دون أي اسم أو حساب.",
             "الرواتب: ما يسجّله الكفيل من المبلغ والشهر وتاريخ الدفع وصورة الوصل. تراه العاملة المرتبطة به.",
             "المحادثة: نصوص الرسائل بين الكفيل والعاملة وترجمتها الآلية.",
             "مشاركة الشاشة: تُبثّ مباشرة فقط بعد موافقة العاملة على كل طلب، ولا تُسجَّل ولا تُحفظ.",
@@ -98,7 +98,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "الجهات التي تعالج البيانات نيابة عنا",
           p: [
-            "استضافة الخادم وقاعدة البيانات (Contabo، أوروبا)، وتخزين صور الوصولات (Cloudflare R2)، وإرسال رموز التحقق بالبريد (Resend)، والإشعارات (Expo وGoogle Firebase وApple)، والترجمة الآلية للمحادثة (Microsoft Azure Translator وGoogle Cloud Translation)، وبوابة الدفع لتحصيل الاشتراكات. تُرسل لهذه الجهات البيانات اللازمة لعملها فقط، وتلتزم بحماية للبيانات مساوية لما في هذه السياسة على الأقل. لا نشارك البيانات مع أي جهة لأغراض الإعلان.",
+            "استضافة الخادم وقاعدة البيانات (Contabo، أوروبا)، وتخزين صور الوصولات (Cloudflare R2)، وإرسال رموز التحقق بالبريد (Resend)، والإشعارات (Expo وGoogle Firebase وApple)، والترجمة الآلية للمحادثة (Microsoft Azure Translator وGoogle Cloud Translation)، وبيع الاشتراك وتجديده (Apple App Store وGoogle Play)، وصور الخريطة (OpenFreeMap). تُرسل لهذه الجهات البيانات اللازمة لعملها فقط، وتلتزم بحماية للبيانات مساوية لما في هذه السياسة على الأقل. لا نشارك البيانات مع أي جهة لأغراض الإعلان.",
           ],
         },
         {
@@ -140,14 +140,14 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
     },
     en: {
       title: "Privacy policy",
-      intro: `This policy explains what data the Kafeel apps (sponsor app, worker app and admin app) collect, why, and for how long. Data controller: ${operator}. Contact: ${email}.`,
+      intro: `This policy explains what data the Kafeel apps (the sponsor app, which the platform's admins also sign in to, and the worker app) collect, why, and for how long. Data controller: ${operator}. Contact: ${email}.`,
       sections: [
         {
           h: "What we collect",
           p: [
             "Account: name, email, optional username and app language. Passwords are stored hashed and cannot be read by anyone. With Google or Apple sign-in we receive only your name and email.",
-            "Subscription: the sponsor's subscription status and payment history. Card details are entered on the payment gateway's page and never reach us.",
-            "Location (worker app only): only after the worker's explicit consent, the app collects her location in the background, even when the app is closed or not in use, and sends it once every 4 hours; it shows a permanent notification while sharing is on. Only the linked sponsor sees the latest location and its time.",
+            "Subscription: the sponsor's subscription status and period. Buying, renewing and cancelling happen through the App Store or Google Play, which send us only what proves the subscription and its period. Card details never reach us.",
+            "Location (worker app only): only after the worker's explicit consent, the app collects her location in the background, even when the app is closed or not in use, and sends it once every 4 hours; it shows a permanent notification while sharing is on. Only the linked sponsor sees the latest location and its time. The map in the sponsor app is drawn from OpenFreeMap map tiles; that service receives only the area being shown, never a name or account.",
             "Salaries: amount, month, payment date and receipt photo recorded by the sponsor, visible to the linked worker.",
             "Chat: messages between sponsor and worker and their machine translations.",
             "Screen sharing: streamed live only after the worker accepts each request; never recorded or stored.",
@@ -165,7 +165,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Service providers",
           p: [
-            "Server and database hosting (Contabo, Europe), receipt photo storage (Cloudflare R2), verification emails (Resend), push notifications (Expo, Google Firebase, Apple), chat machine translation (Microsoft Azure Translator, Google Cloud Translation) and the payment gateway for subscriptions. Each receives only the data it needs and provides at least the same protection of the data as this policy. We share no data with anyone for advertising.",
+            "Server and database hosting (Contabo, Europe), receipt photo storage (Cloudflare R2), verification emails (Resend), push notifications (Expo, Google Firebase, Apple), chat machine translation (Microsoft Azure Translator, Google Cloud Translation), selling and renewing the subscription (Apple App Store, Google Play) and map tiles (OpenFreeMap). Each receives only the data it needs and provides at least the same protection of the data as this policy. We share no data with anyone for advertising.",
           ],
         },
         {
@@ -235,7 +235,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "الاشتراك",
           p: [
-            "ميزات الكفيل متاحة باشتراك مدفوع يُجدَّد عبر بوابة الدفع. السعر والمدة معروضان في التطبيق قبل الدفع. ينتهي الوصول إلى الميزات عند انتهاء الاشتراك.",
+            "ميزات الكفيل متاحة باشتراك شهري مدفوع عبر App Store أو Google Play، يتجدد تلقائياً حتى تلغيه من إعدادات حسابك في المتجر قبل نهاية الفترة بـ24 ساعة على الأقل. السعر معروض في التطبيق قبل الشراء، والاسترداد حسب سياسة المتجر. حذف الحساب لا يلغي الاشتراك. ينتهي الوصول إلى الميزات عند انتهاء الاشتراك.",
           ],
         },
         {
@@ -287,7 +287,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Subscription",
           p: [
-            "Sponsor features need a paid subscription renewed through the payment gateway. Price and duration are shown in the app before paying. Access ends when the subscription ends.",
+            "Sponsor features need a paid monthly subscription bought through the App Store or Google Play. It renews automatically until you cancel it in your store account settings at least 24 hours before the period ends. The price is shown in the app before buying, and refunds follow the store's policy. Deleting your account does not cancel the subscription. Access ends when the subscription ends.",
           ],
         },
         {
@@ -333,6 +333,7 @@ function deleteAccount({ email }: Ctx): Record<Lang, Page> {
             "1. افتح التطبيق وسجّل الدخول.",
             "2. ادخل إلى الإعدادات.",
             "3. اضغط «حذف الحساب» ثم أكّد.",
+            "حذف الحساب لا يلغي اشتراك App Store أو Google Play: ألغِه أولاً من إعدادات حسابك في المتجر، وإلا يستمر التجديد.",
           ],
         },
         {
@@ -365,6 +366,7 @@ function deleteAccount({ email }: Ctx): Record<Lang, Page> {
             "1. Open the app and sign in.",
             "2. Go to Settings.",
             "3. Tap “Delete account” and confirm.",
+            "Deleting the account does not cancel an App Store or Google Play subscription: cancel it first in your store account settings, or it keeps renewing.",
           ],
         },
         {
