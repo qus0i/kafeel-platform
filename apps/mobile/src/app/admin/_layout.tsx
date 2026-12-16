@@ -1,5 +1,5 @@
 import { ADMIN_LOCALES } from "@kafeel/i18n";
-import { Stack } from "expo-router";
+import { Redirect, Stack, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { RoleStack } from "../../components/role-layout";
 import { useSession } from "../../lib/auth";
@@ -15,6 +15,11 @@ export default function AdminLayout() {
   useEffect(() => {
     if (wrongLocale) void setLocale("ar");
   }, [wrongLocale]);
+  // Admin endpoints refuse an admin without the authenticator app (decision
+  // 0002), so every admin screen waits until it is set up.
+  const segments = useSegments();
+  const needsApp = session?.user.role === "admin" && session.user.twoFactorEnabled !== true;
+  if (needsApp && segments.at(-1) !== "security") return <Redirect href="/admin/security" />;
   return (
     <RoleStack only="admin">
       <Stack.Screen name="index" options={{ title: t.app.admin }} />
@@ -23,6 +28,7 @@ export default function AdminLayout() {
       <Stack.Screen name="reports" options={{ title: t.admin.reports }} />
       <Stack.Screen name="plan" options={{ title: t.admin.plan }} />
       <Stack.Screen name="settings" options={{ title: t.settings.title }} />
+      <Stack.Screen name="security" options={{ title: t.admin.twoFactor.title }} />
     </RoleStack>
   );
 }

@@ -15,6 +15,8 @@
     "db:migrate:prod": "node dist/migrate.js",
     "admin:create": "tsx --env-file-if-exists=.env src/cli/create-admin.ts",
     "admin:create:prod": "node dist/create-admin.js",
+    "admin:reset-2fa": "tsx --env-file-if-exists=.env src/cli/reset-admin-2fa.ts",
+    "admin:reset-2fa:prod": "node dist/reset-admin-2fa.js",
     "db:seed": "tsx --env-file-if-exists=.env src/cli/seed-dev.ts"
   },
   "dependencies": {

@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { timestamps } from "./_columns";
 
 /**
@@ -33,6 +42,12 @@ export const users = pgTable(
      * email, username, sign-in methods and sessions are wiped.
      */
     deletedAt: timestamp({ withTimezone: true }),
+    /**
+     * Admins only: an authenticator-app code is asked after the password
+     * (Better Auth two-factor plugin). Admin endpoints refuse an admin
+     * without it (modules/auth/middleware.ts).
+     */
+    twoFactorEnabled: boolean().notNull().default(false),
     ...timestamps,
   },
   (t) => [index("users_role_idx").on(t.role)],
@@ -86,4 +101,27 @@ export const verifications = pgTable(
     ...timestamps,
   },
   (t) => [index("verifications_identifier_idx").on(t.identifier)],
+);
+
+/**
+ * An admin's authenticator-app secret and backup codes (Better Auth two-factor
+ * plugin), both encrypted with BETTER_AUTH_SECRET. One row per admin.
+ */
+export const twoFactors = pgTable(
+  "two_factors",
+  {
+    id: uuid().primaryKey().default(sql`gen_random_uuid()`),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    secret: text().notNull(),
+    backupCodes: text().notNull(),
+    /** False until the first code from the app is accepted. */
+    verified: boolean().notNull().default(true),
+    failedVerificationCount: integer().notNull().default(0),
+    /** Set after repeated wrong codes at sign-in. */
+    lockedUntil: timestamp({ withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("two_factors_user_id_idx").on(t.userId)],
 );

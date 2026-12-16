@@ -198,9 +198,16 @@ export function useTestApp() {
     });
   }
 
-  async function makeAdmin(name = "Admin") {
+  /**
+   * An admin account. Admin endpoints need the authenticator-app step, so it is
+   * marked as set up unless `twoFactor: false` (two-factor.test.ts sets it up for real).
+   */
+  async function makeAdmin(name = "Admin", { twoFactor = true }: { twoFactor?: boolean } = {}) {
     const u = await signUp(name, {}, { paid: false });
-    await db.update(users).set({ role: "admin" }).where(eq(users.id, u.id));
+    await db
+      .update(users)
+      .set({ role: "admin", twoFactorEnabled: twoFactor })
+      .where(eq(users.id, u.id));
     return u;
   }
 

@@ -92,6 +92,13 @@
       "when": 1797361510001,
       "tag": "0012_store_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797460531183,
+      "tag": "0013_admin_two_factor",
+      "breakpoints": true
     }
   ]
 }

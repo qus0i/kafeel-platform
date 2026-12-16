@@ -9,8 +9,9 @@ export type SocialResult = "ok" | "cancelled" | "noAccount" | "wrongApp" | "fail
 
 /**
  * Google for the sponsor and worker apps; Sign in with Apple in the sponsor
- * app on iOS (Apple requires it next to Google there). The admin app is
- * password-only, and the server refuses Google/Apple for admin accounts.
+ * app on iOS (Apple requires it next to Google there). Admins sign in with
+ * their password (and an authenticator code); the server refuses Google/Apple
+ * for admin accounts.
  */
 export function socialProviders(): SocialProvider[] {
   return Platform.OS === "ios" && variant === "sponsor" ? ["apple", "google"] : ["google"];

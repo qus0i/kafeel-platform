@@ -3,9 +3,9 @@ import { format, getMessages, resolveLocale } from "@kafeel/i18n";
 import { normalizeLocale } from "@kafeel/shared";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, getOAuthState } from "better-auth/api";
-import { emailOTP, username } from "better-auth/plugins";
-import { eq, sql } from "drizzle-orm";
+import { APIError, createAuthMiddleware, getOAuthState, getSessionFromCtx } from "better-auth/api";
+import { emailOTP, twoFactor, username } from "better-auth/plugins";
+import { and, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as schema from "../../db/schema";
 import type { Env } from "../../env";
@@ -17,6 +17,14 @@ export type AuthEnv = Pick<
   "BETTER_AUTH_SECRET" | "BETTER_AUTH_URL" | "AUTH_TRUSTED_ORIGINS" | "CORS_ORIGINS" | "NODE_ENV"
 > &
   Partial<Pick<Env, "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET" | "APPLE_BUNDLE_IDS">>;
+
+/**
+ * Admins setting up the authenticator app in this request, so the after hook
+ * knows a successful code finished a setup. Keyed by `ctx.context`, which
+ * Better Auth copies for each request (api/dispatch), and the after hook
+ * also checks that the new session belongs to the same user.
+ */
+const settingUpTwoFactor = new WeakMap<object, string>();
 
 /** How long a password-reset or verification code works. */
 export const OTP_MINUTES = 10;
@@ -34,6 +42,9 @@ export const OTP_MINUTES = 10;
  *   the sign-up screens pass `requestSignUp`, the sign-in screens do not.
  * - Admins are never created by sign-up (src/cli/create-admin.ts) and can only
  *   use their password: a Google/Apple account is never attached to an admin.
+ *   On top of it they enter a code from an authenticator app (two-factor
+ *   plugin, TOTP); admin endpoints refuse an admin who has not set it up.
+ *   Nobody else can turn it on.
  * - Password reset and email verification use 6-digit codes sent with Resend.
  * - Suspended accounts cannot sign in (and requireUser refuses existing sessions).
  */
@@ -93,6 +104,45 @@ export function createAuth(db: Db, env: AuthEnv, mailer: Mailer) {
         "/sign-in/social": { window: 60, max: 10 },
         "/email-otp/reset-password": { window: 60, max: 5 },
       },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        // The authenticator-app step is for admins only (decision 0002).
+        if (ctx.path === "/two-factor/enable") {
+          const session = await getSessionFromCtx(ctx);
+          if (session && session.user.role !== "admin") {
+            throw new APIError("FORBIDDEN", {
+              code: "ADMIN_ONLY",
+              message: "Two-factor sign-in is for admin accounts",
+            });
+          }
+        }
+        // Admins keep it on. A lost phone: a backup code, or src/cli/reset-admin-2fa.ts.
+        if (ctx.path === "/two-factor/disable") {
+          throw new APIError("FORBIDDEN", {
+            code: "TWO_FACTOR_REQUIRED",
+            message: "Admin accounts keep two-factor sign-in on",
+          });
+        }
+        // A first code from a signed-in admin without it finishes the setup.
+        if (ctx.path === "/two-factor/verify-totp") {
+          const session = await getSessionFromCtx(ctx);
+          if (session && !session.user.twoFactorEnabled) {
+            settingUpTwoFactor.set(ctx.context, session.user.id);
+          }
+        }
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/two-factor/verify-totp") return;
+        const userId = settingUpTwoFactor.get(ctx.context);
+        const kept = ctx.context.newSession;
+        if (!userId || kept?.user.id !== userId) return;
+        // Set up: sessions opened with the password alone (another phone, or
+        // someone who knew the password) end. The session that set it up stays.
+        await db
+          .delete(schema.sessions)
+          .where(and(eq(schema.sessions.userId, userId), ne(schema.sessions.id, kept.session.id)));
+      }),
     },
     databaseHooks: {
       user: {
@@ -192,6 +242,14 @@ export function createAuth(db: Db, env: AuthEnv, mailer: Mailer) {
           if (type === "forget-password") return send;
           await send.catch((err) => console.error("[auth] verification email failed", err));
         },
+      }),
+      // Admins: a 6-digit code from an authenticator app after the password.
+      // Setting it up needs the password and then a first code from the app;
+      // backup codes cover a lost phone (src/cli/reset-admin-2fa.ts is the last resort).
+      twoFactor({
+        issuer: "Kafeel",
+        skipVerificationOnEnable: false,
+        backupCodeOptions: { amount: 8 },
       }),
     ],
   });

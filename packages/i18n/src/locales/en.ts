@@ -256,6 +256,38 @@ export const en: Messages = {
     salaryBody: "{sponsor} recorded the salary for {month}: {amount} {currency}",
   },
   admin: {
+    twoFactor: {
+      title: "Sign-in security",
+      intro:
+        "Admin accounts need a second step at sign-in: a 6-digit code from an authenticator app on your phone, such as Google Authenticator.",
+      start: "Set up",
+      passwordHint: "Enter your password to start.",
+      wrongPassword: "Wrong password",
+      appStep:
+        "Add Kafeel to your authenticator app: tap the button on this phone, or type the key into the app.",
+      openApp: "Open the authenticator app",
+      noApp:
+        "No authenticator app opened. Install one, such as Google Authenticator, or type the key.",
+      key: "Key",
+      enterCode: "Then enter the 6-digit code the app shows for Kafeel.",
+      code: "Code",
+      verify: "Confirm",
+      wrongCode: "Wrong code. Check that your phone's time is set automatically and try again.",
+      backupTitle: "Backup codes",
+      backupBody:
+        "If you lose your phone, each of these codes signs you in once instead of the app. Keep them somewhere safe, away from this phone. They are shown only now.",
+      done: "I saved them",
+      on: "Two-step sign-in is on. Every sign-in asks for a code from the app.",
+      newBackupCodes: "New backup codes",
+      newBackupHint: "New codes replace the old ones. Enter your password.",
+      signInTitle: "Code from the app",
+      signInHint: "Enter the 6-digit code that your authenticator app shows for Kafeel.",
+      backupHint: "Enter one of the backup codes you saved.",
+      backupCode: "Backup code",
+      useBackup: "Use a backup code",
+      useApp: "Use the app code",
+      expired: "This step has expired. Sign in again with your password.",
+    },
     reportSuspendConfirm: "Suspending signs this person out and blocks sign-in. Are you sure?",
     reports: "Reported messages",
     reportsNone: "No reports",
