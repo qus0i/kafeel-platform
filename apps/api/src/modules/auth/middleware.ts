@@ -25,12 +25,6 @@ export function requireUser(auth: Auth, roles: readonly Role[]) {
     if (u.deletedAt) return c.json({ error: "unauthorized" }, 401);
     if (u.suspendedAt) return c.json({ error: "account_suspended" }, 403);
     if (!roles.includes(u.role as Role)) return c.json({ error: "forbidden" }, 403);
-    // Admin endpoints need the authenticator-app step set up (decision 0002).
-    // Turning it on takes a code from the app and signs out the other sessions,
-    // and every later sign-in asks for a code.
-    if (u.role === "admin" && !u.twoFactorEnabled) {
-      return c.json({ error: "two_factor_required" }, 403);
-    }
 
     c.set("user", {
       id: u.id,

@@ -34,12 +34,6 @@ export default function SignIn() {
         setError(key ? t.auth[key] : t.common.error);
         return;
       }
-      // Admin with the authenticator app: the password was right, the code comes next.
-      if ("twoFactorRedirect" in res.data && res.data.twoFactorRedirect) {
-        setPassword("");
-        router.push("/two-factor");
-        return;
-      }
       if (!roleFitsApp(res.data.user.role)) {
         await authClient.signOut();
         setError(t.auth.wrongApp);

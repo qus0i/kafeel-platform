@@ -1,10 +1,5 @@
 import { expoClient } from "@better-auth/expo/client";
-import {
-  emailOTPClient,
-  inferAdditionalFields,
-  twoFactorClient,
-  usernameClient,
-} from "better-auth/client/plugins";
+import { emailOTPClient, inferAdditionalFields, usernameClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
@@ -13,7 +8,7 @@ import { variant } from "./variant";
 
 /**
  * Better Auth client. The session cookie lives in SecureStore, one store per
- * app variant so the sponsor and worker apps never share a session on the same phone.
+ * app variant so the three apps never share a session on the same phone.
  */
 export const authClient = createAuthClient({
   baseURL: API_URL,
@@ -25,9 +20,6 @@ export const authClient = createAuthClient({
     }),
     usernameClient(),
     emailOTPClient(),
-    // Admins: the authenticator-app code after the password (sign-in.tsx sends
-    // them to two-factor.tsx; admin/security.tsx sets the app up).
-    twoFactorClient(),
     inferAdditionalFields({
       user: {
         role: { type: "string", input: false },

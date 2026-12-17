@@ -36,18 +36,8 @@ Date: 2026-12-09 · Status: accepted
 
 - Better Auth's tables keep its field names (`users`, `sessions`, `accounts`,
   `verifications`, UUID ids). Changing them means changing the adapter config.
-- Admin passwords must be at least 12 characters (`create-admin` enforces it).
-- **Admin two-factor sign-in (2026-12-16).** Admins add a 6-digit code from an
-  authenticator app (TOTP, Better Auth `twoFactor` plugin) after the password.
-  Only admins can turn it on and nobody can turn it off through the API.
-  `requireUser` answers 403 `two_factor_required` to an admin without it, and
-  the app then opens the setup screen (`/admin/security`): password, add Kafeel
-  to the app, a first code, then 8 one-time backup codes. That first code signs
-  out every other session of the admin. A lost phone: a backup code, or
-  `reset-admin-2fa --email` on the server, after which the admin sets it up
-  again. Whoever signs in first with the password of an admin who has not set
-  it up yet can set it up, so hand over new admin passwords privately and set
-  it up right away.
+- Admin two-factor sign-in is still to do (architecture doc); until then admin
+  passwords must be at least 12 characters (`create-admin` enforces it).
 - When a link ends, stage 3 modules (location, salary, consent) must delete the
   worker's data from `endLink` (contract 12.6).
 - Password reset needs email sending (Resend), which comes with the server.
