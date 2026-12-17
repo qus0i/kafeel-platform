@@ -31,6 +31,35 @@ const LOCATION_PERMISSIONS = [
   "android.permission.FOREGROUND_SERVICE_LOCATION",
 ];
 
+/**
+ * iOS permission texts of the sponsor app (the only iOS app), in English
+ * (Info.plist) and Arabic (InfoPlist.strings, through `locales`). App Store
+ * Connect refuses a binary whose code can ask for a permission without a text
+ * for it (ITMS-90683), even when the app never asks. The map module (MapLibre)
+ * contains a location request, and the screen viewer's WebRTC module a
+ * microphone request. The sponsor app only shows the worker's last location,
+ * which the server sends, and only watches her screen: it asks for the camera
+ * and the photos (salary receipts) and nothing else.
+ */
+const SPONSOR_IOS_TEXTS = {
+  en: {
+    NSLocationWhenInUseUsageDescription:
+      "Kafeel shows your worker's last shared location on a map. It does not use your own location.",
+    NSCameraUsageDescription: "Take a photo of a salary receipt.",
+    NSPhotoLibraryUsageDescription: "Choose a photo of a salary receipt.",
+    NSMicrophoneUsageDescription:
+      "Kafeel does not use your microphone. The screen-sharing viewer is built on a calling library that includes it.",
+  },
+  ar: {
+    NSLocationWhenInUseUsageDescription:
+      "يعرض كفيل على الخريطة آخر موقع شاركته العاملة، ولا يستخدم موقعك أنت.",
+    NSCameraUsageDescription: "لتصوير وصل الراتب.",
+    NSPhotoLibraryUsageDescription: "لاختيار صورة وصل الراتب.",
+    NSMicrophoneUsageDescription:
+      "لا يستخدم كفيل الميكروفون. عارض مشاركة الشاشة مبني على مكتبة اتصالات تتضمّنه.",
+  },
+} as const;
+
 // @livekit/react-native's manifest asks for these for calls; screen sharing
 // sends video only and the sponsor only watches, so no app may use them.
 const CALL_PERMISSIONS = [
@@ -105,22 +134,32 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supportsTablet: false,
       // Sign in with Apple (sponsor app only; Apple requires it next to Google).
       usesAppleSignIn: variant === "sponsor",
-      // App Store Connect refuses a binary whose code can ask for a permission
-      // without a text for it (ITMS-90683), even when the app never asks. The
-      // map module (MapLibre) contains a location request, and the screen
-      // viewer's WebRTC module a microphone request. The sponsor app only shows
-      // the worker's last location, which the server sends, and only watches
-      // her screen. The microphone, camera and photo texts are set through
-      // expo-image-picker's plugin below, which owns those keys.
+      // Permission texts: SPONSOR_IOS_TEXTS. The microphone, camera and photo
+      // texts are set through expo-image-picker's plugin below, which owns
+      // those keys.
       ...(variant === "sponsor"
         ? {
             infoPlist: {
               NSLocationWhenInUseUsageDescription:
-                "Kafeel shows your worker's last shared location on a map. It does not use your own location.",
+                SPONSOR_IOS_TEXTS.en.NSLocationWhenInUseUsageDescription,
             },
           }
         : {}),
     },
+    // Arabic texts outside the app on Arabic phones: the name under the icon
+    // and the iOS permission prompts. On iOS this also makes Arabic one of the
+    // app's languages, so Arabic iPhones get the right-to-left system layout
+    // (navigation bar, back gesture), as Android already does.
+    ...(variant === "sponsor"
+      ? {
+          locales: {
+            ar: {
+              ios: { CFBundleDisplayName: "كفيل", ...SPONSOR_IOS_TEXTS.ar },
+              android: { app_name: "كفيل" },
+            },
+          },
+        }
+      : {}),
     android: {
       package: v.id,
       adaptiveIcon: {
@@ -192,12 +231,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             [
               "expo-image-picker",
               {
-                photosPermission: "Choose a photo of a salary receipt.",
-                cameraPermission: "Take a photo of a salary receipt.",
-                // iOS needs this text (see ios.infoPlist above); `false` would
+                photosPermission: SPONSOR_IOS_TEXTS.en.NSPhotoLibraryUsageDescription,
+                cameraPermission: SPONSOR_IOS_TEXTS.en.NSCameraUsageDescription,
+                // iOS needs this text (see SPONSOR_IOS_TEXTS); `false` would
                 // delete it. Android's RECORD_AUDIO stays blocked (CALL_PERMISSIONS).
-                microphonePermission:
-                  "Kafeel does not use your microphone. The screen-sharing viewer is built on a calling library that includes it.",
+                microphonePermission: SPONSOR_IOS_TEXTS.en.NSMicrophoneUsageDescription,
               },
             ] as [string, Record<string, unknown>],
           ]
