@@ -111,6 +111,9 @@ Billing rules (annex A-7, contract 8.3):
   `BILLING_GATEWAY` value.
 - `BILLING_GATEWAY=sandbox` serves a signed fake payment page at
   `/v1/billing/sandbox/:id` for testing; it is refused in production.
+- `BILLING_GATEWAY=free` is for client trials on staging: `GET /v1/billing/me`
+  gives a sponsor without paid time 30 days, with no payment step and no pay
+  button in the app. Refused in production, where the rule below stands.
 - A payment moves out of `pending` once (webhooks are retried). Success adds the
   plan's duration after the sponsor's current paid time, or from now; the
   amount reported by the gateway must match the payment.

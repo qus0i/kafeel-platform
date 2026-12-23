@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
+import { createApp } from "../../app";
 import { payments, subscriptions } from "../../db/schema";
 import { on } from "../../lib/events";
 import { describeDb, useTestApp } from "../../test/harness";
@@ -151,5 +152,27 @@ describeDb("billing", () => {
     expect((await t.call("GET", `/v1/chat/workers/${w}/messages`, as)).status).toBe(200);
 
     expect((await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, as)).status).toBe(204);
+  });
+
+  it("subscribes a sponsor without paying on a free-access server only", async () => {
+    const sponsor = await setup();
+    const as = { cookie: sponsor.cookie };
+    expect((await t.call("GET", "/v1/billing/me", as)).body.status).toBe("none");
+    expect((await t.call("POST", "/v1/links/invitations", as)).status).toBe(402);
+
+    const free = createApp(
+      { CORS_ORIGINS: [], APP_VERSION: "test", NODE_ENV: "test" },
+      { db: t.db, auth: t.auth, billing: { gateway: null, secret: "", freeAccess: true } },
+    );
+    const me = () => free.request("/v1/billing/me", { headers: { cookie: sponsor.cookie } });
+    const [first] = await Promise.all([me(), me()]);
+    expect(await first.json()).toMatchObject({ status: "active", canPay: false, store: null });
+
+    const rows = await t.db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.sponsorId, sponsor.id));
+    expect(rows).toHaveLength(1);
+    expect((await t.call("POST", "/v1/links/invitations", as)).status).toBe(201);
   });
 });

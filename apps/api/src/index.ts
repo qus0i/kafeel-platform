@@ -28,6 +28,7 @@ const billing = {
   gateway:
     env.BILLING_GATEWAY === "sandbox" ? sandboxGateway(env.BETTER_AUTH_URL, billingSecret) : null,
   secret: billingSecret,
+  freeAccess: env.BILLING_GATEWAY === "free",
 };
 const appleRevoke =
   env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY

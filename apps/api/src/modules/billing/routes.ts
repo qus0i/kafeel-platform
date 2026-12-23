@@ -12,7 +12,7 @@ import { rateLimit } from "../../lib/rate-limit";
 import { InvalidStorePurchase, type StoreBilling } from "../../lib/stores";
 import type { Auth } from "../auth/auth";
 import { type AuthVariables, requireUser } from "../auth/middleware";
-import { applyPaymentEvent, getBillingStatus, startCheckout } from "./service";
+import { applyPaymentEvent, getBillingStatus, grantFreeAccess, startCheckout } from "./service";
 import { applyStorePurchase, claimStorePurchase } from "./store";
 
 const gatewayParam = z.object({ gateway: z.string().max(40) });
@@ -32,6 +32,7 @@ export function billingRoutes(
   gateway: PaymentGateway | null,
   sandboxSecret: string,
   stores: StoreBilling | null = null,
+  freeAccess = false,
 ) {
   const sponsor = requireUser(auth, ["sponsor"]);
   const checkoutLimit = rateLimit({
@@ -54,9 +55,10 @@ export function billingRoutes(
   }
 
   const app = new Hono<{ Variables: AuthVariables }>()
-    .get("/me", sponsor, async (c) =>
-      c.json(await getBillingStatus(db, gateway, c.var.user.id, stores)),
-    )
+    .get("/me", sponsor, async (c) => {
+      if (freeAccess) await grantFreeAccess(db, c.var.user.id);
+      return c.json(await getBillingStatus(db, gateway, c.var.user.id, stores));
+    })
     .post("/store/purchases", sponsor, storeLimit, async (c) => {
       const input = await parseJson(c, storePurchaseSchema);
       await claimStorePurchase(db, stores, c.var.user.id, input);

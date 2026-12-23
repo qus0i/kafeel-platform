@@ -61,10 +61,11 @@ const envSchema = z.object({
   LIVEKIT_API_SECRET: z.string().optional(),
   /**
    * Payment gateway for sponsor subscriptions. "none" hides paying; "sandbox"
-   * is a fake checkout page for testing (refused in production). The client's
-   * real gateway gets its own value once chosen.
+   * is a fake checkout page for testing; "free" gives every sponsor a
+   * subscription without a payment step, for client trials. Both are refused in
+   * production. The client's real gateway gets its own value once chosen.
    */
-  BILLING_GATEWAY: z.enum(["none", "sandbox"]).default("none"),
+  BILLING_GATEWAY: z.enum(["none", "sandbox", "free"]).default("none"),
   /**
    * In-app subscription (decision 0005). The product id is the same in App
    * Store Connect and Play Console.
@@ -101,9 +102,9 @@ export type Env = z.infer<typeof envSchema>;
 /** Parses process.env once at startup and fails fast with a readable message. */
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const parsed = envSchema
-    .refine((e) => !(e.NODE_ENV === "production" && e.BILLING_GATEWAY === "sandbox"), {
+    .refine((e) => !(e.NODE_ENV === "production" && e.BILLING_GATEWAY !== "none"), {
       path: ["BILLING_GATEWAY"],
-      message: "the sandbox gateway cannot run in production",
+      message: "the sandbox gateway and free access cannot run in production",
     })
     .refine(
       (e) =>

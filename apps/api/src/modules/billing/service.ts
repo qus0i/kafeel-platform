@@ -33,6 +33,24 @@ export async function hasActiveSubscription(db: Db | Tx, sponsorId: string) {
   return Boolean(row);
 }
 
+const FREE_ACCESS_DAYS = 30;
+
+/**
+ * Trial servers only (BILLING_GATEWAY=free, refused in production): a sponsor
+ * without paid time gets a subscription, so every other check works unchanged.
+ * The app's home screen asks for the billing status first, which calls this.
+ */
+export async function grantFreeAccess(db: Db, sponsorId: string) {
+  if (await hasActiveSubscription(db, sponsorId)) return;
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`billing:${sponsorId}`}))`);
+    if (await hasActiveSubscription(tx, sponsorId)) return;
+    const startsAt = new Date();
+    const endsAt = new Date(startsAt.getTime() + FREE_ACCESS_DAYS * 24 * 60 * 60 * 1000);
+    await tx.insert(subscriptions).values({ sponsorId, startsAt, endsAt });
+  });
+}
+
 async function activePlan(db: Db | Tx) {
   const [row] = await db.select().from(plans).where(eq(plans.active, true)).limit(1);
   return row ?? null;

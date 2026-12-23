@@ -30,6 +30,14 @@ describe("loadEnv", () => {
     expect(env.AUTH_TRUSTED_ORIGINS).toEqual(["kafeel-admin://", "kafeel-sponsor://"]);
   });
 
+  it("allows test billing outside production only", () => {
+    for (const BILLING_GATEWAY of ["sandbox", "free"]) {
+      const env = { ...minimal, BILLING_GATEWAY };
+      expect(loadEnv({ ...env, NODE_ENV: "staging" }).BILLING_GATEWAY).toBe(BILLING_GATEWAY);
+      expect(() => loadEnv({ ...env, NODE_ENV: "production" })).toThrow(/BILLING_GATEWAY/);
+    }
+  });
+
   it("treats empty legal settings as unset, so the pages show their defaults", () => {
     const env = loadEnv({ ...minimal, LEGAL_OPERATOR: "", SUPPORT_EMAIL: "" });
     expect(env.LEGAL_OPERATOR).toBeUndefined();
