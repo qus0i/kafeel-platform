@@ -35,7 +35,7 @@ export type AppServices = {
   /** LiveKit for screen sharing; null answers 503 to new sessions. */
   screen?: ScreenRelay | null;
   /** Subscription payments; null hides paying. `secret` signs sandbox checkout links. */
-  billing?: { gateway: PaymentGateway | null; secret: string };
+  billing?: { gateway: PaymentGateway | null; secret: string; freeAccess?: boolean };
   /** In-app subscriptions (App Store, Google Play); null turns them off. */
   stores?: StoreBilling | null;
   /** Revokes Sign in with Apple tokens on account deletion; null skips it. */
@@ -78,6 +78,7 @@ export function createApp(
         services.billing?.gateway ?? null,
         services.billing?.secret ?? "",
         services.stores ?? null,
+        services.billing?.freeAccess,
       ),
     );
   }
