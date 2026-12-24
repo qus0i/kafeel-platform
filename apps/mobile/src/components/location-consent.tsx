@@ -2,13 +2,18 @@ import { CONSENT_TEXT_VERSION, type ConsentResponse } from "@kafeel/shared";
 import { colors, fonts, spacing } from "@kafeel/ui";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, StyleSheet, Text, View } from "react-native";
 import { showMessage } from "../lib/dialog";
 import { format, t } from "../lib/i18n";
-import { giveConsentAndStart, syncSharing } from "../lib/location-sharing";
+import {
+  giveConsentAndStart,
+  isSharingOnPhone,
+  resumeSharing,
+  syncSharing,
+} from "../lib/location-sharing";
 import { openLegal } from "./legal-links";
 import { Logo } from "./logo";
-import { Avatar, Body, Button, Card, ListItem, Screen, start } from "./ui";
+import { Avatar, Body, Button, Card, ListItem, Muted, Screen, start } from "./ui";
 
 // Stored per link and consent-text version so a new sponsor or updated wording shows once.
 const dismissKey = (linkId: string) => `kafeel-consent-seen-${linkId}-${CONSENT_TEXT_VERSION}`;
@@ -109,16 +114,48 @@ export function FirstLinkConsentScreen({
 }
 
 /**
- * Keeps the phone's background location task in sync with the server's consent
- * state without rendering any banner on the worker home screen. The active
- * status, resume button, and stop button live in Settings; Android keeps its
- * persistent foreground notification visible while sharing is running.
+ * Keeps the phone's background location task in step with the server's consent.
+ * Shows nothing while sharing works (Android keeps its own notification), only
+ * a card when she agreed but the phone is not sharing: the permission was
+ * refused, or the app was installed again.
  */
 export function LocationSync({ state }: { state: ConsentResponse["state"] }) {
+  const [phoneOn, setPhoneOn] = useState(true);
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
-    void syncSharing(state === "granted");
+    void syncSharing(state === "granted")
+      .then(isSharingOnPhone)
+      .then(setPhoneOn);
   }, [state]);
-  return null;
+
+  async function resume() {
+    setBusy(true);
+    try {
+      await resumeSharing();
+      setPhoneOn(await isSharingOnPhone());
+    } catch {
+      showMessage(t.common.error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (state !== "granted" || phoneOn) return null;
+  return (
+    <Card>
+      {/* Play's prominent disclosure comes before every permission prompt. */}
+      <Body bold>{t.location.backgroundNote}</Body>
+      <Muted>{t.location.permissionNeeded}</Muted>
+      <Button label={t.location.start} onPress={() => void resume()} busy={busy} />
+      <Button
+        icon="settings"
+        label={t.location.openSettings}
+        kind="secondary"
+        onPress={() => void Linking.openSettings()}
+      />
+    </Card>
+  );
 }
 
 const styles = StyleSheet.create({

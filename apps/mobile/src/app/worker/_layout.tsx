@@ -8,6 +8,7 @@ export default function WorkerLayout() {
       <Stack.Screen name="index" options={{ title: t.app.worker, headerShown: false }} />
       <Stack.Screen name="chat" options={{ title: t.chat.title }} />
       <Stack.Screen name="settings" options={{ title: t.settings.title }} />
+      <Stack.Screen name="location" options={{ title: t.location.title }} />
     </RoleStack>
   );
 }
