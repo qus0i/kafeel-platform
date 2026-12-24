@@ -135,15 +135,6 @@ export async function resumeSharing(): Promise<StartResult> {
   return "started";
 }
 
-/** Withdraws consent: the server hides and deletes the points, the phone stops collecting. */
-export async function withdrawConsent(linkId: string) {
-  await api("/v1/consent/location", consentResponseSchema, {
-    method: "POST",
-    body: { linkId, granted: false, textVersion: CONSENT_TEXT_VERSION, locale },
-  });
-  await stopBackgroundUpdates();
-}
-
 /** Stops the phone side without touching consent, e.g. on sign-out. */
 export const stopSharingOnPhone = stopBackgroundUpdates;
 

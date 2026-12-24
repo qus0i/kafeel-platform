@@ -235,21 +235,18 @@ export const rn: Messages = {
       "Kafeel irakusanya aho uri inyuma, naho porogaramu yugawe canke idakoreshwa, kugira ibimenyeshe umukoresha wawe rimwe mu masaha 4.",
     consentTitle: "Gusangiza aho uri",
     consentBody:
-      "Umukoresha wawe ({sponsor}) asaba kumenya aho uri rimwe mu masaha 4. Umukoresha wawe wenyene ni we abona ahantu ha nyuma handitswe n'isaha yaho; nta wundi muntu ahabona. Aya makuru afutwa haciye iminsi 30. Urashobora guhagarika gusangiza aho uri igihe cose mu Magenamiterere. Nta na kimwe co kuri ekarani yawe gifatwa, kandi gusangiza ekarani bitangura gusa iyo ufyonze «Ndemeye» kuri buri saba, kandi urashobora kubihagarika igihe cose.",
+      "Umukoresha wawe ({sponsor}) asaba kumenya aho uri rimwe mu masaha 4. Umukoresha wawe wenyene ni we abona ahantu ha nyuma handitswe n'isaha yaho; nta wundi muntu ahabona. Aya makuru afutwa haciye iminsi 30. Urashobora guhagarika gusangiza aho uri igihe cose ufyonze «Hagarika ubufatanye» muri porogarama; ibi bihagarika vyose biri hagati yawe n'umukoresha wawe. Nta na kimwe co kuri ekarani yawe gifatwa, kandi gusangiza ekarani bitangura gusa iyo ufyonze «Ndemeye» kuri buri saba, kandi urashobora kubihagarika igihe cose.",
     agree: "Ndemeye",
     notNow: "Si ubu",
     sharing: "Aho uri hasangizwa {sponsor} rimwe mu masaha 4",
     notSharing: "Aho uri ntihasangizwa umukoresha wawe",
     start: "Sangiza aho ndi",
-    stop: "Hagarika gusangiza aho uri",
-    stopConfirm:
-      "Umukoresha wawe azohagarika kubona aho uri, kandi ahantu ha nyuma habitswe harafutwa. Urashobora gusubira gusangiza igihe ushakiye.",
     permissionNeeded:
       "Kugira ngo gusangiza mu masaha 4 bikore, emerera porogarama kubona aho uri «igihe cose» mu magenamiterere ya terefone.",
     openSettings: "Fungura amagenamiterere",
     notificationTitle: "Gusangiza aho uri birakora",
     notificationBody:
-      "Umukoresha wawe abona aho uri rimwe mu masaha 4. Urashobora kubihagarika mu Magenamiterere.",
+      "Umukoresha wawe abona aho uri rimwe mu masaha 4. Kubihagarika, fyonda «Hagarika ubufatanye» muri porogarama.",
     title: "Aho ari",
     lastUpdate: "Ivugurura rya nyuma: {date}",
     noneYet: "Nta hantu harashika",

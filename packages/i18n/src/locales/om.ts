@@ -233,21 +233,18 @@ export const om: Messages = {
       "Kafeel bakka jirtu duubaan walitti qaba, yeroo appiin cufamee ykn hojii irra hin oolle illee, sa'aatii 4 keessatti al tokko abbaa hojii keetti agarsiisuuf.",
     consentTitle: "Bakka jirtu qooduu",
     consentBody:
-      "Hojjechiisaan kee ({sponsor}) sa'aatii 4 keessatti al tokko bakka jirtu beekuu barbaada. Bakka dhumaa galmaa'e fi yeroo isaa kan argu hojjechiisaa kee qofa; namni biraa hin argu. Odeeffannoon kun guyyaa 30 booda ni haqama. Bakka kee qooduu yeroo barbaadde Qindaa'ina keessaa dhaabuu dandeessa. Iskiriinii kee irraa wanti tokkollee hin waraabamu; iskiriinii qooduunis gaaffii hunda irratti «Walii gala» yoo tuqxe qofa jalqaba, yeroo barbaaddettis dhaabuu dandeessa.",
+      "Hojjechiisaan kee ({sponsor}) sa'aatii 4 keessatti al tokko bakka jirtu beekuu barbaada. Bakka dhumaa galmaa'e fi yeroo isaa kan argu hojjechiisaa kee qofa; namni biraa hin argu. Odeeffannoon kun guyyaa 30 booda ni haqama. Bakka kee qooduu yeroo barbaadde appii keessatti «Walqabsiisa addaan kuti» tuquun dhaabuu dandeessa; kunis waan siifi hojjechiisaa kee gidduu jiru hunda dhaabsisa. Iskiriinii kee irraa wanti tokkollee hin waraabamu; iskiriinii qooduunis gaaffii hunda irratti «Walii gala» yoo tuqxe qofa jalqaba, yeroo barbaaddettis dhaabuu dandeessa.",
     agree: "Walii gala",
     notNow: "Amma miti",
     sharing: "Bakki kee sa'aatii 4 keessatti al tokko {sponsor} waliin qoodama",
     notSharing: "Bakki kee hojjechiisaa kee waliin hin qoodamu",
     start: "Bakka koo qoodi",
-    stop: "Bakka qooduu dhaabi",
-    stopConfirm:
-      "Hojjechiisaan kee bakka kee arguu ni dhaaba, bakki dhumaa olkaa'amees ni haqama. Yeroo barbaadde irra deebitee qooduu dandeessa.",
     permissionNeeded:
       "Qooduun sa'aatii 4 4tti akka hojjetuuf, qindaa'ina bilbilaa keessatti appiin bakka kee «yeroo hunda» akka argatu hayyami.",
     openSettings: "Qindaa'ina bani",
     notificationTitle: "Bakka qooduun banameera",
     notificationBody:
-      "Hojjechiisaan kee sa'aatii 4 keessatti al tokko bakka kee arga. Qindaa'ina keessaa dhaabuu dandeessa.",
+      "Hojjechiisaan kee sa'aatii 4 keessatti al tokko bakka kee arga. Dhaabuuf appii keessatti «Walqabsiisa addaan kuti» tuqi.",
     title: "Bakka",
     lastUpdate: "Haaromsa dhumaa: {date}",
     noneYet: "Ammaaf bakki tokkollee hin dhufne",

@@ -104,7 +104,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "مدة الاحتفاظ",
           p: [
-            "الموقع: يُحذف تلقائياً بعد 30 يوماً، وفوراً عند سحب الموافقة أو فك الارتباط أو حذف الحساب.",
+            "الموقع: يُحذف تلقائياً بعد 30 يوماً، وفوراً عند فك الارتباط أو حذف الحساب.",
             "الرسائل المُبلّغ عنها: يُحفظ نصّها مع البلاغ سنة واحدة ثم يُحذف.",
             "المحادثة: تُحذف عند فك الارتباط أو حذف الحساب.",
             "الرواتب وصور الوصولات: تُحفظ سنتين من تاريخ تسجيلها، ثم تُحذف تلقائياً.",
@@ -115,7 +115,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "حقوقك",
           p: [
-            "يمكنك سحب موافقتك على مشاركة الموقع في أي وقت من الإعدادات في تطبيق العاملة.",
+            "يمكن للعاملة إيقاف مشاركة موقعها في أي وقت بالضغط على «فك الارتباط» في تطبيق العاملة. هذا ينهي ارتباطها بالكفيل في التطبيق، وتُحذف المواقع المحفوظة فوراً.",
             "يمكنك حذف حسابك من داخل التطبيق: الإعدادات ← حذف الحساب. أو راسلنا على العنوان أعلاه. التفاصيل في صفحة «حذف الحساب».",
             "يمكنك طلب نسخة من بياناتك أو تصحيحها بمراسلتنا.",
           ],
@@ -171,7 +171,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "How long we keep it",
           p: [
-            "Location: deleted automatically after 30 days, and immediately when consent is withdrawn, the link ends or the account is deleted.",
+            "Location: deleted automatically after 30 days, and immediately when the link ends or the account is deleted.",
             "Reported messages: the reported text is kept with the report for one year, then deleted.",
             "Chat: deleted when the link ends or the account is deleted.",
             "Salary records and receipts: kept two years from when they were recorded, then deleted automatically.",
@@ -182,7 +182,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Your rights",
           p: [
-            "Workers can withdraw location consent at any time in the worker app's settings.",
+            "Workers can stop sharing their location at any time by pressing “Unlink” in the worker app. This ends the link with the sponsor in the app, and stored locations are deleted at once.",
             "You can delete your account in the app: Settings → Delete account, or by emailing us. See the “Delete account” page.",
             "You can ask us for a copy of your data or to correct it.",
           ],
@@ -229,7 +229,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "الموافقة واحترام الخصوصية",
           p: [
-            "لا تُشارك العاملة موقعها أو شاشتها إلا بموافقتها، ويحق لها سحب الموافقة أو رفض أي طلب في أي وقت. يلتزم الكفيل باستخدام هذه الميزات بما يحترم خصوصية العاملة والقوانين المعمول بها، ويُمنع استخدامها للضغط أو الإيذاء.",
+            "لا تُشارك العاملة موقعها أو شاشتها إلا بموافقتها، ويحق لها رفض أي طلب، وإيقاف مشاركة الموقع في أي وقت بفك الارتباط مع الكفيل. يلتزم الكفيل باستخدام هذه الميزات بما يحترم خصوصية العاملة والقوانين المعمول بها، ويُمنع استخدامها للضغط أو الإيذاء.",
           ],
         },
         {
@@ -281,7 +281,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Consent and privacy",
           p: [
-            "A worker shares location or screen only with her consent and may withdraw it or decline any request at any time. Sponsors must use these features respectfully and lawfully, never to pressure or harm.",
+            "A worker shares location or screen only with her consent and may decline any request, or stop sharing her location at any time by ending the link with the sponsor. Sponsors must use these features respectfully and lawfully, never to pressure or harm.",
           ],
         },
         {

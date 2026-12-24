@@ -48,6 +48,14 @@ stalkerware, target API level).
   through the sponsor app and land on the admin screens (`appRoles` in
   `apps/mobile/src/lib/variant.ts`). The review notes must say so (Apple 2.3.1:
   no undocumented features).
+- **Stopping location sharing (Qusai, 2026-12-24):** the worker app runs on a
+  phone that the sponsor provides, so it has no separate "stop sharing" control.
+  A worker stops by ending the link, which deletes the stored points at once.
+  Every text that said "from Settings" now says this (`CONSENT_TEXT_VERSION`
+  2026-12-24, so workers are asked again). Two conditions: the client approves
+  the new consent text in writing before real workers use it, and if the worker
+  app ever goes to Google Play, the control has to be reconsidered, because Play
+  and Apple expect consent to be withdrawable without losing the rest of the app.
 - **Worker app** stays an APK outside the stores (contract), but follows the
   Play rules above so Play Protect does not flag it.
 
