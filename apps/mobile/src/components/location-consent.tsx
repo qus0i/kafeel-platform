@@ -57,6 +57,11 @@ export function FirstLinkConsentScreen({
   const sponsor = consent.sponsorName ?? "";
   const linkId = consent.linkId;
 
+  // No valid consent now, but the phone may still be sharing under an older text.
+  useEffect(() => {
+    void syncSharing(false);
+  }, []);
+
   async function agree() {
     if (!linkId) return;
     setBusy(true);
