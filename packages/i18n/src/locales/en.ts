@@ -70,8 +70,7 @@ export const en: Messages = {
   },
   chat: {
     report: "Report",
-    reportConfirm:
-      "Report this message to the Kafeel team? We review reports within 24 hours. To stop all contact, you can also end the link.",
+    reportConfirm: "Report this message to the Kafeel team? We review reports within 24 hours.",
     reported: "Thank you. The message was reported and we will review it.",
     providerNote:
       "Messages are translated automatically by Microsoft or Google translation services.",
@@ -169,8 +168,6 @@ export const en: Messages = {
     revoke: "Cancel invitation",
     tooManyInvites: "You have 5 invitations waiting. Cancel one first",
     linkedSince: "Linked since {date}",
-    unlink: "Unlink",
-    unlinkConfirm: "Unlinking ends everything between you and cannot be undone. Are you sure?",
     mySponsor: "Your sponsor",
     notLinked:
       "Your account is not linked to a sponsor. Enter the invitation code from your sponsor",
@@ -229,7 +226,7 @@ export const en: Messages = {
       "Kafeel collects your location in the background, even when the app is closed or not in use, to show it to your sponsor once every 4 hours.",
     consentTitle: "Sharing your location",
     consentBody:
-      'Your sponsor ({sponsor}) asks to know your location once every 4 hours. Only your sponsor sees the last recorded location and its time; no one else sees it. This data is deleted after 30 days. You can stop sharing your location at any time by pressing «Unlink» on the home screen, which ends everything between you and your sponsor in the app. Nothing from your screen is recorded, and screen sharing starts only if you press "Agree" on each request, and you can end it at any moment.',
+      'Your sponsor ({sponsor}) asks to know your location once every 4 hours. Only your sponsor sees the last recorded location and its time; no one else sees it. This data is deleted after 30 days. This phone belongs to your sponsor or the office; it is not your personal phone. You can stop sharing your location at any time in the phone settings: turn off the location permission for this app (choose «Don\'t allow»). Nothing from your screen is recorded, and screen sharing starts only if you press "Agree" on each request, and you can end it at any moment.',
     agree: "Agree",
     notNow: "Not now",
     sharing: "Your location is shared with {sponsor} once every 4 hours",
@@ -240,7 +237,7 @@ export const en: Messages = {
     openSettings: "Open settings",
     notificationTitle: "Location sharing is on",
     notificationBody:
-      "Your sponsor sees your location once every 4 hours. To stop it, press «Unlink» in the app.",
+      "To stop it, turn off this app's location permission in the phone settings. Your sponsor sees your location once every 4 hours.",
     title: "Location",
     lastUpdate: "Last update: {date}",
     noneYet: "No location received yet",

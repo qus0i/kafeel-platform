@@ -1,5 +1,6 @@
 import { consentResponseSchema } from "@kafeel/shared";
 import { router } from "expo-router";
+import { LocationSync } from "../../components/location-consent";
 import { SettingsScreen } from "../../components/settings-screen";
 import { Button, Card, Heading, Muted } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -8,8 +9,9 @@ import { useQuery } from "../../lib/use-query";
 
 /**
  * Worker settings: language, sign-out, and starting location sharing after "not
- * now". Stopping is ending the link, on the home screen (decision 0005); the
- * consent text and the sharing notification say so.
+ * now" or after the phone's location permission was turned off. That permission
+ * is also how she stops (decision 0005); the consent text and the sharing
+ * notification say so.
  */
 export default function WorkerSettings() {
   const consent = useQuery(() => api("/v1/consent/location", consentResponseSchema));
@@ -31,6 +33,7 @@ export default function WorkerSettings() {
           </Card>
         </>
       ) : null}
+      {c?.linkId && c.state === "granted" ? <LocationSync state={c.state} /> : null}
     </SettingsScreen>
   );
 }

@@ -16,28 +16,30 @@ import { Logo } from "./logo";
 import { Avatar, Body, Button, Card, ListItem, Muted, Screen, start } from "./ui";
 
 // Stored per link and consent-text version so a new sponsor or updated wording shows once.
-const dismissKey = (linkId: string) => `kafeel-consent-seen-${linkId}-${CONSENT_TEXT_VERSION}`;
+const consentKey = (linkId: string) => `kafeel-consent-seen-${linkId}-${CONSENT_TEXT_VERSION}`;
+const notSharingKey = (linkId: string) => `kafeel-not-sharing-seen-${linkId}`;
 
-export function isConsentPromptDismissed(linkId: string): boolean {
+function isDismissed(key: string): boolean {
   try {
     const value =
-      Platform.OS === "web"
-        ? globalThis.localStorage?.getItem(dismissKey(linkId))
-        : SecureStore.getItem(dismissKey(linkId));
+      Platform.OS === "web" ? globalThis.localStorage?.getItem(key) : SecureStore.getItem(key);
     return value === "1";
   } catch {
     return false;
   }
 }
 
-export async function dismissConsentPrompt(linkId: string) {
+async function dismiss(key: string) {
   try {
-    if (Platform.OS === "web") globalThis.localStorage?.setItem(dismissKey(linkId), "1");
-    else await SecureStore.setItemAsync(dismissKey(linkId), "1");
+    if (Platform.OS === "web") globalThis.localStorage?.setItem(key, "1");
+    else await SecureStore.setItemAsync(key, "1");
   } catch {
     // Best effort: the prompt still closes for the current session.
   }
 }
+
+export const isConsentPromptDismissed = (linkId: string) => isDismissed(consentKey(linkId));
+export const dismissConsentPrompt = (linkId: string) => dismiss(consentKey(linkId));
 
 /**
  * Full-screen onboarding consent shown once when a worker first links with a
@@ -122,10 +124,21 @@ export function FirstLinkConsentScreen({
  * Keeps the phone's background location task in step with the server's consent.
  * Shows nothing while sharing works (Android keeps its own notification), only
  * a card when she agreed but the phone is not sharing: the permission was
- * refused, or the app was installed again.
+ * refused or turned off, or the app was installed again. Turning it off is her
+ * way to stop, so on the home screen (`dismissFor`, the link) "Not now" removes
+ * the card for good; in Settings it stays, for when she wants to share again.
  */
-export function LocationSync({ state }: { state: ConsentResponse["state"] }) {
+export function LocationSync({
+  state,
+  dismissFor,
+}: {
+  state: ConsentResponse["state"];
+  dismissFor?: string;
+}) {
   const [phoneOn, setPhoneOn] = useState(true);
+  const [dismissed, setDismissed] = useState(
+    () => dismissFor !== undefined && isDismissed(notSharingKey(dismissFor)),
+  );
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -146,11 +159,12 @@ export function LocationSync({ state }: { state: ConsentResponse["state"] }) {
     }
   }
 
-  if (state !== "granted" || phoneOn) return null;
+  if (state !== "granted" || phoneOn || dismissed) return null;
   return (
     <Card>
+      <Body bold>{t.location.notSharing}</Body>
       {/* Play's prominent disclosure comes before every permission prompt. */}
-      <Body bold>{t.location.backgroundNote}</Body>
+      <Body>{t.location.backgroundNote}</Body>
       <Muted>{t.location.permissionNeeded}</Muted>
       <Button label={t.location.start} onPress={() => void resume()} busy={busy} />
       <Button
@@ -159,6 +173,17 @@ export function LocationSync({ state }: { state: ConsentResponse["state"] }) {
         kind="secondary"
         onPress={() => void Linking.openSettings()}
       />
+      {dismissFor === undefined ? null : (
+        <Button
+          label={t.location.notNow}
+          kind="secondary"
+          disabled={busy}
+          onPress={() => {
+            setDismissed(true);
+            void dismiss(notSharingKey(dismissFor));
+          }}
+        />
+      )}
     </Card>
   );
 }

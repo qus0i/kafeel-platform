@@ -9,7 +9,7 @@ stalkerware, target API level).
 
 | Rule                                                                                                                            | Where                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apple 1.2 / Play UGC: report objectionable content, block abusive users, act within 24 h, published contact                     | "Report" under every message from the other side (`POST …/messages/:id/report`), admin "Reported messages" screen with remove message + suspend + mark handled, ending the link blocks all contact, zero-tolerance clause in the terms that every sign-up agrees to (`TermsNotice`), support email on the legal pages                                                                                                                     |
+| Apple 1.2 / Play UGC: report objectionable content, block abusive users, act within 24 h, published contact                     | "Report" under every message from the other side (`POST …/messages/:id/report`), admin "Reported messages" screen with remove message + suspend + mark handled, deleting the account ends all contact (a block is still open, see below), zero-tolerance clause in the terms that every sign-up agrees to (`TermsNotice`), support email on the legal pages                                                                               |
 | Apple 4.8: another login next to Google                                                                                         | Sign in with Apple in the iOS sponsor app (0003)                                                                                                                                                                                                                                                                                                                                                                                          |
 | Apple 5.1.1(v) / Play: in-app account deletion + web link                                                                       | Settings → Delete account (0004), `/legal/delete-account`; a sponsor with an App Store / Play subscription is told first that deleting does not cancel it                                                                                                                                                                                                                                                                                 |
 | Apple account deletion: revoke Sign in with Apple tokens                                                                        | iOS asks Apple for a fresh code before deleting; the API exchanges and revokes it (`lib/apple-revoke.ts`, needs `APPLE_TEAM_ID/KEY_ID/PRIVATE_KEY`)                                                                                                                                                                                                                                                                                       |
@@ -48,14 +48,21 @@ stalkerware, target API level).
   through the sponsor app and land on the admin screens (`appRoles` in
   `apps/mobile/src/lib/variant.ts`). The review notes must say so (Apple 2.3.1:
   no undocumented features).
-- **Stopping location sharing (Qusai, 2026-12-24):** the worker app runs on a
-  phone that the sponsor provides, so it has no separate "stop sharing" control.
-  A worker stops by ending the link, which deletes the stored points at once.
-  Every text that said "from Settings" now says this (`CONSENT_TEXT_VERSION`
-  2026-12-24, so workers are asked again). Two conditions: the client approves
-  the new consent text in writing before real workers use it, and if the worker
-  app ever goes to Google Play, the control has to be reconsidered, because Play
-  and Apple expect consent to be withdrawable without losing the rest of the app.
+- **No "unlink", and stopping location sharing (Qusai, 2026-12-24):** the worker
+  app runs on a phone that belongs to the sponsor or the office and stays the
+  same when the worker changes, so neither app has an "unlink" button, and the
+  worker app has no "stop sharing" control. A worker stops by turning off the
+  app's location permission in the phone settings; the app then stops its
+  background task and everything else keeps working. The consent text says whose
+  phone it is and how to stop, and the sharing notification repeats how
+  (`CONSENT_TEXT_VERSION` 2026-12-24.2). A new worker signs out, signs up with a
+  new code and gets her own consent screen; the app cannot tell when the phone
+  changes hands without that.
+- **Open before store submission:** a link now ends only when an account is
+  deleted, and the first row of the table counted "ending the link" as the way to
+  block an abusive user in chat. Decide on another way before the sponsor app
+  goes to the stores. If the worker app ever goes to Google Play, reconsider a
+  stop control in the app: Play expects consent to be withdrawable.
 - **Worker app** stays an APK outside the stores (contract), but follows the
   Play rules above so Play Protect does not flag it.
 

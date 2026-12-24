@@ -146,7 +146,7 @@ export function startNotifications(db: Db, opts: PushOptions = {}) {
     }),
     on("linkEnded", async (e) => {
       const other = e.endedBy === e.sponsorId ? e.workerId : e.sponsorId;
-      const name = await nameOf(db, e.endedBy);
+      const name = e.endedByName ?? (await nameOf(db, e.endedBy));
       await send([other], (m) => ({
         title: m.notify.linkEndedTitle,
         body: format(m.notify.linkEndedBody, { name }),

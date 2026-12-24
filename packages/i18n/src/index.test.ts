@@ -31,14 +31,6 @@ describe("i18n", () => {
     }
   });
 
-  it("tells the worker the way to stop location sharing by its button's name", () => {
-    for (const [locale, m] of Object.entries(messages)) {
-      for (const text of [m.location.consentBody, m.location.notificationBody]) {
-        expect(text, locale).toContain(`«${m.links.unlink}»`);
-      }
-    }
-  });
-
   it("falls back to Arabic for unknown locales", () => {
     expect(getMessages("xx-YY")).toBe(messages.ar);
     expect(getMessages("en-US")).toBe(messages.en);

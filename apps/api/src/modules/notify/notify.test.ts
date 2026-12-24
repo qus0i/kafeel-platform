@@ -87,6 +87,19 @@ describeDb("notifications", () => {
     expect(sent[0]).toMatchObject({ to: token("s"), body: "أنهى Worker الارتباط بينكم" });
   });
 
+  it("names the worker who deleted her account, although the name is gone by then", async () => {
+    const { worker } = await linkedPair();
+    await vi.waitFor(() => expect(sent.length).toBeGreaterThan(0));
+    sent = [];
+    const res = await t.call("DELETE", "/v1/account", {
+      cookie: worker.cookie,
+      body: { confirm: true },
+    });
+    expect(res.status).toBe(204);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ to: token("s"), body: "أنهى Worker الارتباط بينكم" });
+  });
+
   it("tokens: owner-only removal, move on re-login, dropped when Expo says unregistered", async () => {
     const { sponsor, worker } = await linkedPair();
     // Someone else cannot remove the sponsor's token.

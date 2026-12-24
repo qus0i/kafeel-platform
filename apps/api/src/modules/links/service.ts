@@ -226,7 +226,9 @@ export async function listMyLinks(
 }
 
 /**
- * Ends an active link; either side may do it. Modules registered with
+ * Ends an active link; either side may do it. No app offers this any more
+ * (decision 0005): test builds from before 2026-12-24 still call it, and in the
+ * apps a link now ends only with one of the two accounts. Modules registered with
  * onLinkEnded delete the worker's data for this link in the same transaction
  * (contract 12.6).
  */

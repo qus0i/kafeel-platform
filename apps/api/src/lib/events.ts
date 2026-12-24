@@ -7,7 +7,14 @@
  */
 export type AppEvents = {
   linked: { linkId: string; sponsorId: string; workerId: string };
-  linkEnded: { linkId: string; sponsorId: string; workerId: string; endedBy: string };
+  linkEnded: {
+    linkId: string;
+    sponsorId: string;
+    workerId: string;
+    endedBy: string;
+    /** Set when an account was deleted: its name is gone from the database by now. */
+    endedByName?: string;
+  };
   consentChanged: { sponsorId: string; workerId: string; granted: boolean };
   salaryRecorded: {
     sponsorId: string;

@@ -8,7 +8,7 @@ through exported functions.
 | -------- | ----------------------------------------------------------------------------- | ----- |
 | auth     | Sign-up, sign-in, sessions, roles (Better Auth)                               | 2     |
 | account  | Deleting one's own account (stores, contract 12.6)                            | 6     |
-| links    | Sponsor invites worker by code or link, accept, unlink                        | 2     |
+| links    | Sponsor invites worker by code or link, accept                                | 2     |
 | admin    | Numbers, subscribers, suspend/activate, plan price/duration                   | 2     |
 | consent  | Location consent and withdrawal, versioned, never deleted                     | 3     |
 | location | Receive worker location, return latest to linked sponsor                      | 3     |
@@ -31,10 +31,14 @@ Location rules (contract 12.4 to 12.6, annex A-8 and C):
 - Consent rows are append-only. Withdrawal deletes that link's points in the
   same transaction; a sponsor sees nothing unless consent is granted now.
 - The worker app asks once per link, full screen. "Not now" is respected; she can
-  start later in Settings. The app has no separate stop control: ending the link
-  stops sharing and deletes the points, and the consent text, the sharing
-  notification and the privacy page say exactly that (decision 0005). The
+  start later in Settings. The app has no stop control and no "unlink": she stops
+  by turning off the app's location permission in the phone settings, and the
+  consent text, the sharing notification and the privacy page say exactly that
+  (decision 0005). The app then stops its background task and says once that
+  the location is not shared; it never blocks her or keeps asking. The
   withdrawal route stays in the API.
+- A new worker on the same phone needs her own account (sign out, then sign up
+  with a new code): consent belongs to the link, so she is asked herself.
 - Ending a link deletes its points (`onLinkEnded` in `links/events.ts`). Points
   older than 30 days go in the daily `location.purge` job (03:15 Amman).
 - Writes for a link lock the link row first, so reports, withdrawal and ending
