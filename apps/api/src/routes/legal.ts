@@ -104,9 +104,9 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "مدة الاحتفاظ",
           p: [
-            "الموقع: يُحذف تلقائياً بعد 30 يوماً، وفوراً عند فك الارتباط أو حذف الحساب.",
+            "الموقع: يُحذف تلقائياً بعد 30 يوماً، وفوراً عند حذف حساب العاملة أو حساب الكفيل.",
             "الرسائل المُبلّغ عنها: يُحفظ نصّها مع البلاغ سنة واحدة ثم يُحذف.",
-            "المحادثة: تُحذف عند فك الارتباط أو حذف الحساب.",
+            "المحادثة: تُحذف عند حذف حساب العاملة أو حساب الكفيل.",
             "الرواتب وصور الوصولات: تُحفظ سنتين من تاريخ تسجيلها، ثم تُحذف تلقائياً.",
             "سجل الموافقات على مشاركة الموقع وسحبها: يُحفظ كإثبات للموافقة.",
             "النسخ الاحتياطية: تُحذف بالتدريج خلال أيام من دورة النسخ الاحتياطي.",
@@ -115,7 +115,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "حقوقك",
           p: [
-            "يمكن للعاملة إيقاف مشاركة موقعها في أي وقت بالضغط على «فك الارتباط» في تطبيق العاملة. هذا ينهي ارتباطها بالكفيل في التطبيق، وتُحذف المواقع المحفوظة فوراً.",
+            "يمكن للعاملة إيقاف مشاركة موقعها في أي وقت من إعدادات الهاتف، بإيقاف إذن الموقع لتطبيق العاملة. المواقع المُرسلة قبل ذلك تُحذف تلقائياً بعد 30 يوماً.",
             "يمكنك حذف حسابك من داخل التطبيق: الإعدادات ← حذف الحساب. أو راسلنا على العنوان أعلاه. التفاصيل في صفحة «حذف الحساب».",
             "يمكنك طلب نسخة من بياناتك أو تصحيحها بمراسلتنا.",
           ],
@@ -171,9 +171,9 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "How long we keep it",
           p: [
-            "Location: deleted automatically after 30 days, and immediately when the link ends or the account is deleted.",
+            "Location: deleted automatically after 30 days, and immediately when the worker's or the sponsor's account is deleted.",
             "Reported messages: the reported text is kept with the report for one year, then deleted.",
-            "Chat: deleted when the link ends or the account is deleted.",
+            "Chat: deleted when the worker's or the sponsor's account is deleted.",
             "Salary records and receipts: kept two years from when they were recorded, then deleted automatically.",
             "The log of location consents and withdrawals is kept as proof of consent.",
             "Backups roll off within days as the backup cycle rotates.",
@@ -182,7 +182,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Your rights",
           p: [
-            "Workers can stop sharing their location at any time by pressing “Unlink” in the worker app. This ends the link with the sponsor in the app, and stored locations are deleted at once.",
+            "Workers can stop sharing their location at any time in the phone settings, by turning off the location permission for the worker app. Locations sent before that are deleted automatically after 30 days.",
             "You can delete your account in the app: Settings → Delete account, or by emailing us. See the “Delete account” page.",
             "You can ask us for a copy of your data or to correct it.",
           ],
@@ -229,7 +229,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "الموافقة واحترام الخصوصية",
           p: [
-            "لا تُشارك العاملة موقعها أو شاشتها إلا بموافقتها، ويحق لها رفض أي طلب، وإيقاف مشاركة الموقع في أي وقت بفك الارتباط مع الكفيل. يلتزم الكفيل باستخدام هذه الميزات بما يحترم خصوصية العاملة والقوانين المعمول بها، ويُمنع استخدامها للضغط أو الإيذاء.",
+            "لا تُشارك العاملة موقعها أو شاشتها إلا بموافقتها، ويحق لها رفض أي طلب، وإيقاف مشاركة الموقع في أي وقت من إعدادات الهاتف. يلتزم الكفيل باستخدام هذه الميزات بما يحترم خصوصية العاملة والقوانين المعمول بها، ويُمنع استخدامها للضغط أو الإيذاء.",
           ],
         },
         {
@@ -242,7 +242,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
           h: "الاستخدام المقبول",
           p: [
             "يُمنع إساءة استخدام الخدمة، أو محاولة الوصول إلى بيانات غير مسموحة، أو إرسال محتوى مسيء أو مخالف للقانون. لا نتسامح مطلقاً مع المحتوى المسيء أو المستخدمين المسيئين.",
-            "يمكن لكل طرف الإبلاغ عن أي رسالة من المحادثة (زر «إبلاغ» تحت الرسالة)، ونراجع البلاغات خلال 24 ساعة ونحذف المحتوى المخالف ونوقف حساب من أرسله. ولإيقاف التواصل مع الطرف الآخر نهائياً يمكن فك الارتباط في أي وقت.",
+            "يمكن لكل طرف الإبلاغ عن أي رسالة من المحادثة (زر «إبلاغ» تحت الرسالة)، ونراجع البلاغات خلال 24 ساعة ونحذف المحتوى المخالف ونوقف حساب من أرسله. ولإيقاف التواصل مع الطرف الآخر نهائياً يمكن حذف الحساب في أي وقت.",
             "يحق لنا إيقاف أي حساب يخالف هذه الشروط.",
           ],
         },
@@ -281,7 +281,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Consent and privacy",
           p: [
-            "A worker shares location or screen only with her consent and may decline any request, or stop sharing her location at any time by ending the link with the sponsor. Sponsors must use these features respectfully and lawfully, never to pressure or harm.",
+            "A worker shares location or screen only with her consent and may decline any request, or stop sharing her location at any time in the phone settings. Sponsors must use these features respectfully and lawfully, never to pressure or harm.",
           ],
         },
         {
@@ -294,7 +294,7 @@ function terms({ operator, email }: Ctx): Record<Lang, Page> {
           h: "Acceptable use",
           p: [
             "Do not misuse the service, try to reach data you are not allowed to see, or send abusive or unlawful content. There is zero tolerance for objectionable content or abusive users.",
-            "Either side can report any chat message (the “Report” button under it). We review reports within 24 hours, remove offending content and suspend the account that sent it. To stop all contact with the other side, either side can end the link at any time.",
+            "Either side can report any chat message (the “Report” button under it). We review reports within 24 hours, remove offending content and suspend the account that sent it. To stop all contact with the other side, either side can delete their account at any time.",
             "We may suspend accounts that break these terms.",
           ],
         },
@@ -345,7 +345,7 @@ function deleteAccount({ email }: Ctx): Record<Lang, Page> {
         {
           h: "ما يُحذف",
           p: [
-            "الاسم والبريد الإلكتروني واسم المستخدم وطرق الدخول والجلسات ورموز الإشعارات فوراً. ويُفك الارتباط بين الكفيل والعاملة، فتُحذف مواقع العاملة والمحادثة وجلسات الشاشة.",
+            "الاسم والبريد الإلكتروني واسم المستخدم وطرق الدخول والجلسات ورموز الإشعارات فوراً. وينتهي ربط حساب الكفيل بحساب العاملة، فتُحذف مواقع العاملة والمحادثة وجلسات الشاشة.",
           ],
         },
         {

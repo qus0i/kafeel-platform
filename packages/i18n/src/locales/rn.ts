@@ -76,7 +76,7 @@ export const rn: Messages = {
   chat: {
     report: "Menyesha",
     reportConfirm:
-      "Urashaka kumenyesha ubu butumwa umugwi wa Kafeel? Turasuzuma amamenyesha mu masaha 24. Kugira uhagarike ukuvugana kwose, urashobora kandi guhagarika isano.",
+      "Urashaka kumenyesha ubu butumwa umugwi wa Kafeel? Turasuzuma amamenyesha mu masaha 24.",
     reported: "Murakoze. Ubutumwa bwamenyeshejwe kandi tuzobusuzuma.",
     providerNote:
       "Ubutumwa buhindurwa mu buryo bwikora n'ibikorwa vyo guhindura indimi vya Microsoft canke Google.",
@@ -174,9 +174,6 @@ export const rn: Messages = {
     revoke: "Hagarika ubutumire",
     tooManyInvites: "Ufise ubutumire 5 bukirindiriwe. Banza uhagarike bumwe",
     linkedSince: "Mufatanye kuva {date}",
-    unlink: "Hagarika ubufatanye",
-    unlinkConfirm:
-      "Guhagarika ubufatanye bihagarika vyose biri hagati yanyu kandi ntibishobora gusubizwa. Urabivuze koko?",
     mySponsor: "Umukoresha wawe",
     notLinked:
       "Konte yawe ntifatanye n'umukoresha. Injiza kode y'ubutumire uhawe n'umukoresha wawe",
@@ -235,7 +232,7 @@ export const rn: Messages = {
       "Kafeel irakusanya aho uri inyuma, naho porogaramu yugawe canke idakoreshwa, kugira ibimenyeshe umukoresha wawe rimwe mu masaha 4.",
     consentTitle: "Gusangiza aho uri",
     consentBody:
-      "Umukoresha wawe ({sponsor}) asaba kumenya aho uri rimwe mu masaha 4. Umukoresha wawe wenyene ni we abona ahantu ha nyuma handitswe n'isaha yaho; nta wundi muntu ahabona. Aya makuru afutwa haciye iminsi 30. Urashobora guhagarika gusangiza aho uri igihe cose ufyonze «Hagarika ubufatanye» muri porogarama; ibi bihagarika vyose biri hagati yawe n'umukoresha wawe. Nta na kimwe co kuri ekarani yawe gifatwa, kandi gusangiza ekarani bitangura gusa iyo ufyonze «Ndemeye» kuri buri saba, kandi urashobora kubihagarika igihe cose.",
+      "Umukoresha wawe ({sponsor}) asaba kumenya aho uri rimwe mu masaha 4. Umukoresha wawe wenyene ni we abona ahantu ha nyuma handitswe n'isaha yaho; nta wundi muntu ahabona. Aya makuru afutwa haciye iminsi 30. Iyi terefone ni iy'umukoresha wawe canke iy'ibiro; si terefone yawe bwite. Urashobora guhagarika gusangiza aho uri igihe cose mu magenamiterere ya terefone, ukuyeho uruhusha rw'aho uri kuri iyi porogarama. Nta na kimwe co kuri ekarani yawe gifatwa, kandi gusangiza ekarani bitangura gusa iyo ufyonze «Ndemeye» kuri buri saba, kandi urashobora kubihagarika igihe cose.",
     agree: "Ndemeye",
     notNow: "Si ubu",
     sharing: "Aho uri hasangizwa {sponsor} rimwe mu masaha 4",
@@ -246,7 +243,7 @@ export const rn: Messages = {
     openSettings: "Fungura amagenamiterere",
     notificationTitle: "Gusangiza aho uri birakora",
     notificationBody:
-      "Umukoresha wawe abona aho uri rimwe mu masaha 4. Kubihagarika, fyonda «Hagarika ubufatanye» muri porogarama.",
+      "Kubihagarika, kuraho uruhusha rw'aho uri kuri iyi porogarama mu magenamiterere ya terefone. Umukoresha wawe abona aho uri rimwe mu masaha 4.",
     title: "Aho ari",
     lastUpdate: "Ivugurura rya nyuma: {date}",
     noneYet: "Nta hantu harashika",

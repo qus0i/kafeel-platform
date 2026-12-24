@@ -138,13 +138,19 @@ export async function resumeSharing(): Promise<StartResult> {
 /** Stops the phone side without touching consent, e.g. on sign-out. */
 export const stopSharingOnPhone = stopBackgroundUpdates;
 
-/** Keeps the phone in step with the server's consent state (e.g. after reinstall or sign-out). */
+/**
+ * Keeps the phone in step with the server's consent state (e.g. after reinstall
+ * or sign-out) and with the phone's own location permission: turning that off,
+ * or down to "only while using the app", is how the worker stops sharing, so the
+ * background task ends too instead of waiting for the permission to come back.
+ */
 export async function syncSharing(granted: boolean) {
   if (!background) return;
   if (!granted) return stopBackgroundUpdates();
   const fg = await Location().getForegroundPermissionsAsync();
   const bg = await Location().getBackgroundPermissionsAsync();
-  if (fg.status === "granted" && bg.status === "granted") await startBackgroundUpdates();
+  if (fg.status !== "granted" || bg.status !== "granted") return stopBackgroundUpdates();
+  await startBackgroundUpdates();
 }
 
 export async function isSharingOnPhone(): Promise<boolean> {

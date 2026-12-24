@@ -31,9 +31,8 @@ import {
   Loading,
   Screen,
 } from "../../components/ui";
-import { ApiError, api, apiVoid } from "../../lib/api";
+import { ApiError, api } from "../../lib/api";
 import { useSession } from "../../lib/auth";
-import { confirmDestructive, showMessage } from "../../lib/dialog";
 import { format, formatDate, t } from "../../lib/i18n";
 import { useQuery } from "../../lib/use-query";
 
@@ -73,26 +72,8 @@ export default function WorkerHome() {
     }
   }
 
-  async function unlink(linkId: string) {
-    try {
-      await apiVoid(`/v1/links/${linkId}/end`, { method: "POST" });
-    } catch {
-      showMessage(t.common.error);
-    } finally {
-      // Also refresh on failure: the sponsor may already have ended the link.
-      await links.reload();
-    }
-  }
-
   if (link) {
-    return (
-      <LinkedWorkerHome
-        key={link.id}
-        link={link}
-        userName={session?.user.name ?? ""}
-        onUnlink={() => confirmDestructive(t.links.unlinkConfirm, () => void unlink(link.id))}
-      />
-    );
+    return <LinkedWorkerHome key={link.id} link={link} userName={session?.user.name ?? ""} />;
   }
 
   return (
@@ -130,15 +111,7 @@ export default function WorkerHome() {
   );
 }
 
-function LinkedWorkerHome({
-  link,
-  userName,
-  onUnlink,
-}: {
-  link: Link;
-  userName: string;
-  onUnlink: () => void;
-}) {
+function LinkedWorkerHome({ link, userName }: { link: Link; userName: string }) {
   const consent = useQuery(() => api("/v1/consent/location", consentResponseSchema), link.id);
   const [dismissed, setDismissed] = useState(() => isConsentPromptDismissed(link.id));
 
@@ -179,9 +152,10 @@ function LinkedWorkerHome({
         <Button icon="chat" label={t.chat.open} onPress={() => router.push("/worker/chat")} />
       </Card>
       <ScreenRequestSection />
-      {consent.status === "ok" ? <LocationSync state={consent.data.state} /> : null}
+      {consent.status === "ok" ? (
+        <LocationSync state={consent.data.state} dismissFor={link.id} />
+      ) : null}
       <WorkerSalaries />
-      <Button label={t.links.unlink} kind="dangerGhost" onPress={onUnlink} />
     </Screen>
   );
 }

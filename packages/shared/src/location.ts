@@ -5,7 +5,7 @@ import { localeSchema } from "./locales";
  * Version of the consent text in annex C. Bump it whenever the wording in
  * packages/i18n (consent.body) changes, so the log shows which text was agreed to.
  */
-export const CONSENT_TEXT_VERSION = "2026-12-24";
+export const CONSENT_TEXT_VERSION = "2026-12-24.2";
 
 /** The contract's interval (12.5). The server stores at most one point per MIN_POINT_GAP. */
 export const LOCATION_INTERVAL_MINUTES = 240;

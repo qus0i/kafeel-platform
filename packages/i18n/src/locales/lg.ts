@@ -76,7 +76,7 @@ export const lg: Messages = {
   chat: {
     report: "Loopa",
     reportConfirm:
-      "Oyagala okuloopa obubaka buno eri ttiimu ya Kafeel? Tukebera okuloopa mu ssaawa 24. Okukomya empuliziganya yonna, osobola n'okukutula enkolagana.",
+      "Oyagala okuloopa obubaka buno eri ttiimu ya Kafeel? Tukebera okuloopa mu ssaawa 24.",
     reported: "Webale. Obubaka buloopeddwa era tujja kubukebera.",
     providerNote:
       "Obubaka buvvuunulwa mu ngeri ey'otoma nga tukozesa empeereza y'okuvvuunula eya Microsoft oba Google.",
@@ -173,9 +173,6 @@ export const lg: Messages = {
     revoke: "Sazaamu okuyitibwa",
     tooManyInvites: "Olina okuyitibwa 5 okukyalindiridde. Sooka osazeemu kumu",
     linkedSince: "Mukwataganye okuva {date}",
-    unlink: "Kutula enkolagana",
-    unlinkConfirm:
-      "Okukutula enkolagana kukomya buli kimu wakati wammwe era tekisobola kuddibwamu. Okakasa?",
     mySponsor: "Mukama wo",
     notLinked:
       "Akawunti yo tekwataganyiziddwa na mukama. Yingiza koodi y'okuyitibwa okuva ewa mukama wo",
@@ -234,7 +231,7 @@ export const lg: Messages = {
       "Kafeel ekung'aanya ekifo kyo mu kyama, ne bwe kiba nti app eggaddwa oba tekozesebwa, okukiraga mukama wo omulundi gumu buli ssaawa 4.",
     consentTitle: "Okugabana w'oli",
     consentBody:
-      "Mukama wo ({sponsor}) ayagala okumanya w'oli omulundi gumu buli ssaawa 4. Mukama wo yekka y'alaba ekifo ekisembayo ekiwandiikiddwa n'essaawa yaakyo; tewali muntu mulala akiraba. Ebikwata ku kino bisangulwa oluvannyuma lw'ennaku 30. Osobola okuyimiriza okugabana ekifo kyo essaawa yonna ng'onyiga «Kutula enkolagana» mu app; kino kikomya buli kimu wakati wo ne mukama wo. Tewali kintu kyonna ku ssirini yo ekikwatibwa, era okugabana ssirini kutandika nga onyiga «Nzikiriza» ku buli kusaba kwokka, era osobola okukukomya essaawa yonna.",
+      "Mukama wo ({sponsor}) ayagala okumanya w'oli omulundi gumu buli ssaawa 4. Mukama wo yekka y'alaba ekifo ekisembayo ekiwandiikiddwa n'essaawa yaakyo; tewali muntu mulala akiraba. Ebikwata ku kino bisangulwa oluvannyuma lw'ennaku 30. Essimu eno ya mukama wo oba ya ofiisi; si ssimu yo ya buntu. Osobola okuyimiriza okugabana ekifo kyo essaawa yonna mu nteekateeka z'essimu, ng'oggyako olukusa lw'ekifo olwa app eno. Tewali kintu kyonna ku ssirini yo ekikwatibwa, era okugabana ssirini kutandika nga onyiga «Nzikiriza» ku buli kusaba kwokka, era osobola okukukomya essaawa yonna.",
     agree: "Nzikiriza",
     notNow: "Si kati",
     sharing: "Ekifo kyo kigabanibwa ne {sponsor} omulundi gumu buli ssaawa 4",
@@ -245,7 +242,7 @@ export const lg: Messages = {
     openSettings: "Ggulawo enteekateeka",
     notificationTitle: "Okugabana ekifo kukola",
     notificationBody:
-      "Mukama wo alaba ekifo kyo omulundi gumu buli ssaawa 4. Okukuyimiriza, nyiga «Kutula enkolagana» mu app.",
+      "Okukuyimiriza, ggyako olukusa lw'ekifo olwa app eno mu nteekateeka z'essimu. Mukama wo alaba ekifo kyo omulundi gumu buli ssaawa 4.",
     title: "Ekifo",
     lastUpdate: "Ekyasembyeyo: {date}",
     noneYet: "Tewannaba kutuuka kifo",

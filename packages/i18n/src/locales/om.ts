@@ -76,7 +76,7 @@ export const om: Messages = {
   chat: {
     report: "Gabaasi",
     reportConfirm:
-      "Ergaa kana garee Kafeel'tti gabaasuu barbaaddaa? Gabaasawwan sa'aatii 24 keessatti ilaalla. Quunnamtii guutummaatti dhaabuuf, walitti hidhamiinsa addaan kutuus dandeessa.",
+      "Ergaa kana garee Kafeel'tti gabaasuu barbaaddaa? Gabaasawwan sa'aatii 24 keessatti ilaalla.",
     reported: "Galatoomi. Ergaan gabaafameera, ni ilaalla.",
     providerNote: "Ergaawwan tajaajila hiikkaa Microsoft ykn Google'n ofumaan hiikamu.",
     title: "Haasaa",
@@ -172,9 +172,6 @@ export const om: Messages = {
     revoke: "Affeerraa haqi",
     tooManyInvites: "Affeerrawwan 5 eegaa jiran qabda. Dursa tokko haqi",
     linkedSince: "Erga {date} walqabatte",
-    unlink: "Walqabsiisa addaan kuti",
-    unlinkConfirm:
-      "Walqabsiisa addaan kutuun waan gidduu keessan jiru hunda dhaabsisa, deebi'uus hin danda'u. Mirkanaa'aa dha?",
     mySponsor: "Hojjechiisaa kee",
     notLinked:
       "Herregni kee hojjechiisaa wajjin hin walqabanne. Koodii affeerraa hojjechiisaa kee irraa galchi",
@@ -233,7 +230,7 @@ export const om: Messages = {
       "Kafeel bakka jirtu duubaan walitti qaba, yeroo appiin cufamee ykn hojii irra hin oolle illee, sa'aatii 4 keessatti al tokko abbaa hojii keetti agarsiisuuf.",
     consentTitle: "Bakka jirtu qooduu",
     consentBody:
-      "Hojjechiisaan kee ({sponsor}) sa'aatii 4 keessatti al tokko bakka jirtu beekuu barbaada. Bakka dhumaa galmaa'e fi yeroo isaa kan argu hojjechiisaa kee qofa; namni biraa hin argu. Odeeffannoon kun guyyaa 30 booda ni haqama. Bakka kee qooduu yeroo barbaadde appii keessatti «Walqabsiisa addaan kuti» tuquun dhaabuu dandeessa; kunis waan siifi hojjechiisaa kee gidduu jiru hunda dhaabsisa. Iskiriinii kee irraa wanti tokkollee hin waraabamu; iskiriinii qooduunis gaaffii hunda irratti «Walii gala» yoo tuqxe qofa jalqaba, yeroo barbaaddettis dhaabuu dandeessa.",
+      "Hojjechiisaan kee ({sponsor}) sa'aatii 4 keessatti al tokko bakka jirtu beekuu barbaada. Bakka dhumaa galmaa'e fi yeroo isaa kan argu hojjechiisaa kee qofa; namni biraa hin argu. Odeeffannoon kun guyyaa 30 booda ni haqama. Bilbilli kun kan hojjechiisaa keetii ykn kan waajjiraati; bilbila dhuunfaa kee miti. Bakka kee qooduu yeroo barbaadde qindaa'ina bilbilaa keessatti hayyama bakkaa appii kanaa cufuudhaan dhaabuu dandeessa. Iskiriinii kee irraa wanti tokkollee hin waraabamu; iskiriinii qooduunis gaaffii hunda irratti «Walii gala» yoo tuqxe qofa jalqaba, yeroo barbaaddettis dhaabuu dandeessa.",
     agree: "Walii gala",
     notNow: "Amma miti",
     sharing: "Bakki kee sa'aatii 4 keessatti al tokko {sponsor} waliin qoodama",
@@ -244,7 +241,7 @@ export const om: Messages = {
     openSettings: "Qindaa'ina bani",
     notificationTitle: "Bakka qooduun banameera",
     notificationBody:
-      "Hojjechiisaan kee sa'aatii 4 keessatti al tokko bakka kee arga. Dhaabuuf appii keessatti «Walqabsiisa addaan kuti» tuqi.",
+      "Dhaabuuf qindaa'ina bilbilaa keessatti hayyama bakkaa appii kanaa cufi. Hojjechiisaan kee sa'aatii 4 keessatti al tokko bakka kee arga.",
     title: "Bakka",
     lastUpdate: "Haaromsa dhumaa: {date}",
     noneYet: "Ammaaf bakki tokkollee hin dhufne",

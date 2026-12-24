@@ -49,7 +49,7 @@ export async function deleteAccount(db: Db, userId: string) {
       .orderBy(sponsorWorkerLinks.id)
       .for("update");
     const [user] = await tx
-      .select({ id: users.id, email: users.email })
+      .select({ id: users.id, name: users.name, email: users.email })
       .from(users)
       .where(and(eq(users.id, userId), isNull(users.deletedAt)))
       .for("update");
@@ -97,15 +97,16 @@ export async function deleteAccount(db: Db, userId: string) {
         deletedAt: new Date(),
       })
       .where(eq(users.id, userId));
-    return links;
+    return { links, name: user.name };
   });
 
-  for (const link of ended) {
+  for (const link of ended.links) {
     void emit("linkEnded", {
       linkId: link.id,
       sponsorId: link.sponsorId,
       workerId: link.workerId,
       endedBy: userId,
+      endedByName: ended.name,
     });
   }
 }

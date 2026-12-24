@@ -76,7 +76,7 @@ export const ak: Messages = {
   chat: {
     report: "Bɔ amanneɛ",
     reportConfirm:
-      "Wopɛ sɛ wobɔ nkra yi ho amanneɛ kyerɛ Kafeel kuw no? Yɛhwɛ amanneɛbɔ mu wɔ nnɔnhwerew 24 mu. Sɛ wopɛ sɛ wugyae nkitahodi nyinaa a, wubetumi atwa nkitahodi no nso.",
+      "Wopɛ sɛ wobɔ nkra yi ho amanneɛ kyerɛ Kafeel kuw no? Yɛhwɛ amanneɛbɔ mu wɔ nnɔnhwerew 24 mu.",
     reported: "Meda wo ase. Yɛabɔ nkra no ho amanneɛ, na yɛbɛhwɛ mu.",
     providerNote: "Microsoft anaa Google nkyerɛaseɛ adwuma na ɛkyerɛ nkra no ase ankasa.",
     title: "Nkɔmmɔ",
@@ -172,9 +172,6 @@ export const ak: Messages = {
     revoke: "Twa nsato no mu",
     tooManyInvites: "Wowɔ nsato 5 a ɛretwɛn. Di kan twa baako mu",
     linkedSince: "Moabom fi {date}",
-    unlink: "Twa abusuabɔ no mu",
-    unlinkConfirm:
-      "Sɛ wotwa abusuabɔ no mu a, biribiara a ɛda mo ntam bɛgyae na wuntumi nsan nsiesie. Wo werɛ ahyɛ mu?",
     mySponsor: "W'adwumawura",
     notLinked: "W'akawnt mmom adwumawura biara. Fa nsato koodu a efi w'adwumawura hɔ no hyɛ mu",
     alreadyLinked: "W'akawnt abom adwumawura dedaw",
@@ -232,7 +229,7 @@ export const ak: Messages = {
       "Kafeel boaboa baabi a wowɔ ano wɔ akyi, sɛ app no to mu anaa wonnim di dwuma mpo a, na ɛkyerɛ wo wura no pɛn biako nnɔnhwerew 4 biara mu.",
     consentTitle: "Baabi a wowɔ a wobɛkyɛ",
     consentBody:
-      "W'adwumawura ({sponsor}) pɛ sɛ ohu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. W'adwumawura nkutoo na ohu baabi a wɔkyerɛw too akyiri ne ne bere; obiara foforo nhu. Yɛpopa saa nsɛm yi nnafua 30 akyi. Wubetumi agyae baabi a wowɔ kyɛ bere biara denam «Twa abusuabɔ no mu» a wubemia wɔ app no mu so; eyi gyae biribiara a ɛda wo ne w'adwumawura ntam. Yɛnkyere biribiara a ɛwɔ wo skrin so, na skrin kyɛ hyɛ ase bere a wopia «Mepene so» wɔ abisade biara so nkutoo, na wubetumi agyae bere biara.",
+      "W'adwumawura ({sponsor}) pɛ sɛ ohu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. W'adwumawura nkutoo na ohu baabi a wɔkyerɛw too akyiri ne ne bere; obiara foforo nhu. Yɛpopa saa nsɛm yi nnafua 30 akyi. Fon yi yɛ w'adwumawura anaa ɔfese no dea; ɛnyɛ wo ankasa wo fon. Wubetumi agyae baabi a wowɔ kyɛ bere biara wɔ fon nhyehyɛe mu, denam baabi a wowɔ ho kwan a wode ama app yi a wubeyi afi hɔ no so. Yɛnkyere biribiara a ɛwɔ wo skrin so, na skrin kyɛ hyɛ ase bere a wopia «Mepene so» wɔ abisade biara so nkutoo, na wubetumi agyae bere biara.",
     agree: "Mepene so",
     notNow: "Ɛnnyɛ mprempren",
     sharing: "Wode baabi a wowɔ kyɛ {sponsor} prɛko pɛ nnɔnhwerew 4 biara mu",
@@ -243,7 +240,7 @@ export const ak: Messages = {
     openSettings: "Bue nhyehyɛe",
     notificationTitle: "Baabi a wowɔ kyɛ redi dwuma",
     notificationBody:
-      "W'adwumawura hu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. Sɛ wopɛ sɛ wugyae a, mia «Twa abusuabɔ no mu» wɔ app no mu.",
+      "Sɛ wopɛ sɛ wugyae a, yi baabi a wowɔ ho kwan a wode ama app yi fi hɔ wɔ fon nhyehyɛe mu. W'adwumawura hu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu.",
     title: "Baabi a ɔwɔ",
     lastUpdate: "Nsakrae a etwa to: {date}",
     noneYet: "Baabi biara mmae mprempren",

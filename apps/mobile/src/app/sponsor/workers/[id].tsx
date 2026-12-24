@@ -1,17 +1,11 @@
-import {
-  linkedWorkerResponseSchema,
-  myLinksResponseSchema,
-  salaryListResponseSchema,
-} from "@kafeel/shared";
+import { linkedWorkerResponseSchema, salaryListResponseSchema } from "@kafeel/shared";
 import { spacing } from "@kafeel/ui";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
 import { View } from "react-native";
 import { SalaryList } from "../../../components/salary-list";
 import {
   ActionTile,
   Avatar,
-  Button,
   Card,
   ErrorView,
   Heading,
@@ -21,8 +15,7 @@ import {
   Title,
 } from "../../../components/ui";
 import { WorkerLocationCard } from "../../../components/worker-location-card";
-import { api, apiVoid } from "../../../lib/api";
-import { confirmDestructive, showMessage } from "../../../lib/dialog";
+import { api } from "../../../lib/api";
 import { format, formatDate, t } from "../../../lib/i18n";
 import { useQuery } from "../../../lib/use-query";
 
@@ -37,25 +30,10 @@ export default function WorkerDetail() {
     async () => (await api(`/v1/salary/workers/${id}`, salaryListResponseSchema)).records,
     id,
   );
-  const [busy, setBusy] = useState(false);
 
   if (worker.status === "loading") return <Loading />;
   if (worker.status === "error") return <ErrorView onRetry={() => void worker.reload()} />;
   const w = worker.data;
-
-  async function unlink() {
-    setBusy(true);
-    try {
-      const { links } = await api("/v1/links", myLinksResponseSchema);
-      const link = links.find((l) => l.other.id === w.id);
-      if (link) await apiVoid(`/v1/links/${link.id}/end`, { method: "POST" });
-      router.back();
-    } catch {
-      showMessage(t.common.error);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <Screen>
@@ -87,13 +65,6 @@ export default function WorkerDetail() {
       <WorkerLocationCard workerId={w.id} />
       <Heading>{t.salary.title}</Heading>
       {salaries.status === "ok" ? <SalaryList records={salaries.data} /> : null}
-      <Button
-        label={t.links.unlink}
-        kind="dangerSoft"
-        icon="close"
-        busy={busy}
-        onPress={() => confirmDestructive(t.links.unlinkConfirm, () => void unlink())}
-      />
     </Screen>
   );
 }
