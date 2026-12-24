@@ -192,6 +192,20 @@ export const om: Messages = {
     deleteKeepsSubscription:
       "Herrega haquun galmee {store} keessanii hin dhaabu; haaromfamuu itti fufa. Dursa galmeewwan {store} keessan keessatti dhaabaa.",
   },
+  update: {
+    title: "Itti fufuuf haaromsuun barbaachisaadha",
+    contentBody:
+      "Haaromsi haaraan jira. «Amma haaromsi» tuqi; sekondii muraasa booda appichi ofumaan banama. Herregni fi odeeffannoon kee hin jijjiiramu.",
+    buildBody:
+      "Appiin haaraan jira. Buufachuuf «Amma haaromsi» tuqi; erga buufamee booda faayilicha banii haaromsa mirkaneessi. Appicha hin haqin; herregni fi odeeffannoon kee ni turu.",
+    storeBody:
+      "{store} irratti appiin haaraan jira. «Amma haaromsi» tuqiitii achirraa appicha haaromsi. Herregni fi odeeffannoon kee hin jijjiiramu.",
+    now: "Amma haaromsi",
+    failed: "Haaromsa buusuun hin danda'amne. Interneetii kee mirkaneessiitii irra deebi'ii yaali.",
+    skip: "Osoo hin haaromsin itti fufi",
+    version: "Vershinii appii",
+    latest: "Vershinii haaraa qabda",
+  },
   salary: {
     title: "Mindaa",
     add: "Mindaa galmeessi",
@@ -242,6 +256,8 @@ export const om: Messages = {
     openMap: "Kaartaa irratti bani",
   },
   notify: {
+    updateTitle: "Haaromsa haaraa",
+    updateBody: "Appicha banii «Amma haaromsi» tuqi",
     subscriptionTitle: "Galmeen kee hojii eegaleera",
     subscriptionBody: "Galmeen kee hanga {date} hojii irra jira",
     screenTitle: "Gaaffii iskiriinii qooduu",

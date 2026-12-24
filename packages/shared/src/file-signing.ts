@@ -15,6 +15,8 @@ export {
   type ReceiptContentType,
 } from "./receipts";
 
+export { APK_PATH_PATTERN } from "./releases";
+
 const encoder = new TextEncoder();
 
 function payload(method: FileMethod, key: string, expires: number, contentType = "") {

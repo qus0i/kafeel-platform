@@ -1,6 +1,6 @@
 import { format, getMessages, type Messages, resolveLocale } from "@kafeel/i18n";
 import { formatMinor } from "@kafeel/shared";
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, type SQL, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { pushTokens, sessions, users } from "../../db/schema";
 import { on } from "../../lib/events";
@@ -9,6 +9,7 @@ const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const CHUNK = 100;
 
 export type PushTransport = typeof fetch;
+export type PushOptions = { fetchFn?: PushTransport; accessToken?: string };
 
 export async function registerToken(
   db: Db,
@@ -32,7 +33,7 @@ export async function removeToken(db: Db, userId: string, token: string) {
   if (row?.userId === userId) await db.delete(pushTokens).where(eq(pushTokens.token, token));
 }
 
-type Message = (m: Messages) => { title: string; body: string };
+type Message = (m: Messages) => { title: string; body: string; data?: Record<string, string> };
 
 /**
  * Sends a push to every device of each user, in that user's language. Text is
@@ -42,45 +43,84 @@ export async function sendPush(
   db: Db,
   userIds: string[],
   message: Message,
-  opts: { fetchFn?: PushTransport; accessToken?: string } = {},
+  opts: PushOptions = {},
 ) {
   if (userIds.length === 0) return;
+  for (const batch of await pushesFor(db, inArray(pushTokens.userId, userIds), message)) {
+    await sendBatch(db, batch, opts);
+  }
+}
+
+/**
+ * Sends a push to every signed-in device of one app (role = app; Expo refuses a
+ * request that mixes devices of two apps). A failed batch is logged and the
+ * rest still goes out. Returns how many devices Expo accepted it for.
+ */
+export async function broadcastPush(
+  db: Db,
+  to: { role: "sponsor" | "worker"; platform?: "ios" | "android" },
+  message: Message,
+  opts: PushOptions = {},
+): Promise<number> {
+  const devices = and(
+    eq(users.role, to.role),
+    to.platform ? eq(pushTokens.platform, to.platform) : undefined,
+  );
+  let accepted = 0;
+  for (const batch of await pushesFor(db, devices, message)) {
+    try {
+      accepted += await sendBatch(db, batch, opts);
+    } catch (err) {
+      console.error("[notify] broadcast batch failed", err);
+    }
+  }
+  return accepted;
+}
+
+type Push = { to: string } & ReturnType<Message>;
+
+/** One push per matching device, in batches of the size Expo accepts. */
+async function pushesFor(db: Db, devices: SQL | undefined, message: Message): Promise<Push[][]> {
   const rows = await db
     .select({ token: pushTokens.token, locale: users.locale })
     .from(pushTokens)
     .innerJoin(users, eq(users.id, pushTokens.userId))
     // Only devices still signed in: an expired session's phone shows the sign-in screen.
     .innerJoin(sessions, eq(sessions.id, pushTokens.sessionId))
-    .where(and(inArray(pushTokens.userId, userIds), gt(sessions.expiresAt, sql`now()`)));
-  if (rows.length === 0) return;
+    .where(and(devices, gt(sessions.expiresAt, sql`now()`)));
 
-  const pushes = rows.map((r) => {
-    const { title, body } = message(getMessages(resolveLocale(r.locale)));
-    return { to: r.token, title, body, sound: "default", channelId: "default" };
+  const pushes = rows.map((r) => ({
+    to: r.token,
+    ...message(getMessages(resolveLocale(r.locale))),
+    sound: "default",
+    channelId: "default",
+  }));
+  const batches: Push[][] = [];
+  for (let i = 0; i < pushes.length; i += CHUNK) batches.push(pushes.slice(i, i + CHUNK));
+  return batches;
+}
+
+/** Sends one batch and forgets devices that uninstalled the app. Returns how many were accepted. */
+async function sendBatch(db: Db, batch: Push[], opts: PushOptions): Promise<number> {
+  const res = await (opts.fetchFn ?? fetch)(EXPO_PUSH_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json",
+      ...(opts.accessToken ? { authorization: `Bearer ${opts.accessToken}` } : {}),
+    },
+    body: JSON.stringify(batch),
   });
-
-  const fetchFn = opts.fetchFn ?? fetch;
-  for (let i = 0; i < pushes.length; i += CHUNK) {
-    const batch = pushes.slice(i, i + CHUNK);
-    const res = await fetchFn(EXPO_PUSH_URL, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        accept: "application/json",
-        ...(opts.accessToken ? { authorization: `Bearer ${opts.accessToken}` } : {}),
-      },
-      body: JSON.stringify(batch),
-    });
-    if (!res.ok) throw new Error(`expo push ${res.status}`);
-    const { data } = (await res.json()) as {
-      data?: { status: string; details?: { error?: string } }[];
-    };
-    // Tickets come back in request order; forget devices that uninstalled the app.
-    const gone = (data ?? [])
-      .map((ticket, j) => (ticket.details?.error === "DeviceNotRegistered" ? batch[j]?.to : null))
-      .filter((t): t is string => !!t);
-    if (gone.length) await db.delete(pushTokens).where(inArray(pushTokens.token, gone));
-  }
+  if (!res.ok) throw new Error(`expo push ${res.status}`);
+  const { data = [] } = (await res.json()) as {
+    data?: { status: string; details?: { error?: string } }[];
+  };
+  // Tickets come back in request order.
+  const gone = data
+    .map((ticket, j) => (ticket.details?.error === "DeviceNotRegistered" ? batch[j]?.to : null))
+    .filter((t): t is string => !!t);
+  if (gone.length) await db.delete(pushTokens).where(inArray(pushTokens.token, gone));
+  return data.filter((ticket) => ticket.status === "ok").length;
 }
 
 async function nameOf(db: Db, id: string) {
@@ -94,10 +134,7 @@ async function nameOf(db: Db, id: string) {
  * receipt: only that something happened (and, for a recorded salary, its month
  * and amount, so the worker sees what was recorded).
  */
-export function startNotifications(
-  db: Db,
-  opts: { fetchFn?: PushTransport; accessToken?: string } = {},
-) {
+export function startNotifications(db: Db, opts: PushOptions = {}) {
   const send = (ids: string[], m: Message) => sendPush(db, ids, m, opts);
   const offs = [
     on("linked", async (e) => {

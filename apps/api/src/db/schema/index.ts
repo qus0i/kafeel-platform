@@ -8,5 +8,6 @@ export * from "./consent";
 export * from "./links";
 export * from "./location";
 export * from "./notify";
+export * from "./releases";
 export * from "./salary";
 export * from "./screen";

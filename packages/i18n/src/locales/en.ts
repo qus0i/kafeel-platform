@@ -188,6 +188,20 @@ export const en: Messages = {
     deleteKeepsSubscription:
       "Deleting your account does not cancel your {store} subscription; it keeps renewing. Cancel it first in your {store} subscriptions.",
   },
+  update: {
+    title: "Update to continue",
+    contentBody:
+      "A new update is ready. Tap “Update now” and the app reopens by itself in a few seconds. Your account and data stay the same.",
+    buildBody:
+      "There is a new version of the app. Tap “Update now” to download it, then open the file and confirm the update. Do not delete the app; your account and data stay.",
+    storeBody:
+      "There is a new version on {store}. Tap “Update now” and update the app there. Your account and data stay the same.",
+    now: "Update now",
+    failed: "The update could not be downloaded. Check your internet connection and try again.",
+    skip: "Continue without updating",
+    version: "App version",
+    latest: "You have the latest version",
+  },
   salary: {
     title: "Salaries",
     add: "Record a salary",
@@ -238,6 +252,8 @@ export const en: Messages = {
     openMap: "Open in maps",
   },
   notify: {
+    updateTitle: "New update",
+    updateBody: "Open the app and tap “Update now”",
     subscriptionTitle: "Subscription activated",
     subscriptionBody: "Your subscription is active until {date}",
     screenTitle: "Screen sharing request",

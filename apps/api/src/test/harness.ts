@@ -19,6 +19,7 @@ export const describeDb = url ? describe : describe.skip;
 export const TEST_ORIGIN = "http://localhost:8081";
 export const TEST_FILES = { baseUrl: "http://files.test", secret: "f".repeat(32) };
 export const TEST_BILLING_SECRET = "b".repeat(32);
+export const TEST_RELEASE_TOKEN = "r".repeat(32);
 export const TEST_LIVEKIT = { key: "devkey", secret: "l".repeat(32) };
 
 /** A real app on the test database, truncated before each test. */
@@ -104,6 +105,13 @@ export function useTestApp() {
       },
     },
   };
+  /** Pushes sent by announcing an update; other pushes need startNotifications. */
+  const announced: { to: string; title: string; data?: unknown }[] = [];
+  const pushFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    const batch = JSON.parse(String(init?.body));
+    announced.push(...batch);
+    return Response.json({ data: batch.map(() => ({ status: "ok" })) });
+  }) as typeof fetch;
   const app = createApp(
     { CORS_ORIGINS: [TEST_ORIGIN], APP_VERSION: "test", NODE_ENV: "test" },
     {
@@ -117,6 +125,7 @@ export function useTestApp() {
         secret: TEST_BILLING_SECRET,
       },
       stores,
+      releases: { token: TEST_RELEASE_TOKEN, push: { fetchFn: pushFetch } },
     },
   );
 
@@ -130,8 +139,9 @@ export function useTestApp() {
     storeFake.google.clear();
     storeFake.acknowledged.length = 0;
     openedRooms.length = 0;
+    announced.length = 0;
     await pool.query(
-      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations, screen_sessions cascade",
+      "truncate users, sessions, accounts, verifications, invitations, sponsor_worker_links, plans, subscriptions, payments, consents, location_points, salary_records, receipt_uploads, push_tokens, chat_messages, chat_translations, screen_sessions, app_releases cascade",
     );
   });
   afterAll(async () => {
@@ -142,9 +152,9 @@ export function useTestApp() {
   async function call(
     method: string,
     path: string,
-    opts: { cookie?: string; body?: unknown } = {},
+    opts: { cookie?: string; body?: unknown; headers?: Record<string, string> } = {},
   ) {
-    const headers: Record<string, string> = { origin: TEST_ORIGIN };
+    const headers: Record<string, string> = { origin: TEST_ORIGIN, ...opts.headers };
     if (opts.cookie) headers.cookie = opts.cookie;
     if (opts.body !== undefined) headers["content-type"] = "application/json";
     const res = await app.request(path, {
@@ -219,6 +229,7 @@ export function useTestApp() {
     openedRooms,
     screen,
     storeFake,
+    announced,
   };
 }
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { authClient } from "../lib/auth";
 import { signUpErrorMessage } from "../lib/auth-errors";
 import { locale, t } from "../lib/i18n";
+import { useHoldUpdates } from "../lib/updates";
 import { TermsNotice } from "./legal-links";
 import { Button, Field, FormMessage } from "./ui";
 
@@ -15,6 +16,7 @@ export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDon
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  useHoldUpdates(busy || [name, email, username, password].some(Boolean));
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {

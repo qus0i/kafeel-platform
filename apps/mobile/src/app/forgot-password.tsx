@@ -4,6 +4,7 @@ import { AuthScreen, Button, Field, FormMessage, Notice } from "../components/ui
 import { authClient } from "../lib/auth";
 import { showMessage } from "../lib/dialog";
 import { t } from "../lib/i18n";
+import { useHoldUpdates } from "../lib/updates";
 
 /**
  * Forgotten password: the email gets a 6-digit code (Resend), then the code
@@ -15,6 +16,8 @@ export default function ForgotPassword() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  // Going to the mail app for the code and back must not lose this page.
+  useHoldUpdates(busy || sent);
   const [error, setError] = useState<string | null>(null);
 
   async function run(step: () => Promise<{ error: { status?: number } | null }>, then: () => void) {

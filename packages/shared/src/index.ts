@@ -9,6 +9,7 @@ export * from "./location";
 export * from "./money";
 export * from "./notify";
 export * from "./receipts";
+export * from "./releases";
 export * from "./roles";
 export * from "./salary";
 export * from "./screen";

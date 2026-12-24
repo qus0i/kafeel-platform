@@ -191,6 +191,20 @@ export const ak: Messages = {
     deleteKeepsSubscription:
       "Sɛ wopopa account no a, ɛnnyae wo {store} subscription no; ɛbɛkɔ so ayɛ foforo. Di kan gyae no wɔ wo {store} subscriptions mu.",
   },
+  update: {
+    title: "Yɛ app no foforɔ na kɔ so",
+    contentBody:
+      "Nsesaeɛ foforɔ bi aba. Mia «Yɛ foforɔ seesei»; sikani kakra akyi no app no bɛbue ankasa. Wo akawnt ne wo nsɛm nsesa.",
+    buildBody:
+      "App no foforɔ bi aba. Mia «Yɛ foforɔ seesei» na twe; sɛ wotwe wie a, bue fael no na si so dua. Mpopa app no; wo akawnt ne wo nsɛm bɛtena hɔ.",
+    storeBody:
+      "App no foforɔ bi wɔ {store} so. Mia «Yɛ foforɔ seesei» na yɛ app no foforɔ wɔ hɔ. Wo akawnt ne wo nsɛm nsesa.",
+    now: "Yɛ foforɔ seesei",
+    failed: "Yɛantumi antwe foforɔ no. Hwɛ wo intanɛt na san bɔ mmɔden.",
+    skip: "Kɔ so a wonnyɛ foforɔ",
+    version: "App no version",
+    latest: "Wowɔ version a ɛtwa toɔ",
+  },
   salary: {
     title: "Akatua",
     add: "Kyerɛw akatua",
@@ -241,6 +255,8 @@ export const ak: Messages = {
     openMap: "Bue wɔ map so",
   },
   notify: {
+    updateTitle: "Nsesaeɛ foforɔ",
+    updateBody: "Bue app no na mia «Yɛ foforɔ seesei»",
     subscriptionTitle: "Wɔabue wo abɔnten tua",
     subscriptionBody: "Wo abɔnten tua reyɛ adwuma kosi {date}",
     screenTitle: "Screen kyɛ abisadeɛ",

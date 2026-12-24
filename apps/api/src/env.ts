@@ -32,6 +32,8 @@ const envSchema = z.object({
   FILES_SIGNING_KEY: z.string().min(32).optional(),
   /** Optional Expo access token, required only if "enhanced push security" is on in Expo. */
   EXPO_ACCESS_TOKEN: z.string().optional(),
+  /** Lets scripts/release.mjs publish app builds and notify every phone (openssl rand -hex 32). */
+  RELEASE_TOKEN: unsetIfEmpty(z.string().min(32).optional()),
   /** Resend API key for password-reset and verification codes. Without it codes are only logged (dev). */
   RESEND_API_KEY: z.string().optional(),
   /** Sender for auth emails, on a domain verified in Resend, e.g. "Kafeel <no-reply@mail.example.com>". */
