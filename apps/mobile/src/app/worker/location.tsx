@@ -6,7 +6,7 @@ import { Loading } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useQuery } from "../../lib/use-query";
 
-/** The consent screen again, for a worker who said "not now" or stopped sharing earlier. */
+/** The consent screen again, for a worker who said "not now". */
 export default function WorkerLocation() {
   const consent = useQuery(() => api("/v1/consent/location", consentResponseSchema));
   const c = consent.status === "ok" ? consent.data : null;

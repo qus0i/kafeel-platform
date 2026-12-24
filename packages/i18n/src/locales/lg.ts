@@ -234,21 +234,18 @@ export const lg: Messages = {
       "Kafeel ekung'aanya ekifo kyo mu kyama, ne bwe kiba nti app eggaddwa oba tekozesebwa, okukiraga mukama wo omulundi gumu buli ssaawa 4.",
     consentTitle: "Okugabana w'oli",
     consentBody:
-      "Mukama wo ({sponsor}) ayagala okumanya w'oli omulundi gumu buli ssaawa 4. Mukama wo yekka y'alaba ekifo ekisembayo ekiwandiikiddwa n'essaawa yaakyo; tewali muntu mulala akiraba. Ebikwata ku kino bisangulwa oluvannyuma lw'ennaku 30. Osobola okuyimiriza okugabana ekifo kyo essaawa yonna mu Nteekateeka. Tewali kintu kyonna ku ssirini yo ekikwatibwa, era okugabana ssirini kutandika nga onyiga «Nzikiriza» ku buli kusaba kwokka, era osobola okukukomya essaawa yonna.",
+      "Mukama wo ({sponsor}) ayagala okumanya w'oli omulundi gumu buli ssaawa 4. Mukama wo yekka y'alaba ekifo ekisembayo ekiwandiikiddwa n'essaawa yaakyo; tewali muntu mulala akiraba. Ebikwata ku kino bisangulwa oluvannyuma lw'ennaku 30. Osobola okuyimiriza okugabana ekifo kyo essaawa yonna ng'onyiga «Kutula enkolagana» mu app; kino kikomya buli kimu wakati wo ne mukama wo. Tewali kintu kyonna ku ssirini yo ekikwatibwa, era okugabana ssirini kutandika nga onyiga «Nzikiriza» ku buli kusaba kwokka, era osobola okukukomya essaawa yonna.",
     agree: "Nzikiriza",
     notNow: "Si kati",
     sharing: "Ekifo kyo kigabanibwa ne {sponsor} omulundi gumu buli ssaawa 4",
     notSharing: "Ekifo kyo tekigabanibwa ne mukama wo",
     start: "Gabana ekifo kyange",
-    stop: "Yimiriza okugabana ekifo",
-    stopConfirm:
-      "Mukama wo ajja kulekera awo okulaba ekifo kyo, era ekifo ekisembayo ekyaterekebwa kisangulwa. Osobola okuddamu okugabana bw'oyagala.",
     permissionNeeded:
       "Okugabana buli ssaawa 4 okukola, kkiriza app okutuuka ku kifo kyo «buli kiseera» mu nteekateeka z'essimu.",
     openSettings: "Ggulawo enteekateeka",
     notificationTitle: "Okugabana ekifo kukola",
     notificationBody:
-      "Mukama wo alaba ekifo kyo omulundi gumu buli ssaawa 4. Osobola okukuyimiriza mu Nteekateeka.",
+      "Mukama wo alaba ekifo kyo omulundi gumu buli ssaawa 4. Okukuyimiriza, nyiga «Kutula enkolagana» mu app.",
     title: "Ekifo",
     lastUpdate: "Ekyasembyeyo: {date}",
     noneYet: "Tewannaba kutuuka kifo",

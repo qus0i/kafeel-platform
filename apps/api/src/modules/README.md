@@ -31,8 +31,10 @@ Location rules (contract 12.4 to 12.6, annex A-8 and C):
 - Consent rows are append-only. Withdrawal deletes that link's points in the
   same transaction; a sponsor sees nothing unless consent is granted now.
 - The worker app asks once per link, full screen. "Not now" is respected; she can
-  start, and stop, sharing in Settings at any time. The consent text, the sharing
-  notification and the privacy page point her there (contract 12.4 c).
+  start later in Settings. The app has no separate stop control: ending the link
+  stops sharing and deletes the points, and the consent text, the sharing
+  notification and the privacy page say exactly that (decision 0005). The
+  withdrawal route stays in the API.
 - Ending a link deletes its points (`onLinkEnded` in `links/events.ts`). Points
   older than 30 days go in the daily `location.purge` job (03:15 Amman).
 - Writes for a link lock the link row first, so reports, withdrawal and ending

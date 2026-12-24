@@ -232,21 +232,18 @@ export const ak: Messages = {
       "Kafeel boaboa baabi a wowɔ ano wɔ akyi, sɛ app no to mu anaa wonnim di dwuma mpo a, na ɛkyerɛ wo wura no pɛn biako nnɔnhwerew 4 biara mu.",
     consentTitle: "Baabi a wowɔ a wobɛkyɛ",
     consentBody:
-      "W'adwumawura ({sponsor}) pɛ sɛ ohu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. W'adwumawura nkutoo na ohu baabi a wɔkyerɛw too akyiri ne ne bere; obiara foforo nhu. Yɛpopa saa nsɛm yi nnafua 30 akyi. Wubetumi agyae baabi a wowɔ kyɛ bere biara wɔ Nhyehyɛe mu. Yɛnkyere biribiara a ɛwɔ wo skrin so, na skrin kyɛ hyɛ ase bere a wopia «Mepene so» wɔ abisade biara so nkutoo, na wubetumi agyae bere biara.",
+      "W'adwumawura ({sponsor}) pɛ sɛ ohu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. W'adwumawura nkutoo na ohu baabi a wɔkyerɛw too akyiri ne ne bere; obiara foforo nhu. Yɛpopa saa nsɛm yi nnafua 30 akyi. Wubetumi agyae baabi a wowɔ kyɛ bere biara denam «Twa abusuabɔ no mu» a wubemia wɔ app no mu so; eyi gyae biribiara a ɛda wo ne w'adwumawura ntam. Yɛnkyere biribiara a ɛwɔ wo skrin so, na skrin kyɛ hyɛ ase bere a wopia «Mepene so» wɔ abisade biara so nkutoo, na wubetumi agyae bere biara.",
     agree: "Mepene so",
     notNow: "Ɛnnyɛ mprempren",
     sharing: "Wode baabi a wowɔ kyɛ {sponsor} prɛko pɛ nnɔnhwerew 4 biara mu",
     notSharing: "Womfa baabi a wowɔ nkyɛ w'adwumawura",
     start: "Kyɛ baabi a mewɔ",
-    stop: "Gyae baabi a wowɔ kyɛ",
-    stopConfirm:
-      "W'adwumawura rentumi nhu baabi a wowɔ bio, na yɛbɛpopa baabi a wɔkoraa so akyiri no. Wubetumi asan akyɛ bere biara a wopɛ.",
     permissionNeeded:
       "Na nnɔnhwerew 4 biara kyɛ ayɛ adwuma no, ma app no kwan ma onhu baabi a wowɔ «bere nyinaa» wɔ fon nhyehyɛe mu.",
     openSettings: "Bue nhyehyɛe",
     notificationTitle: "Baabi a wowɔ kyɛ redi dwuma",
     notificationBody:
-      "W'adwumawura hu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. Wubetumi agyae wɔ Nhyehyɛe mu.",
+      "W'adwumawura hu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. Sɛ wopɛ sɛ wugyae a, mia «Twa abusuabɔ no mu» wɔ app no mu.",
     title: "Baabi a ɔwɔ",
     lastUpdate: "Nsakrae a etwa to: {date}",
     noneYet: "Baabi biara mmae mprempren",
