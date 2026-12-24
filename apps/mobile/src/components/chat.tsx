@@ -26,6 +26,7 @@ import { useSession } from "../lib/auth";
 import { confirmDestructive, showMessage } from "../lib/dialog";
 import { formatDateTime, rtl, t } from "../lib/i18n";
 import { listen } from "../lib/realtime";
+import { useHoldUpdates } from "../lib/updates";
 import { Icon } from "./icon";
 import { Button, ErrorView, Loading, Muted, Screen } from "./ui";
 
@@ -44,6 +45,7 @@ export function Chat({ path }: { path: string }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  useHoldUpdates(sending || text.trim() !== "");
   const linkId = useRef<string | null>(null);
   const messagesRef = useRef(messages);
   messagesRef.current = messages;

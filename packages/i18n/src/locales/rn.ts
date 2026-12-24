@@ -194,6 +194,20 @@ export const rn: Messages = {
     deleteKeepsSubscription:
       "Gufuta konte ntibihagarika ukwiyandikisha kwawe kuri {store}; birabandanya kwisubiramwo. Banza ubihagarike mu kwiyandikisha kwawe kuri {store}.",
   },
+  update: {
+    title: "Hindura app kugira ubandanye",
+    contentBody:
+      "Hari ivyahinduwe bishasha. Fyonda «Hindura ubu»; inyuma y'amasegonda make app izokwiyugurura ubwayo. Konti yawe n'amakuru yawe ntibihinduka.",
+    buildBody:
+      "Hari verisiyo nshasha ya app. Fyonda «Hindura ubu» kugira uyimanure; niyamara kumanuka, wugurure iyo dosiye wemeze. Ntufute app; konti yawe n'amakuru yawe bizogumaho.",
+    storeBody:
+      "Hari verisiyo nshasha kuri {store}. Fyonda «Hindura ubu», uhindurire app aho. Konti yawe n'amakuru yawe ntibihinduka.",
+    now: "Hindura ubu",
+    failed: "Ntitwashoboye kumanura ivyahinduwe. Raba internet yawe usubire ugerageze.",
+    skip: "Bandanya utahinduye",
+    version: "Verisiyo ya app",
+    latest: "Urafise verisiyo ya nyuma",
+  },
   salary: {
     title: "Imishahara",
     add: "Andika umushahara",
@@ -244,6 +258,8 @@ export const rn: Messages = {
     openMap: "Fungura ku ikarata",
   },
   notify: {
+    updateTitle: "Hari ivyahinduwe bishasha",
+    updateBody: "Ugurura app ufyonde «Hindura ubu»",
     subscriptionTitle: "Ifatabuguzi ryawe ryatanguye",
     subscriptionBody: "Ifatabuguzi ryawe rirakora gushika {date}",
     screenTitle: "Ugusaba gusangira isura",

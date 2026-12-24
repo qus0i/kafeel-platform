@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { formatMinor, storePurchaseSchema } from "@kafeel/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -9,6 +8,7 @@ import { payments } from "../../db/schema";
 import { parseJson, parseWith } from "../../lib/http";
 import { InvalidWebhook, type PaymentGateway, sandboxSignatureValid } from "../../lib/payments";
 import { rateLimit } from "../../lib/rate-limit";
+import { secretMatches } from "../../lib/secret";
 import { InvalidStorePurchase, type StoreBilling } from "../../lib/stores";
 import type { Auth } from "../auth/auth";
 import { type AuthVariables, requireUser } from "../auth/middleware";
@@ -170,12 +170,6 @@ export function billingRoutes(
       });
   }
   return app;
-}
-
-function secretMatches(got: string, want: string) {
-  const a = Buffer.from(got);
-  const b = Buffer.from(want);
-  return want.length > 0 && a.length === b.length && timingSafeEqual(a, b);
 }
 
 function page(title: string, body: unknown) {

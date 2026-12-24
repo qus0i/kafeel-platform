@@ -53,6 +53,7 @@ const stores = {
         })
       : null,
 };
+const push = { accessToken: env.EXPO_ACCESS_TOKEN };
 const app = createApp(env, {
   db,
   auth,
@@ -62,9 +63,10 @@ const app = createApp(env, {
   billing,
   appleRevoke,
   stores,
+  releases: env.RELEASE_TOKEN ? { token: env.RELEASE_TOKEN, push } : null,
 });
 watchLinkEnds(screen);
-if (env.NODE_ENV !== "test") startNotifications(db, { accessToken: env.EXPO_ACCESS_TOKEN });
+if (env.NODE_ENV !== "test") startNotifications(db, push);
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`[api] listening on :${info.port} (${env.NODE_ENV})`);

@@ -11,6 +11,7 @@ import { stopSharingOnPhone } from "../lib/location-sharing";
 import { unregisterPush } from "../lib/push";
 import { stopScreenShare } from "../lib/screen-share";
 import { appleCodeForDeletion } from "../lib/social-sign-in";
+import { checkForUpdates, versionLabel } from "../lib/updates";
 import { Icon } from "./icon";
 import { openLegal } from "./legal-links";
 import { Avatar, Button, Card, Heading, ListGroup, ListItem, Screen } from "./ui";
@@ -34,6 +35,15 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
     await stopScreenShare().catch(() => undefined);
     await unregisterPush().catch(() => undefined);
     await authClient.signOut();
+  }
+
+  // Something waiting: the update page opens by itself (UpdateGate).
+  async function lookForUpdate() {
+    try {
+      if (!(await checkForUpdates({ force: true }))) showMessage(t.update.latest);
+    } catch {
+      showMessage(t.common.offline);
+    }
   }
 
   // Store rule (Apple 5.1.1(v), Google Play): users can delete their account in the app.
@@ -113,6 +123,14 @@ export function SettingsScreen({ children }: { children?: ReactNode } = {}) {
           <ListItem icon="doc" title={t.settings.terms} onPress={() => openLegal("terms")} />
         </ListGroup>
       )}
+      <ListGroup>
+        <ListItem
+          icon="info"
+          title={t.update.version}
+          subtitle={versionLabel}
+          onPress={() => void lookForUpdate()}
+        />
+      </ListGroup>
       <Button
         icon="logout"
         label={t.auth.signOut}

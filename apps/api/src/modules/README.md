@@ -17,6 +17,7 @@ through exported functions.
 | chat     | Messages, translation (Azure + Google), translation cache                     | 4     |
 | screen   | Screen-share session lifecycle and LiveKit tokens                             | 4     |
 | billing  | Plans, checkout, gateway webhook; App Store / Play subscriptions (`store.ts`) | 5     |
+| releases | Newest build per app, "there is an update" push, `/download/<app>`            | 6     |
 | jobs     | Scheduled work on pg-boss                                                     | all   |
 
 Done so far: `auth`, `links`, `admin` (see `docs/decisions/0002-accounts-roles-links.md`),
@@ -129,3 +130,13 @@ Billing rules (annex A-7, contract 8.3):
   ends open screen sessions whose sponsor's paid time ran out. Workers are never locked by their sponsor's
   billing. The app sends a 402 back to the sponsor home, which then shows only
   the subscription card.
+
+App update rules (`docs/decisions/0006-app-updates.md`):
+
+- `GET /v1/releases/latest` and `GET /download/:app` are public: the apps ask
+  before sign-in. They return a version number and a link, nothing else.
+- Publishing, withdrawing and announcing need `RELEASE_TOKEN` as a bearer token
+  and answer 503 without it. It is for `apps/mobile/scripts/release.mjs`, never
+  for the apps.
+- Only builds are registered here. Over-the-air content is EAS Update's; the API
+  only sends the notification.

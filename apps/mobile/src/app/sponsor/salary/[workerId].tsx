@@ -13,6 +13,7 @@ import { api } from "../../../lib/api";
 import { showMessage } from "../../../lib/dialog";
 import { formatMonth, t } from "../../../lib/i18n";
 import { uploadReceipt } from "../../../lib/receipt-upload";
+import { useHoldUpdates } from "../../../lib/updates";
 
 function isoDay(d: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -39,6 +40,7 @@ export default function NewSalary() {
   const [photo, setPhoto] = useState<{ uri: string; width: number; key?: string } | null>(null);
   const [error, setError] = useState<{ amount?: string; date?: string }>({});
   const [busy, setBusy] = useState(false);
+  useHoldUpdates(busy || amount !== "" || photo !== null);
 
   async function pick(camera: boolean) {
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.8 };

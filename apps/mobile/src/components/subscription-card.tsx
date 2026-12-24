@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import { showMessage } from "../lib/dialog";
 import { format, formatDate, t } from "../lib/i18n";
 import { useStoreSubscription } from "../lib/store-billing";
+import { useHoldUpdates } from "../lib/updates";
 import { storeBuild } from "../lib/variant";
 import { Icon } from "./icon";
 import { openLegal } from "./legal-links";
@@ -28,6 +29,7 @@ export function SubscriptionCard({
   // In the store apps the subscription is bought through Apple / Google
   // (decision 0005); the web gateway button is only for test builds.
   const store = useStoreSubscription(s, onChanged);
+  useHoldUpdates(busy || store.busy);
 
   async function pay() {
     setBusy(true);

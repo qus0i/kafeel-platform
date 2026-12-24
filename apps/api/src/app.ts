@@ -20,6 +20,7 @@ import { consentRoutes } from "./modules/consent/routes";
 import { linksRoutes } from "./modules/links/routes";
 import { locationRoutes } from "./modules/location/routes";
 import { notifyRoutes } from "./modules/notify/routes";
+import { downloadRoutes, type ReleasesConfig, releasesRoutes } from "./modules/releases/routes";
 import { salaryRoutes } from "./modules/salary/routes";
 import { screenRoutes } from "./modules/screen/routes";
 import { healthRoutes } from "./routes/health";
@@ -40,6 +41,8 @@ export type AppServices = {
   stores?: StoreBilling | null;
   /** Revokes Sign in with Apple tokens on account deletion; null skips it. */
   appleRevoke?: AppleRevoker | null;
+  /** Publishing app updates; null still answers what the newest build is. */
+  releases?: ReleasesConfig | null;
 };
 
 export function createApp(
@@ -67,6 +70,8 @@ export function createApp(
     app.route("/v1/consent", consentRoutes(db, auth));
     app.route("/v1/location", locationRoutes(db, auth));
     app.route("/v1/notify", notifyRoutes(db, auth));
+    app.route("/v1/releases", releasesRoutes(db, services.releases ?? null));
+    app.route("/download", downloadRoutes(db));
     app.route("/v1/salary", salaryRoutes(db, auth, services.files ?? null));
     app.route("/v1/chat", chatRoutes(db, auth, services.translator ?? null));
     app.route("/v1/screen", screenRoutes(db, auth, services.screen ?? null));

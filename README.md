@@ -13,7 +13,7 @@ packages/
   shared/        Zod schemas, types and constants used by app and API
   i18n/          UI text per language (Arabic is the reference)
   ui/            Colours, spacing and shared UI pieces
-docs/            Decision records
+docs/            Decision records, test builds, sending updates
 ```
 
 Server setup (Docker Compose, Caddy, LiveKit, backups) is in the separate
@@ -83,6 +83,10 @@ Push notifications need the Expo project id (`EAS_PROJECT_IDS` in
 file environment variable `GOOGLE_SERVICES_JSON` (never commit it) and the FCM
 service-account key with `eas credentials`. Without them the apps run normally and simply do not
 register for pushes.
+
+People who already have the apps get changes over the air, or are asked for a new
+build when the native part changed: `docs/app-updates.md`. When `pnpm test` says
+"The native part changed", that guide explains what to do.
 
 Salary receipts go through the files Worker. To try them locally, run it next
 to the API with a shared key:

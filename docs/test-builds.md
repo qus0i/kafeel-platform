@@ -47,7 +47,12 @@ APP_VARIANT=worker  npx eas-cli build -p android --profile worker-preview  --non
 ```
 
 Each build page on expo.dev has an install link and QR code. On the phone,
-allow "install unknown apps" for the browser once.
+allow "install unknown apps" for the browser once. Those links expire; for people
+outside the team publish the APK as `docs/app-updates.md` describes and give
+them `https://<api>/download/<app>`.
+
+Most changes do not need a new build: send them over the air
+(`docs/app-updates.md`).
 
 Push notifications additionally need the Firebase `google-services.json` (see
 README); without it everything else works.

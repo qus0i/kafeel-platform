@@ -8,6 +8,8 @@
     "start:sponsor": "cross-env APP_VARIANT=sponsor expo start --clear",
     "start:worker": "cross-env APP_VARIANT=worker expo start --clear",
     "typecheck": "tsc --noEmit",
+    "test": "node scripts/native-version.mjs",
+    "release": "node scripts/release.mjs",
     "doctor": "expo-doctor",
     "web": "expo start --web"
   },
@@ -41,6 +43,7 @@
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "expo-task-manager": "~58.0.15",
+    "expo-updates": "~58.0.25",
     "expo-web-browser": "~58.1.0",
     "livekit-client": "^2.26.3",
     "react": "19.3.0",

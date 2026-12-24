@@ -113,6 +113,47 @@ describe("files-worker", () => {
     expect(big.status).toBe(413);
   });
 
+  it("serves APKs to anyone, whole or in ranges, and never anything else", async () => {
+    const size = 1000;
+    const apks = {
+      async get(k: string, opts: { range?: Headers }) {
+        if (k !== "apk/worker/2.apk") return null;
+        const r = opts.range?.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
+        const range = !r
+          ? undefined
+          : r[1]
+            ? { offset: Number(r[1]), length: r[2] ? Number(r[2]) - Number(r[1]) + 1 : undefined }
+            : { suffix: Number(r[2]) };
+        return { body: "apk", size, httpEtag: '"e"', range };
+      },
+    };
+    const get = (path: string, range?: string) =>
+      app.request(path, { headers: range ? { range } : {} }, {
+        ...env,
+        FILES: apks,
+      } as unknown as Bindings);
+
+    const whole = await get("/apk/worker/2.apk");
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get("content-type")).toBe("application/vnd.android.package-archive");
+    expect(whole.headers.get("content-length")).toBe("1000");
+    for (const [asked, sent] of [
+      ["bytes=0-99", "bytes 0-99/1000"],
+      ["bytes=400-", "bytes 400-999/1000"],
+      ["bytes=-10", "bytes 990-999/1000"],
+      ["bytes=990-2000", "bytes 990-999/1000"],
+    ]) {
+      const part = await get("/apk/worker/2.apk", asked);
+      expect(part.status, asked).toBe(206);
+      expect(part.headers.get("content-range")).toBe(sent);
+    }
+    expect((await get("/apk/worker/2.apk", "bytes=1000-")).status).toBe(416);
+    expect((await get("/apk/worker/3.apk")).status).toBe(404);
+    expect((await get("/apk/receipts/1.apk")).status).toBe(404);
+    // Receipts stay behind signed URLs.
+    expect((await get(`/apk/../files/${key}`)).status).toBe(403);
+  });
+
   it("everything else is 404", async () => {
     const res = await app.request("/files/../../etc/passwd", {}, env);
     expect(res.status).toBe(404);

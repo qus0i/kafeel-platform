@@ -14,6 +14,7 @@ import { ApiError, api, apiVoid } from "../../../lib/api";
 import { format, t } from "../../../lib/i18n";
 import { ensureLiveKit } from "../../../lib/livekit";
 import { listen } from "../../../lib/realtime";
+import { useHoldUpdates } from "../../../lib/updates";
 
 /**
  * Sponsor asks to see the worker's screen and watches it once she accepts.
@@ -30,6 +31,7 @@ export default function SponsorScreenShare() {
   const [track, setTrack] = useState<VideoTrack | null>(null);
   const sessionRef = useRef<ScreenSession | null>(null);
   sessionRef.current = session;
+  useHoldUpdates(session?.status === "requested" || session?.status === "active");
 
   // Ask once, then follow the session over the socket (and by polling as a fallback).
   useEffect(() => {

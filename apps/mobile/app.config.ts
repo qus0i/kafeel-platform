@@ -1,5 +1,6 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 import { AndroidConfig, type ConfigPlugin, withAndroidManifest } from "expo/config-plugins";
+import { nativeVersion } from "./native-version.json";
 
 /**
  * One codebase, two apps. Admins sign in through the sponsor app. APP_VARIANT is set at build time (eas.json) or
@@ -126,6 +127,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: `kafeel-${variant}`,
     scheme: v.scheme,
     version: "0.1.0",
+    // Over-the-air updates (EAS Update, decision 0006). An update only reaches
+    // builds with the same runtime version, so it counts up with every change
+    // to the native part; CI checks that (scripts/native-version.mjs).
+    runtimeVersion: String(nativeVersion),
+    ...(projectId ? { updates: { url: `https://u.expo.dev/${projectId}` } } : {}),
     orientation: "portrait",
     icon: "./assets/icon.png",
     userInterfaceStyle: "light",

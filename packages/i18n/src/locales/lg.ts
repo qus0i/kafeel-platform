@@ -193,6 +193,20 @@ export const lg: Messages = {
     deleteKeepsSubscription:
       "Okusazaamu akawunti tekusazaamu kwewandiisa kwo okwa {store}; kugenda mu maaso nga kuzzibwa buggya. Sooka okukusazaamu mu kwewandiisa kwo okwa {store}.",
   },
+  update: {
+    title: "Zza app obuggya okweyongera mu maaso",
+    contentBody:
+      "Waliwo ebipya. Nyiga «Zza obuggya kati»; oluvannyuma lw'obutikitiki butono app ejja kweggulawo yokka. Akawunti yo n'ebikukwatako tebikyuka.",
+    buildBody:
+      "Waliwo app empya. Nyiga «Zza obuggya kati» okugiwanula; bw'emala okuwanulwa, ggulawo fayiro okakase okuzza obuggya. Tosazaamu app; akawunti yo n'ebikukwatako bijja kusigalawo.",
+    storeBody:
+      "Waliwo app empya ku {store}. Nyiga «Zza obuggya kati» ogizze obuggya okuva eyo. Akawunti yo n'ebikukwatako tebikyuka.",
+    now: "Zza obuggya kati",
+    failed: "Tetusobodde kuwanula bipya. Kebera yintaneeti yo oddemu ogezeeko.",
+    skip: "Weyongere nga tozzizza buggya",
+    version: "Enkyusa ya app",
+    latest: "Olina enkyusa esembyeyo",
+  },
   salary: {
     title: "Emisaala",
     add: "Wandiika omusaala",
@@ -243,6 +257,8 @@ export const lg: Messages = {
     openMap: "Ggulawo ku maapu",
   },
   notify: {
+    updateTitle: "Waliwo ebipya",
+    updateBody: "Ggulawo app onyige «Zza obuggya kati»",
     subscriptionTitle: "Okwewandiisa kwo kutandise",
     subscriptionBody: "Okwewandiisa kwo kukola okutuuka {date}",
     screenTitle: "Okusaba okugabana sikirini",
