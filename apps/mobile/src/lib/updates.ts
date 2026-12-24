@@ -81,12 +81,18 @@ let lastCheck = 0;
  * rejects when nothing was found but a check failed.
  */
 export async function checkForUpdates({ start = false, force = false } = {}): Promise<boolean> {
-  if (!force && Date.now() - lastCheck < MIN_INTERVAL_MS) return requiredBuild !== null;
+  // While a build is asked for, always look: it may have been withdrawn.
+  if (!force && !requiredBuild && Date.now() - lastCheck < MIN_INTERVAL_MS) return false;
   lastCheck = Date.now();
   const [build, content] = await Promise.allSettled([
     checkBuild(),
     canUpdateContent && !start ? Updates.checkForUpdateAsync() : null,
   ]);
+  // Offline since the build was asked for: she cannot download it now either.
+  if (build.status === "rejected" && requiredBuild) {
+    requiredBuild = null;
+    changed();
+  }
   const found = content.status === "fulfilled" ? content.value : null;
   if (requiredBuild || found?.isAvailable || found?.isRollBackToEmbedded) return true;
   for (const check of [build, content]) {

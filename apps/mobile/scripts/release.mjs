@@ -74,7 +74,7 @@ function eas(app, args, stdio = "inherit") {
  * built into them, so the update and the notification cannot go to two places.
  */
 function apiUrl(app) {
-  const list = eas(app, ["env:list", "--environment", channel, "--non-interactive"], "pipe");
+  const list = eas(app, ["env:list", "--environment", channel], "pipe");
   const url = list.match(/EXPO_PUBLIC_API_URL=(https:\/\/\S+)/)?.[1];
   // Without it the update would point every phone at localhost.
   if (!url) fail(`EXPO_PUBLIC_API_URL is not an https address in EAS "${channel}" for ${app}`);
