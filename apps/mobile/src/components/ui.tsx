@@ -1,7 +1,9 @@
 import { colors, fonts, radius, shadow, spacing, type } from "@kafeel/ui";
-import { type ReactNode, useState } from "react";
+import { HeaderHeightContext } from "expo-router/react-navigation";
+import { type ReactNode, use, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +19,20 @@ import { Logo } from "./logo";
 
 // `direction` flips layout but not text alignment, so align text to the start explicitly.
 export const start = rtl ? "right" : "left";
+
+/**
+ * Keeps its content above the keyboard. Needed on Android too: apps there draw
+ * edge to edge, so the system no longer shrinks the window for the keyboard.
+ */
+export function AboveKeyboard({ children }: { children: ReactNode }) {
+  // Where the content starts on the screen: 0 without a navigation header.
+  const top = use(HeaderHeightContext) ?? 0;
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={top}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
 
 /** Page wrapper: safe area, padding and the reading direction of the current language. */
 export function Screen({
@@ -45,7 +61,7 @@ export function Screen({
       style={[styles.screen, { direction: rtl ? "rtl" : "ltr" }]}
       edges={top ? ["top", "bottom", "left", "right"] : ["bottom", "left", "right"]}
     >
-      {body}
+      <AboveKeyboard>{body}</AboveKeyboard>
     </SafeAreaView>
   );
 }

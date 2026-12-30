@@ -12,8 +12,6 @@ import {
   ActivityIndicator,
   AppState,
   FlatList,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -29,7 +27,7 @@ import { listen } from "../lib/realtime";
 import { useSpeech } from "../lib/speech";
 import { useHoldUpdates } from "../lib/updates";
 import { Icon } from "./icon";
-import { Button, ErrorView, Loading, Muted, Screen } from "./ui";
+import { AboveKeyboard, Button, ErrorView, Loading, Muted, Screen } from "./ui";
 
 /**
  * Sponsor-worker chat (annex A-6): text only. The reader sees a message from
@@ -197,11 +195,7 @@ export function Chat({ path }: { path: string }) {
       style={[styles.screen, { direction: rtl ? "rtl" : "ltr" }]}
       edges={["bottom", "left", "right"]}
     >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={90}
-      >
+      <AboveKeyboard>
         <FlatList
           inverted
           data={messages}
@@ -246,7 +240,7 @@ export function Chat({ path }: { path: string }) {
             )}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </AboveKeyboard>
     </SafeAreaView>
   );
 }
