@@ -227,7 +227,7 @@ export const lg: Messages = {
       "Kafeel ekung'aanya ekifo kyo mu kyama, ne bwe kiba nti app eggaddwa oba tekozesebwa, okukiraga mukama wo omulundi gumu buli ssaawa 4.",
     consentTitle: "Okugabana w'oli",
     consentBody:
-      "Mukama wo ({sponsor}) ayagala okumanya w'oli omulundi gumu buli ssaawa 4. Mukama wo yekka y'alaba ekifo ekisembayo ekiwandiikiddwa n'essaawa yaakyo; tewali muntu mulala akiraba. Ebikwata ku kino bisangulwa oluvannyuma lw'ennaku 30. Essimu eno ya mukama wo oba ya ofiisi; si ssimu yo ya buntu. Osobola okuyimiriza okugabana ekifo kyo essaawa yonna mu nteekateeka z'essimu, ng'oggyako olukusa lw'ekifo olwa app eno. Tewali kintu kyonna ku ssirini yo ekikwatibwa, era okugabana ssirini kutandika nga onyiga «Nzikiriza» ku buli kusaba kwokka, era osobola okukukomya essaawa yonna.",
+      "Essimu eno ya mukama wo ({sponsor}) oba ya ofiisi; ssimu ya mulimu ey'omunda, si ssimu yo ya buntu. Olwokuba essimu eno ya mukama wo, ekifo gy'eri kigabanibwa gy'ali omulundi gumu buli ssaawa 4. Mukama wo yekka y'alaba ekifo ekisembayo ekiwandiikiddwa n'essaawa yaakyo; tewali muntu mulala akiraba; ebikwata ku kino bisangulwa oluvannyuma lw'ennaku 30. Osobola okuyimiriza okugabana ekifo essaawa yonna mu nteekateeka z'essimu ng'oggyako olukusa lw'ekifo olwa app eno («Toganya» londa). Tosaana kukuuma bikwata ku buntu byonna ku ssimu eno; ssimu ya mulimu, era tetuvunaanyizibwa ku bikwata ku buntu byonna by'okuuma ku yo. Tewali kintu kyonna ku ssirini yo ekikwatibwa, era okugabana ssirini kutandika nga onyiga «Nzikiriza» ku buli kusaba kwokka, era osobola okukukomya essaawa yonna.",
     agree: "Nzikiriza",
     notNow: "Si kati",
     sharing: "Ekifo kyo kigabanibwa ne {sponsor} omulundi gumu buli ssaawa 4",

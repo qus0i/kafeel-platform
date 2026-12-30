@@ -221,7 +221,7 @@ export const en: Messages = {
       "Kafeel collects your location in the background, even when the app is closed or not in use, to show it to your sponsor once every 4 hours.",
     consentTitle: "Sharing your location",
     consentBody:
-      'Your sponsor ({sponsor}) asks to know your location once every 4 hours. Only your sponsor sees the last recorded location and its time; no one else sees it. This data is deleted after 30 days. This phone belongs to your sponsor or the office; it is not your personal phone. You can stop sharing your location at any time in the phone settings: turn off the location permission for this app (choose «Don\'t allow»). Nothing from your screen is recorded, and screen sharing starts only if you press "Agree" on each request, and you can end it at any moment.',
+      "This phone belongs to your sponsor ({sponsor}) or the office; it is an internal work phone, not your personal phone. Because the phone belongs to the sponsor, its location is shared with them once every 4 hours. Your sponsor sees only the last recorded location and its time, and no one else sees it; this data is deleted after 30 days. You can stop sharing the location at any time in the phone settings by turning off the location permission for this app (choose «Don't allow»). Please do not keep any personal data on this phone; it is a work phone, and we take no responsibility for any personal data you keep on it. Nothing from your screen is recorded, and screen sharing starts only if you press «Agree» on each request, and you can end it at any time.",
     agree: "Agree",
     notNow: "Not now",
     sharing: "Your location is shared with {sponsor} once every 4 hours",

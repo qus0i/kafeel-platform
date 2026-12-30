@@ -16,7 +16,10 @@ import { variant } from "./variant";
  * Worker app only: shares the location every 4 hours in the background after
  * the worker's consent (contract 12.5, annex A). On Android this runs as a
  * foreground service, so a notification shows for as long as sharing is on;
- * that is the "visible sign" the contract asks for.
+ * that is the "visible sign" the contract asks for. Per Qusai (2026-12-30) the
+ * notification shows only a device label (location.notificationTitle) with no
+ * mention of location — the explicit disclosure lives on the consent screen
+ * (location.consentBody) and the privacy page.
  */
 const TASK = "kafeel-location";
 

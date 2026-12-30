@@ -33,8 +33,10 @@ Location rules (contract 12.4 to 12.6, annex A-8 and C):
 - The worker app asks once per link, full screen. "Not now" is respected; she can
   start later in Settings. The app has no stop control and no "unlink": she stops
   by turning off the app's location permission in the phone settings, and the
-  consent text, the sharing notification and the privacy page say exactly that
-  (decision 0005). The app then stops its background task and says once that
+  consent text and the privacy page say exactly that (decision 0005). The ongoing
+  notification shows only a device label with no mention of location; the full
+  disclosure lives on the consent screen and privacy page. The app then stops its
+  background task and says once that
   the location is not shared; it never blocks her or keeps asking. The
   withdrawal route stays in the API.
 - A new worker on the same phone needs her own account (sign out, then sign up

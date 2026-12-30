@@ -228,7 +228,7 @@ export const rn: Messages = {
       "Kafeel irakusanya aho uri inyuma, naho porogaramu yugawe canke idakoreshwa, kugira ibimenyeshe umukoresha wawe rimwe mu masaha 4.",
     consentTitle: "Gusangiza aho uri",
     consentBody:
-      "Umukoresha wawe ({sponsor}) asaba kumenya aho uri rimwe mu masaha 4. Umukoresha wawe wenyene ni we abona ahantu ha nyuma handitswe n'isaha yaho; nta wundi muntu ahabona. Aya makuru afutwa haciye iminsi 30. Iyi terefone ni iy'umukoresha wawe canke iy'ibiro; si terefone yawe bwite. Urashobora guhagarika gusangiza aho uri igihe cose mu magenamiterere ya terefone, ukuyeho uruhusha rw'aho uri kuri iyi porogarama. Nta na kimwe co kuri ekarani yawe gifatwa, kandi gusangiza ekarani bitangura gusa iyo ufyonze «Ndemeye» kuri buri saba, kandi urashobora kubihagarika igihe cose.",
+      "Iyi terefone ni iy'umukoresha wawe ({sponsor}) canke iy'ibiro; ni terefone y'akazi yo imbere, si terefone yawe bwite. Kubera ko iyi terefone ari iy'umukoresha wawe, aho iri hasangizwa na we rimwe mu masaha 4. Umukoresha wawe wenyene ni we abona ahantu ha nyuma handitswe n'isaha yaho; nta wundi muntu ahabona; aya makuru afutwa haciye iminsi 30. Urashobora guhagarika gusangiza aho uri igihe cose mu magenamiterere ya terefone, ukuyeho uruhusha rw'aho uri kuri iyi porogarama («Ntiwemere» hitamwo). Turagusaba ntukubike amakuru yawe bwite na makeya kuri iyi terefone; ni terefone y'akazi, kandi ntidushobora kuba inshingwabikorwa ku makuru yawe bwite ushira kuri yo. Nta na kimwe co kuri ekarani yawe gifatwa, kandi gusangiza ekarani bitangura gusa iyo ufyonze «Ndemeye» kuri buri saba, kandi urashobora kubihagarika igihe cose.",
     agree: "Ndemeye",
     notNow: "Si ubu",
     sharing: "Aho uri hasangizwa {sponsor} rimwe mu masaha 4",
