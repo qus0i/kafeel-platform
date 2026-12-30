@@ -27,7 +27,7 @@ import { listen } from "../lib/realtime";
 import { useSpeech } from "../lib/speech";
 import { useHoldUpdates } from "../lib/updates";
 import { Icon } from "./icon";
-import { AboveKeyboard, Button, ErrorView, Loading, Muted, Screen } from "./ui";
+import { AboveKeyboard, Button, ErrorView, inputStart, Loading, Muted, Screen } from "./ui";
 
 /**
  * Sponsor-worker chat (annex A-6): text only. The reader sees a message from
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.text,
-    textAlign: rtl ? "right" : "left",
+    textAlign: inputStart,
   },
   send: {
     width: 46,
