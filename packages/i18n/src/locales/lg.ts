@@ -26,6 +26,7 @@ export const lg: Messages = {
     back: "Ddayo",
     cancel: "Sazaamu",
     confirm: "Kakasa",
+    ok: "OK",
   },
   auth: {
     identifier: "Email oba erinnya ly'okukozesa",

@@ -26,6 +26,7 @@ export const rn: Messages = {
     back: "Subira inyuma",
     cancel: "Hagarika",
     confirm: "Emeza",
+    ok: "OK",
   },
   auth: {
     identifier: "Imeyili canke izina ry'ukoresha",

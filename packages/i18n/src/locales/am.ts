@@ -26,6 +26,7 @@ export const am: Messages = {
     back: "ተመለስ",
     cancel: "ሰርዝ",
     confirm: "አረጋግጥ",
+    ok: "OK",
   },
   auth: {
     identifier: "ኢሜይል ወይም የተጠቃሚ ስም",
