@@ -21,6 +21,7 @@ export const en: Messages = {
     back: "Back",
     cancel: "Cancel",
     confirm: "Confirm",
+    ok: "OK",
   },
   auth: {
     identifier: "Email or username",

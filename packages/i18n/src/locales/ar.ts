@@ -19,6 +19,7 @@ export const ar = {
     back: "رجوع",
     cancel: "إلغاء",
     confirm: "تأكيد",
+    ok: "تمام",
   },
   auth: {
     identifier: "الإيميل أو اسم المستخدم",

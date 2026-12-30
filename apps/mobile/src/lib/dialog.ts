@@ -15,5 +15,6 @@ export function confirmDestructive(message: string, onConfirm: () => void) {
 
 export function showMessage(message: string) {
   if (Platform.OS === "web") window.alert(message);
-  else Alert.alert("", message);
+  // Without a button of our own Android writes an English "OK" in every language.
+  else Alert.alert("", message, [{ text: t.common.ok }]);
 }

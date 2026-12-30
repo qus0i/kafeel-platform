@@ -26,6 +26,7 @@ export const ti: Messages = {
     back: "ተመለስ",
     cancel: "ሰርዝ",
     confirm: "ኣረጋግጽ",
+    ok: "OK",
   },
   auth: {
     identifier: "ኢመይል ወይ ስም ተጠቃሚ",

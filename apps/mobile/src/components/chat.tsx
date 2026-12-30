@@ -211,6 +211,8 @@ export function Chat({ path }: { path: string }) {
             />
           )}
           contentContainerStyle={styles.list}
+          // One tap on "listen" is enough while the keyboard is open.
+          keyboardShouldPersistTaps="handled"
           onEndReached={() => void loadOlder()}
           onEndReachedThreshold={0.3}
           // Inverted list: the footer is the top.

@@ -26,6 +26,7 @@ export const ak: Messages = {
     back: "San w'akyi",
     cancel: "Twa mu",
     confirm: "Si so dua",
+    ok: "OK",
   },
   auth: {
     identifier: "Email anaa wo din a wode di dwuma",

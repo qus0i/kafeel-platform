@@ -3,13 +3,13 @@ import {
   screenJoinResponseSchema,
   screenSessionResponseSchema,
 } from "@kafeel/shared";
-import { colors, spacing } from "@kafeel/ui";
+import { colors, fonts, spacing, type } from "@kafeel/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { type RemoteTrack, Room, RoomEvent, Track, type VideoTrack } from "livekit-client";
 import { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { ScreenView } from "../../../components/screen-view";
-import { Button, EmptyState, Loading, Muted, Screen } from "../../../components/ui";
+import { Button, EmptyState, Loading, Screen } from "../../../components/ui";
 import { ApiError, api, apiVoid } from "../../../lib/api";
 import { format, t } from "../../../lib/i18n";
 import { ensureLiveKit } from "../../../lib/livekit";
@@ -167,7 +167,7 @@ export default function SponsorScreenShare() {
           <ScreenView track={track} />
         ) : (
           <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-            <Muted>{t.screen.noVideo}</Muted>
+            <Text style={styles.waiting}>{t.screen.noVideo}</Text>
           </View>
         )}
         <View style={{ padding: spacing.md, backgroundColor: colors.background }}>
@@ -201,3 +201,13 @@ export default function SponsorScreenShare() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  // On the black page behind the video.
+  waiting: {
+    fontFamily: fonts.medium,
+    fontSize: type.body,
+    color: colors.primaryText,
+    textAlign: "center",
+  },
+});

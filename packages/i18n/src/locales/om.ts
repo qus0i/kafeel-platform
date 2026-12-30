@@ -26,6 +26,7 @@ export const om: Messages = {
     back: "Duubatti",
     cancel: "Haqi",
     confirm: "Mirkaneessi",
+    ok: "OK",
   },
   auth: {
     identifier: "Imeelii ykn maqaa fayyadamaa",
