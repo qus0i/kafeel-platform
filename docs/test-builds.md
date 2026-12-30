@@ -51,6 +51,10 @@ allow "install unknown apps" for the browser once. Those links expire; for peopl
 outside the team publish the APK as `docs/app-updates.md` describes and give
 them `https://<api>/download/<app>`.
 
+The worker APK holds only the phone CPU types (ARM), so it cannot be installed
+on an x86 emulator without ARM support; use a phone, a Google emulator image
+with Android 11 or later, or a local build without `withPhoneCpusOnly`.
+
 Most changes do not need a new build: send them over the air
 (`docs/app-updates.md`).
 
