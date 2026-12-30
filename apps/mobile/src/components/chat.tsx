@@ -364,7 +364,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderBottomStartRadius: 6,
   },
-  text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.text },
+  // Android cuts what hangs below the line height: at 24 the dots of a final "ي" were cut off.
+  text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 26, color: colors.text },
   meta: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted, opacity: 0.85 },
   footer: { flexDirection: "row", alignItems: "flex-end", gap: spacing.md },
   footerText: { flexShrink: 1, flexGrow: 1, gap: 2 },
