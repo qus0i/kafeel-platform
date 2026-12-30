@@ -62,6 +62,8 @@ export const rn: Messages = {
     weakPassword: "Ijambo ry'ibanga ritegerezwa kugira nibura indome 8",
     agree:
       "Mu kurema konte, wemeye Amategeko y'ikoreshwa n'Ingingo z'ibanga. Ubutumwa butuka canke buteye isoni ntibwemewe.",
+    chatNotice:
+      "Wemeye kandi ko ubutumwa bwo mu kiganiro burungikwa kuri Google kugira buhindurwe mu rundi rurimi kandi busomwe n'ijwi.",
   },
   join: {
     title: "Ifatanye n'umukoresha wawe",

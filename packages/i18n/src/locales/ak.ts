@@ -62,6 +62,8 @@ export const ak: Messages = {
     weakPassword: "Ahintasɛm no nkyerɛwde nnsua sen 8",
     agree:
       "Sɛ woyɛ account a, wopene Nhyehyɛe a ɛfa Dwumadie ho ne Kokoam Nhyehyɛe no so. Nkra a ɛyɛ atennidi anaa animguaseɛ nni ho kwan.",
+    chatNotice:
+      "Afei nso wopene so sɛ wɔde nkɔmmɔbɔ nkra no bɛkɔma Google ma wɔakyerɛ ase na wɔakenkan no den.",
   },
   join: {
     title: "Ka w'adwumawura ho",

@@ -57,6 +57,8 @@ export const en: Messages = {
     weakPassword: "The password must be at least 8 characters",
     agree:
       "By creating an account you agree to the Terms of use and the Privacy policy. Abusive or offensive messages are not allowed.",
+    chatNotice:
+      "You also agree that chat messages are sent to Google to translate them and read them aloud.",
   },
   join: {
     title: "Join your sponsor",

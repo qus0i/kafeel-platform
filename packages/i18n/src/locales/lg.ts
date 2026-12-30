@@ -62,6 +62,8 @@ export const lg: Messages = {
     weakPassword: "Ekigambo ky'ekyama kirina okuba n'ennukuta waakiri 8",
     agree:
       "Bw'okola akawunti, okkiriza Amateeka g'Enkozesa n'Enkola y'Ebyekyama. Obubaka obuvuma oba obw'obuswavu tebukkirizibwa.",
+    chatNotice:
+      "Era okkiriza obubaka bw'emboozi okusindikibwa eri Google okubuvvuunula n'okubusoma mu ddoboozi.",
   },
   join: {
     title: "Yegatte ku mukama wo",

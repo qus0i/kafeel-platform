@@ -12,12 +12,16 @@ export function openLegal(page: "privacy" | "terms") {
 /**
  * Shown above "Create account": creating an account means agreeing to the
  * terms, which have zero tolerance for abusive messages (Apple 1.2 for apps
- * with chat; Google Play's user-generated content policy).
+ * with chat; Google Play's user-generated content policy). It also says that
+ * chat messages go to Google (Apple 5.1.2(i): told clearly and asked before
+ * personal data goes to a third party). Name Microsoft too if the server gets
+ * an Azure Translator key.
  */
 export function TermsNotice() {
   return (
     <View style={{ gap: 4 }}>
       <Muted>{t.signUp.agree}</Muted>
+      <Muted>{t.signUp.chatNotice}</Muted>
       <View style={styles.links}>
         {(["terms", "privacy"] as const).map((page) => (
           <Text
