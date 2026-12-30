@@ -237,7 +237,7 @@ export const om: Messages = {
       "Qooduun sa'aatii 4 4tti akka hojjetuuf, qindaa'ina bilbilaa keessatti appiin bakka kee «yeroo hunda» akka argatu hayyami.",
     openSettings: "Qindaa'ina bani",
     notificationTitle: "Meeshaan kun kan hojjechiisaa ti, herrega isaa waliinis walqabsiifameera",
-    notificationBody: "Hojjechiisaan sa'aatii 4 keessatti al tokko bakka meeshaa kanaa arga.",
+    notificationBody: "",
     title: "Bakka",
     lastUpdate: "Haaromsa dhumaa: {date}",
     noneYet: "Ammaaf bakki tokkollee hin dhufne",

@@ -238,7 +238,7 @@ export const rn: Messages = {
       "Kugira ngo gusangiza mu masaha 4 bikore, emerera porogarama kubona aho uri «igihe cose» mu magenamiterere ya terefone.",
     openSettings: "Fungura amagenamiterere",
     notificationTitle: "Iki gikoresho ni ic’umukoresha kandi gifatanye na konte yiwe",
-    notificationBody: "Umukoresha abona aho iki gikoresho kiri rimwe mu masaha 4.",
+    notificationBody: "",
     title: "Aho ari",
     lastUpdate: "Ivugurura rya nyuma: {date}",
     noneYet: "Nta hantu harashika",

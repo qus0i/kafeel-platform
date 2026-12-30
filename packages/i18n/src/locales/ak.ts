@@ -236,7 +236,7 @@ export const ak: Messages = {
       "Na nnɔnhwerew 4 biara kyɛ ayɛ adwuma no, ma app no kwan ma onhu baabi a wowɔ «bere nyinaa» wɔ fon nhyehyɛe mu.",
     openSettings: "Bue nhyehyɛe",
     notificationTitle: "Afidie yi yɛ adwumawura dea na wɔde abata ne akawnt ho",
-    notificationBody: "Adwumawura hu afidie yi baabi a ɛwɔ prɛko pɛ nnɔnhwerew 4 biara mu.",
+    notificationBody: "",
     title: "Baabi a ɔwɔ",
     lastUpdate: "Nsakrae a etwa to: {date}",
     noneYet: "Baabi biara mmae mprempren",

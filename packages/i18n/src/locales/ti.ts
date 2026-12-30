@@ -229,7 +229,7 @@ export const ti: Messages = {
     permissionNeeded: "ምክፋል ኣብ ነፍሲ ወከፍ 4 ሰዓት ንኽሰርሕ፣ ኣብ ቅጥዕታት ተሌፎን መተግበሪ ቦታኹም «ኩሉ ግዜ» ክረክብ ፍቐዱ።",
     openSettings: "ቅጥዕታት ክፈት",
     notificationTitle: "እዚ መሳርሒ ናይ ኣስራሒ እዩ፣ ምስ ሕሳቡ’ውን ተኣሳሲሩ ኣሎ",
-    notificationBody: "ኣስራሒ ኣብ ነፍሲ ወከፍ 4 ሰዓት ሓንሳእ ቦታ እዚ መሳርሒ ይርኢ።",
+    notificationBody: "",
     title: "ቦታ",
     lastUpdate: "ናይ መወዳእታ ምሕዳስ፦ {date}",
     noneYet: "ክሳብ ሕጂ ዝበጽሐ ቦታ የለን",
