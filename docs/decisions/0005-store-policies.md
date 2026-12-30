@@ -64,11 +64,12 @@ stalkerware, target API level).
   goes to the stores. If the worker app ever goes to Google Play, reconsider a
   stop control in the app: Play expects consent to be withdrawable.
 - **Chat translation notice (Qusai, 2026-12-30):** the chat no longer says that
-  Microsoft or Google translate the messages. The privacy policy names them (and
-  Google for listening), and creating an account links to it. **Open before the
-  iOS submission:** Apple 5.1.2(i) wants people told clearly, and asked, before
-  personal data goes to a third party, "including with third-party AI". A line on
-  the sign-up screen would do; a policy link alone may be refused.
+  Microsoft or Google translate the messages. Instead the sign-up screen says,
+  above "Create account", that chat messages are sent to Google to translate them
+  and read them aloud: Apple 5.1.2(i) wants people told clearly, and asked, before
+  personal data goes to a third party, "including with third-party AI". The
+  privacy policy names every provider. If the server gets an Azure Translator
+  key, the sign-up line must name Microsoft too.
 - **Google Translate attribution:** its terms ask for Google's name next to every
   translation it made and a mention in the app's store description. The chat
   shows "Google Translate" on those messages; Microsoft only recommends it.

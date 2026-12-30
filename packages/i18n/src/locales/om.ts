@@ -62,6 +62,8 @@ export const om: Messages = {
     weakPassword: "Jechi icciitii yoo xiqqaate qubee 8 qabaachuu qaba",
     agree:
       "Herrega uumuudhaan Haalawwan Itti Fayyadamaa fi Imaammata Dhuunfaa ni fudhattu. Ergaan arrabsoo ykn kan nama aarsu hin hayyamamu.",
+    chatNotice:
+      "Akkasumas ergaawwan haasaa akka hiikamaniifi sagaleedhaan dubbifamaniif gara Google akka ergaman walii galta.",
   },
   join: {
     title: "Hojjechiisaa kee wajjin walitti qabami",
