@@ -71,6 +71,47 @@ describeDb("chat", () => {
     expect(again.body.messages[0].translated).toBe("[am] مرحبا");
   });
 
+  it("a message typed in another language than the app's is still translated for the reader", async () => {
+    const { sponsor, worker } = await pair();
+    await t.db.update(users).set({ locale: "ar" }).where(eq(users.id, worker.id));
+    // Both apps are in Arabic and the sponsor types English.
+    const sent = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+      body: { body: "How are you" },
+    });
+    expect(sent.body.message).toMatchObject({
+      body: "How are you",
+      sourceLang: "en",
+      translated: null,
+    });
+    const page = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
+    expect(page.body.messages[0]).toMatchObject({
+      sourceLang: "en",
+      translated: "[ar] How are you",
+    });
+    // An English reader gets it as written.
+    await t.db.update(users).set({ locale: "en" }).where(eq(users.id, worker.id));
+    const english = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
+    expect(english.body.messages[0]).toMatchObject({ body: "How are you", translated: null });
+  });
+
+  it("uses the detected language for a message in another of our languages", async () => {
+    const { sponsor, worker } = await pair();
+    await t.db.update(users).set({ locale: "en" }).where(eq(users.id, worker.id));
+    await t.db.update(users).set({ locale: "en" }).where(eq(users.id, sponsor.id));
+    // Both apps are in English and the worker types Luganda.
+    t.translation.detected = "lg";
+    const sent = await t.call("POST", "/v1/chat/mine/messages", {
+      cookie: worker.cookie,
+      body: { body: "Ndi mulwadde leero" },
+    });
+    expect(sent.body.message).toMatchObject({ sourceLang: "lg", translated: null });
+    const page = await t.call("GET", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+    });
+    expect(page.body.messages[0]).toMatchObject({ translated: "[en] Ndi mulwadde leero" });
+  });
+
   it("an empty translation counts as failed, since the reader sees nothing else", async () => {
     const { sponsor, worker } = await pair();
     t.translation.empty = true;

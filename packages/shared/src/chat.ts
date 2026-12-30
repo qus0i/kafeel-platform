@@ -13,7 +13,7 @@ export const chatMessageSchema = z.object({
   id: z.uuid(),
   linkId: z.uuid(),
   senderId: z.uuid(),
-  /** The text as written, in `sourceLang` (the sender's app language). */
+  /** The text as written, in `sourceLang` (the sender's app language unless the letters differ). */
   body: z.string(),
   sourceLang: z.string(),
   /**

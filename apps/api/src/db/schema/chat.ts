@@ -26,7 +26,7 @@ export const chatMessages = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     body: text().notNull(),
-    /** The sender's app language when they wrote it. */
+    /** The language it is written in: the sender's app language unless the letters differ. */
     sourceLang: text().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().default(sql`clock_timestamp()`),
   },

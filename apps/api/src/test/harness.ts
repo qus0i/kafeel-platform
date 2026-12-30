@@ -49,8 +49,10 @@ export function useTestApp() {
     fail: boolean;
     /** Answers with empty texts. */
     empty: boolean;
+    /** What language detection answers. */
+    detected: string | null;
     during?: () => Promise<void>;
-  } = { calls: 0, fail: false, empty: false };
+  } = { calls: 0, fail: false, empty: false, detected: null };
   const translator: Translator = {
     async translate(texts, _from, to) {
       translation.calls++;
@@ -61,6 +63,7 @@ export function useTestApp() {
         provider: "azure",
       };
     },
+    detect: async () => translation.detected,
   };
   /** Fake voice: "recording" is the text itself in base64. No Oromo, as in the real one. */
   const speech: { calls: number; fail: boolean; during?: () => Promise<void> } = {
@@ -156,6 +159,7 @@ export function useTestApp() {
     translation.calls = 0;
     translation.fail = false;
     translation.empty = false;
+    translation.detected = null;
     translation.during = undefined;
     speech.calls = 0;
     speech.fail = false;
