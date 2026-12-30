@@ -230,7 +230,7 @@ export const am: Messages = {
     permissionNeeded: "በየ4 ሰዓቱ ማጋራት እንዲሠራ፣ በስልኩ ቅንብሮች ውስጥ መተግበሪያው ቦታዎን «ሁልጊዜ» እንዲያገኝ ይፍቀዱ።",
     openSettings: "ቅንብሮችን ክፈት",
     notificationTitle: "ይህ መሣሪያ የአሠሪው ነው ከመለያውም ጋር ተያይዟል",
-    notificationBody: "አሠሪው የዚህን መሣሪያ ቦታ በየ4 ሰዓቱ አንድ ጊዜ ያያል።",
+    notificationBody: "",
     title: "ቦታ",
     lastUpdate: "የመጨረሻ ዝማኔ፦ {date}",
     noneYet: "እስካሁን ምንም ቦታ አልደረሰም",

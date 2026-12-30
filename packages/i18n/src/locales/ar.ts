@@ -227,7 +227,7 @@ export const ar = {
       "لتعمل المشاركة كل 4 ساعات، اسمح للتطبيق بالوصول إلى موقعك «طوال الوقت» من إعدادات الهاتف.",
     openSettings: "فتح الإعدادات",
     notificationTitle: "هذا الجهاز تابع للكفيل ومرتبط فيه",
-    notificationBody: "يرى الكفيل موقع هذا الجهاز مرة كل 4 ساعات.",
+    notificationBody: "",
     title: "الموقع",
     lastUpdate: "آخر تحديث: {date}",
     noneYet: "لم يصل أي موقع بعد",
