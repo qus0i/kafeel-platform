@@ -73,7 +73,7 @@ export function AccountForm({ inviteCode, onDone }: { inviteCode?: string; onDon
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="username-new"
-        placeholder={t.signUp.usernameHint}
+        hint={t.signUp.usernameHint}
       />
       <Field
         label={t.auth.password}

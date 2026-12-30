@@ -4,6 +4,7 @@ import { type ReactNode, use, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,8 +18,13 @@ import { rtl, t } from "../lib/i18n";
 import { Icon, type IconName } from "./icon";
 import { Logo } from "./logo";
 
-// `direction` flips layout but not text alignment, so align text to the start explicitly.
-export const start = rtl ? "right" : "left";
+const side = rtl ? "right" : "left";
+// Text aligned to where reading starts. Inside a `direction: "rtl"` page the phone
+// swaps "left" and "right" for <Text>, so "right" would land on the left there.
+// The web build has no such swap and does not see the page's direction.
+export const start = Platform.OS === "web" ? side : "start";
+// Android does not swap them for <TextInput>; iOS does.
+export const inputStart = Platform.OS === "ios" ? "start" : side;
 
 /**
  * Keeps its content above the keyboard. Needed on Android too: apps there draw
@@ -229,9 +235,16 @@ export function IconButton({
 export function Field({
   label,
   error,
+  hint,
   icon,
   ...props
-}: TextInputProps & { label: string; error?: string | null; icon?: IconName }) {
+}: TextInputProps & {
+  label: string;
+  error?: string | null;
+  /** Shown under the box: for hints too long to fit inside it as a placeholder. */
+  hint?: string;
+  icon?: IconName;
+}) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
@@ -268,6 +281,7 @@ export function Field({
         />
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {hint && !error ? <Text style={styles.muted}>{hint}</Text> : null}
     </View>
   );
 }
@@ -646,7 +660,7 @@ const styles = StyleSheet.create({
     fontSize: type.body,
     fontFamily: fonts.regular,
     color: colors.text,
-    textAlign: start,
+    textAlign: inputStart,
   },
   error: {
     fontFamily: fonts.regular,

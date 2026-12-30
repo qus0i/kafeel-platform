@@ -12,6 +12,7 @@ import {
   ListItem,
   Loading,
   Muted,
+  start,
 } from "../../components/ui";
 import { api } from "../../lib/api";
 import { rtl, t } from "../../lib/i18n";
@@ -82,7 +83,7 @@ function Stat({ icon, label, value }: { icon: IconName; label: string; value: nu
             fontSize: 28,
             fontFamily: fonts.bold,
             color: colors.text,
-            textAlign: rtl ? "right" : "left",
+            textAlign: start,
           }}
         >
           {value}
