@@ -58,9 +58,10 @@ stalkerware, target API level).
   device is the sponsor's, that no personal data should be kept on it, and how to
   stop (`CONSENT_TEXT_VERSION` 2026-12-30.1); the privacy page says the same. Per
   Qusai (2026-12-30), the ongoing foreground-service notification now shows only
-  a device label ("this device belongs to the sponsor and is linked to it") with
-  no mention of location — the explicit disclosure lives on the consent screen and
-  privacy page, and the worker app is an APK outside Google Play. A new worker
+  a device label ("This device belongs to the sponsor and is linked to their
+  account") with no mention of location — the explicit disclosure lives on the
+  consent screen and privacy page, and the worker app is an APK outside Google
+  Play. A new worker
   signs out, signs up with a new code and gets her own consent screen; the app
   cannot tell when the phone changes hands without that.
 - **Open before store submission:** a link now ends only when an account is
