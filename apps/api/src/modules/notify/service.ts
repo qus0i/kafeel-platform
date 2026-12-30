@@ -119,6 +119,15 @@ async function sendBatch(db: Db, batch: Push[], opts: PushOptions): Promise<numb
   const gone = data
     .map((ticket, j) => (ticket.details?.error === "DeviceNotRegistered" ? batch[j]?.to : null))
     .filter((t): t is string => !!t);
+  // Any other refusal is a fault on our side (credentials, a bad message). Only
+  // the code is logged: Expo's text can hold the device's token.
+  const refused = data
+    .filter((ticket) => ticket.status !== "ok")
+    .map((ticket) => ticket.details?.error ?? "no error code")
+    .filter((code) => code !== "DeviceNotRegistered");
+  if (refused.length) {
+    console.error(`[notify] Expo refused ${refused.length} pushes: ${[...new Set(refused)]}`);
+  }
   if (gone.length) await db.delete(pushTokens).where(inArray(pushTokens.token, gone));
   return data.filter((ticket) => ticket.status === "ok").length;
 }

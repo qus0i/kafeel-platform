@@ -134,6 +134,31 @@ describeDb("notifications", () => {
     expect(await t.db.select().from(pushTokens)).toHaveLength(0);
   });
 
+  it("logs why Expo refused a push, without the token, and keeps the device", async () => {
+    sent = [];
+    const { sponsor, worker } = await linkedPair();
+    // The "worker joined" push must be out before Expo starts refusing.
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    reply = (batch) => ({
+      data: batch.map((push) => ({
+        status: "error",
+        message: `refused ${push.to}`,
+        details: { error: "InvalidCredentials" },
+      })),
+    });
+    await t.call("POST", `/v1/salary/workers/${worker.id}`, {
+      cookie: sponsor.cookie,
+      body: { month: "2026-11", paidOn: "2026-12-01", amountMinor: 1000, currency: "JOD" },
+    });
+    await vi.waitFor(() =>
+      expect(log.mock.calls).toEqual([["[notify] Expo refused 1 pushes: InvalidCredentials"]]),
+    );
+    log.mockRestore();
+    reply = (batch) => ({ data: batch.map(() => ({ status: "ok" })) });
+    expect(await t.db.select().from(pushTokens)).toHaveLength(2);
+  });
+
   it("signing out removes the device's token on the server, even if the phone never sent DELETE", async () => {
     const { sponsor } = await linkedPair();
     expect(await t.db.select().from(pushTokens)).toHaveLength(2);
