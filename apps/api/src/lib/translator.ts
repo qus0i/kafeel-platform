@@ -9,6 +9,8 @@ export interface Translator {
     from: string,
     to: string,
   ): Promise<{ texts: string[]; provider: TranslationProvider }>;
+  /** The app language Google takes the text for; null for any other one or without a Google key. */
+  detect(text: string): Promise<string | null>;
 }
 
 /**
@@ -34,6 +36,18 @@ const GOOGLE: Record<string, string> = {
   om: "om",
   ak: "ak",
 };
+
+/**
+ * Detected code → app language. Google often takes Kirundi for Kinyarwanda, its
+ * near twin, which the app does not have; "ar-Latn" is Arabic in Latin letters.
+ */
+const DETECTED: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(GOOGLE).map(([lang, code]) => [code, lang])),
+  rw: "rn",
+  "ar-Latn": "ar",
+};
+/** Enough to tell the language; detection is billed by the character like translation. */
+const DETECT_CHARS = 200;
 
 type Fetch = typeof fetch;
 
@@ -93,6 +107,21 @@ export function createTranslator(
       const out: string[] = [];
       for (const batch of batches(texts)) out.push(...(await call(batch, from, to)));
       return { texts: out, provider };
+    },
+    async detect(text) {
+      if (!googleKey) return null;
+      const url = new URL("https://translation.googleapis.com/language/translate/v2/detect");
+      url.searchParams.set("key", googleKey);
+      const res = await fetchFn(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ q: [[...text].slice(0, DETECT_CHARS).join("")] }),
+        // The sender is waiting, and there is a good guess without it.
+        signal: AbortSignal.timeout(3000),
+      });
+      if (!res.ok) throw new Error(`google detect ${res.status}`);
+      const data = (await res.json()) as { data: { detections: { language: string }[][] } };
+      return DETECTED[data.data.detections[0]?.[0]?.language ?? ""] ?? null;
     },
   };
 }

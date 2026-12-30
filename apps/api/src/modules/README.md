@@ -88,8 +88,12 @@ Chat rules (annex A-6, 12.6):
   to it (decided 2026-12-30); the sender keeps seeing what they wrote.
   Translations are cached in `chat_translations`. A failed translation shows the
   original marked "not translated" and is retried on the next read.
-- `sourceLang` is the sender's app language, not a detected one: a message
-  typed in another language may come out untranslated.
+- `sourceLang` is the sender's app language unless the letters say otherwise
+  (`language.ts`): English typed in the Arabic app, Arabic typed in the English
+  app. Google's language detection is asked only where the letters leave several
+  of our languages open (Luganda typed in the English app, Tigrinya in the
+  Arabic one), because on short messages it is often wrong; it is billed by the
+  character like translation. Arabic typed in Latin letters is not translated.
 - Provider: Azure Translator when it supports both languages, otherwise Google
   (Azure has no Oromo or Twi). Without keys the chat still works, untranslated.
   Google's terms ask for its name next to its translations, so the app shows

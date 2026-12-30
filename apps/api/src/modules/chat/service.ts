@@ -21,6 +21,7 @@ import type { Speaker } from "../../lib/speaker";
 import type { TranslationProvider, Translator } from "../../lib/translator";
 import { onLinkEnded } from "../links/events";
 import { assertSponsorCanAccessWorker, findActiveLinkForWorker } from "../links/service";
+import { writtenIn } from "./language";
 
 // Messages belong to the link: ending it deletes the conversation (contract 12.6).
 onLinkEnded(async (tx, link) => {
@@ -216,7 +217,7 @@ export async function speakMessage(
 }
 
 /**
- * Stores the message in the sender's language, translates it for the other
+ * Stores the message with the language it is written in, translates it for the other
  * side (best effort) and announces it, so the realtime channel and push can
  * deliver it. Returns the sender's view.
  */
@@ -227,7 +228,7 @@ export async function sendMessage(
   sender: { id: string; name: string; locale: string },
   body: string,
 ): Promise<ChatMessage> {
-  const sourceLang = normalizeLocale(sender.locale);
+  const sourceLang = await writtenIn(body, normalizeLocale(sender.locale), translator);
   // Lock the link row so endLink cannot finish between the check and the
   // insert and leave a message behind on an ended link.
   const row = await db.transaction(async (tx) => {
