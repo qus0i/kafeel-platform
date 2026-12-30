@@ -235,9 +235,8 @@ export const ak: Messages = {
     permissionNeeded:
       "Na nnɔnhwerew 4 biara kyɛ ayɛ adwuma no, ma app no kwan ma onhu baabi a wowɔ «bere nyinaa» wɔ fon nhyehyɛe mu.",
     openSettings: "Bue nhyehyɛe",
-    notificationTitle: "Baabi a wowɔ kyɛ redi dwuma",
-    notificationBody:
-      "Sɛ wopɛ sɛ wugyae a, yi baabi a wowɔ ho kwan a wode ama app yi fi hɔ wɔ fon nhyehyɛe mu. W'adwumawura hu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu.",
+    notificationTitle: "Afidie yi yɛ adwumawura dea na wɔde abata ne akawnt ho",
+    notificationBody: "Adwumawura hu afidie yi baabi a ɛwɔ prɛko pɛ nnɔnhwerew 4 biara mu.",
     title: "Baabi a ɔwɔ",
     lastUpdate: "Nsakrae a etwa to: {date}",
     noneYet: "Baabi biara mmae mprempren",
