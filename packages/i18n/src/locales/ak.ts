@@ -226,7 +226,7 @@ export const ak: Messages = {
       "Kafeel boaboa baabi a wowɔ ano wɔ akyi, sɛ app no to mu anaa wonnim di dwuma mpo a, na ɛkyerɛ wo wura no pɛn biako nnɔnhwerew 4 biara mu.",
     consentTitle: "Baabi a wowɔ a wobɛkyɛ",
     consentBody:
-      "W'adwumawura ({sponsor}) pɛ sɛ ohu baabi a wowɔ prɛko pɛ nnɔnhwerew 4 biara mu. W'adwumawura nkutoo na ohu baabi a wɔkyerɛw too akyiri ne ne bere; obiara foforo nhu. Yɛpopa saa nsɛm yi nnafua 30 akyi. Fon yi yɛ w'adwumawura anaa ɔfese no dea; ɛnyɛ wo ankasa wo fon. Wubetumi agyae baabi a wowɔ kyɛ bere biara wɔ fon nhyehyɛe mu, denam baabi a wowɔ ho kwan a wode ama app yi a wubeyi afi hɔ no so. Yɛnkyere biribiara a ɛwɔ wo skrin so, na skrin kyɛ hyɛ ase bere a wopia «Mepene so» wɔ abisade biara so nkutoo, na wubetumi agyae bere biara.",
+      "Fon yi yɛ w'adwumawura ({sponsor}) anaa ɔfese no dea; ɛyɛ adwuma fon a ɛwɔ mu, na ɛnyɛ wo ankasa wo fon. Esiane sɛ fon yi yɛ w'adwumawura dea nti, baabi a ɛwɔ no, wɔ ne kyɛ no prɛko pɛ nnɔnhwerew 4 biara mu. W'adwumawura nkutoo na ohu baabi a wɔkyerɛw too akyiri ne ne bere; obiara foforo nhu; yɛpopa saa nsɛm yi nnafua 30 akyi. Wubetumi agyae baabi kyɛ bere biara wɔ fon nhyehyɛe mu, denam baabi ho kwan a wode ama app yi a wubeyi afi hɔ no so («Mma ho kwan» paw). Yɛsrɛ wo, mfa w'ankasa wo ho nsɛm biara nto fon yi so; ɛyɛ adwuma fon, na yɛnni asɛyɛde biara wɔ w'ankasa wo ho nsɛm biara a wode besie wɔ so no ho. Yɛnkyere biribiara a ɛwɔ wo skrin so, na skrin kyɛ hyɛ ase bere a wopia «Mepene so» wɔ abisade biara so nkutoo, na wubetumi agyae bere biara.",
     agree: "Mepene so",
     notNow: "Ɛnnyɛ mprempren",
     sharing: "Wode baabi a wowɔ kyɛ {sponsor} prɛko pɛ nnɔnhwerew 4 biara mu",
