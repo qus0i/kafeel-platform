@@ -1,4 +1,11 @@
-import { CHAT_PAGE_SIZE, type ChatMessage, type ChatReport, normalizeLocale } from "@kafeel/shared";
+import {
+  CHAT_PAGE_SIZE,
+  type ChatMessage,
+  type ChatPage,
+  type ChatReport,
+  type ChatSpeech,
+  normalizeLocale,
+} from "@kafeel/shared";
 import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import {
@@ -9,8 +16,9 @@ import {
   users,
 } from "../../db/schema";
 import { emit } from "../../lib/events";
-import { badRequest, notFound } from "../../lib/http";
-import type { Translator } from "../../lib/translator";
+import { ApiError, badRequest, notFound } from "../../lib/http";
+import type { Speaker } from "../../lib/speaker";
+import type { TranslationProvider, Translator } from "../../lib/translator";
 import { onLinkEnded } from "../links/events";
 import { assertSponsorCanAccessWorker, findActiveLinkForWorker } from "../links/service";
 
@@ -66,7 +74,8 @@ function parseBefore(before?: string) {
 /**
  * Returns `rows` translated into `lang`, using stored translations and
  * translating (then storing) the missing ones in one call. A failed
- * translation leaves `translated` null; the reader still sees the original.
+ * translation leaves `translated` null; the reader then sees the original,
+ * marked as not translated, until a later read succeeds.
  */
 async function withTranslations(
   db: Db,
@@ -75,7 +84,7 @@ async function withTranslations(
   lang: string,
 ): Promise<ChatMessage[]> {
   const foreign = rows.filter((r) => r.sourceLang !== lang);
-  const known = new Map<string, string>();
+  const known = new Map<string, { text: string; provider: TranslationProvider }>();
   if (foreign.length) {
     const stored = await db
       .select()
@@ -89,7 +98,7 @@ async function withTranslations(
           eq(chatTranslations.lang, lang),
         ),
       );
-    for (const t of stored) known.set(t.messageId, t.text);
+    for (const t of stored) known.set(t.messageId, t);
   }
 
   const missing = foreign.filter((r) => !known.has(r.id));
@@ -104,14 +113,14 @@ async function withTranslations(
           from,
           lang,
         );
-        const values = group.map((r, i) => ({
-          messageId: r.id,
-          lang,
-          text: out.texts[i] ?? "",
-          provider: out.provider,
-        }));
+        // An empty answer counts as failed: the reader sees nothing but this text.
+        const values = group.flatMap((r, i) => {
+          const text = out.texts[i];
+          return text?.trim() ? [{ messageId: r.id, lang, text, provider: out.provider }] : [];
+        });
+        if (!values.length) continue;
         await db.insert(chatTranslations).values(values).onConflictDoNothing();
-        for (const v of values) known.set(v.messageId, v.text);
+        for (const v of values) known.set(v.messageId, v);
       } catch (err) {
         console.error("[chat] translation failed", err);
       }
@@ -124,7 +133,8 @@ async function withTranslations(
     senderId: r.senderId,
     body: r.body,
     sourceLang: r.sourceLang,
-    translated: known.get(r.id) ?? null,
+    translated: known.get(r.id)?.text ?? null,
+    translatedBy: known.get(r.id)?.provider ?? null,
     createdAt: r.createdAt.toISOString(),
   }));
 }
@@ -132,10 +142,12 @@ async function withTranslations(
 export async function listMessages(
   db: Db,
   translator: Translator | null,
+  speaker: Speaker | null,
   link: ChatLink,
   reader: { id: string; locale: string },
   before?: string,
-) {
+): Promise<ChatPage> {
+  const lang = normalizeLocale(reader.locale);
   const cursor = parseBefore(before);
   // Postgres keeps microseconds but the cursor (a JS Date) only milliseconds, so
   // order and compare on the millisecond, with the id as tie-breaker.
@@ -155,14 +167,52 @@ export async function listMessages(
     .limit(CHAT_PAGE_SIZE + 1);
   const page = rows.slice(0, CHAT_PAGE_SIZE);
   const last = page.at(-1);
-  const messages = await withTranslations(db, translator, page, normalizeLocale(reader.locale));
+  const messages = await withTranslations(db, translator, page, lang);
   // Translating takes time: if the link ended meanwhile, its messages are gone.
   await assertLinkActive(db, link.id);
   return {
     messages,
     nextBefore:
       rows.length > CHAT_PAGE_SIZE && last ? `${last.createdAt.toISOString()}_${last.id}` : null,
+    lang,
+    listen: speaker?.speaks(lang) ?? false,
   };
+}
+
+/**
+ * Reads a message from the other side aloud: the same text the reader sees, in
+ * their language. Every call is paid, and nothing is stored: a message has one
+ * reader, whose phone keeps the recording while the chat is open.
+ */
+export async function speakMessage(
+  db: Db,
+  translator: Translator | null,
+  speaker: Speaker | null,
+  link: ChatLink,
+  reader: { id: string; locale: string },
+  messageId: string,
+): Promise<ChatSpeech> {
+  const lang = normalizeLocale(reader.locale);
+  if (!speaker?.speaks(lang)) throw new ApiError(503, "speech_unavailable");
+  const [row] = await db
+    .select()
+    .from(chatMessages)
+    .where(and(eq(chatMessages.id, messageId), eq(chatMessages.linkId, link.id)));
+  if (!row) throw notFound("message_not_found");
+  if (row.senderId === reader.id) throw badRequest("own_message");
+  const [message] = await withTranslations(db, translator, [row], lang);
+  const text = row.sourceLang === lang ? row.body : message?.translated;
+  if (!text) throw new ApiError(503, "translation_unavailable");
+  let clip: ChatSpeech;
+  try {
+    clip = await speaker.speak(text);
+  } catch (err) {
+    console.error("[chat] speech failed", err);
+    throw new ApiError(503, "speech_failed");
+  }
+  // Speaking takes time: if the link ended meanwhile, the message is gone.
+  await assertLinkActive(db, link.id);
+  return clip;
 }
 
 /**

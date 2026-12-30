@@ -245,6 +245,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         "@livekit/react-native-expo-plugin",
         { android: { enableScreenShareService: variant === "worker" } },
       ],
+      // expo-audio (listening to chat messages) is linked without its config
+      // plugin on purpose: the plugin's defaults add microphone recording and
+      // background playback, and the app only plays short clips on screen.
+      //
       // Worker-only native modules stay behind `variant === "worker"` so the
       // sponsor app stays clean for store review. The worker app ships
       // for Android only (APK), and iOS builds do not link expo-location at all

@@ -16,8 +16,13 @@ export const chatMessageSchema = z.object({
   /** The text as written, in `sourceLang` (the sender's app language). */
   body: z.string(),
   sourceLang: z.string(),
-  /** The text in the reader's language; null when the languages match or translation failed. */
+  /**
+   * The text in the reader's language, the only one the other side sees; null
+   * when the languages match or translation failed.
+   */
   translated: z.string().nullable(),
+  /** Who translated it: Google's terms ask for its name next to its translations. */
+  translatedBy: z.enum(["azure", "google"]).nullable().default(null),
   createdAt: z.iso.datetime(),
 });
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
@@ -26,9 +31,23 @@ export const chatPageSchema = z.object({
   messages: z.array(chatMessageSchema),
   /** Pass as `before` to load older messages; null at the start of the conversation. */
   nextBefore: z.string().nullable(),
+  /**
+   * The reader's language: the one saved on the account, which messages are
+   * translated to. A phone can show the app in another one (a new sign-in).
+   */
+  lang: z.string().optional(),
+  /** There is a voice for the reader's language, so messages can be listened to. */
+  listen: z.boolean().default(false),
 });
 export type ChatPage = z.infer<typeof chatPageSchema>;
 export const chatMessageResponseSchema = z.object({ message: chatMessageSchema });
+
+/** A message read aloud in the reader's language: a short recording, base64. */
+export const chatSpeechSchema = z.object({
+  audio: z.string().min(1),
+  mime: z.string().startsWith("audio/"),
+});
+export type ChatSpeech = z.infer<typeof chatSpeechSchema>;
 
 /**
  * Reporting a message (App Store 1.2, Google Play UGC policy): either side can

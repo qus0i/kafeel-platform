@@ -72,16 +72,11 @@ export const en: Messages = {
     report: "Report",
     reportConfirm: "Report this message to the Kafeel team? We review reports within 24 hours.",
     reported: "Thank you. The message was reported and we will review it.",
-    providerNote:
-      "Messages are translated automatically by Microsoft or Google translation services.",
     title: "Chat",
     open: "Chat",
     placeholder: "Write a message…",
     send: "Send",
-    showOriginal: "Show original",
-    showTranslation: "Show translation",
-    empty:
-      "Start the conversation. Each message reaches the other side translated into their language.",
+    listen: "Listen",
     translated: "Machine translated",
     notTranslated: "Not translated",
   },

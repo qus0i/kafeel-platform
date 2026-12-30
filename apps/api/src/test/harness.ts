@@ -6,6 +6,7 @@ import { subscriptions, users } from "../db/schema";
 import { createScreenRelay, type ScreenRelay } from "../lib/livekit";
 import type { Email } from "../lib/mailer";
 import { sandboxGateway } from "../lib/payments";
+import type { Speaker } from "../lib/speaker";
 import { InvalidStorePurchase, type StoreBilling, type StorePurchase } from "../lib/stores";
 import type { Translator } from "../lib/translator";
 import { createAuth } from "../modules/auth/auth";
@@ -43,16 +44,36 @@ export function useTestApp() {
     },
   );
   /** Fake translator: "[to] text". Set `translation.fail` to make it throw. */
-  const translation: { calls: number; fail: boolean; during?: () => Promise<void> } = {
-    calls: 0,
-    fail: false,
-  };
+  const translation: {
+    calls: number;
+    fail: boolean;
+    /** Answers with empty texts. */
+    empty: boolean;
+    during?: () => Promise<void>;
+  } = { calls: 0, fail: false, empty: false };
   const translator: Translator = {
     async translate(texts, _from, to) {
       translation.calls++;
       await translation.during?.();
       if (translation.fail) throw new Error("translator down");
-      return { texts: texts.map((t) => `[${to}] ${t}`), provider: "azure" };
+      return {
+        texts: texts.map((t) => (translation.empty ? "" : `[${to}] ${t}`)),
+        provider: "azure",
+      };
+    },
+  };
+  /** Fake voice: "recording" is the text itself in base64. No Oromo, as in the real one. */
+  const speech: { calls: number; fail: boolean; during?: () => Promise<void> } = {
+    calls: 0,
+    fail: false,
+  };
+  const speaker: Speaker = {
+    speaks: (lang) => lang !== "om",
+    async speak(text) {
+      speech.calls++;
+      await speech.during?.();
+      if (speech.fail) throw new Error("voice down");
+      return { audio: Buffer.from(text).toString("base64"), mime: "audio/wav" };
     },
   };
   /** Real LiveKit tokens; rooms closed are recorded instead of calling a server. */
@@ -119,6 +140,7 @@ export function useTestApp() {
       auth,
       files: TEST_FILES,
       translator,
+      speaker,
       screen,
       billing: {
         gateway: sandboxGateway("http://localhost:3000", TEST_BILLING_SECRET),
@@ -133,7 +155,11 @@ export function useTestApp() {
     sentEmails.length = 0;
     translation.calls = 0;
     translation.fail = false;
+    translation.empty = false;
     translation.during = undefined;
+    speech.calls = 0;
+    speech.fail = false;
+    speech.during = undefined;
     closedRooms.length = 0;
     storeFake.apple.clear();
     storeFake.google.clear();
@@ -225,6 +251,7 @@ export function useTestApp() {
     makeAdmin,
     sentEmails,
     translation,
+    speech,
     closedRooms,
     openedRooms,
     screen,

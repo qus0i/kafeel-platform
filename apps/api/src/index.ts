@@ -11,6 +11,7 @@ import { createGooglePlay } from "./lib/google-play";
 import { createScreenRelay } from "./lib/livekit";
 import { createMailer } from "./lib/mailer";
 import { sandboxGateway } from "./lib/payments";
+import { createSpeaker } from "./lib/speaker";
 import { createTranslator } from "./lib/translator";
 import { createAuth } from "./modules/auth/auth";
 import { startNotifications } from "./modules/notify/service";
@@ -22,6 +23,7 @@ const { db, pool } = createDb(env.DATABASE_URL);
 const auth = createAuth(db, env, createMailer(env));
 const files = filesConfig(env);
 const translator = createTranslator(env);
+const speaker = createSpeaker(env);
 const screen = createScreenRelay(env);
 const billingSecret = `${env.BETTER_AUTH_SECRET}:billing-sandbox`;
 const billing = {
@@ -59,6 +61,7 @@ const app = createApp(env, {
   auth,
   files,
   translator,
+  speaker,
   screen,
   billing,
   appleRevoke,

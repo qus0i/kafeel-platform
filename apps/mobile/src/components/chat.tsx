@@ -24,16 +24,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError, api, apiVoid } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { confirmDestructive, showMessage } from "../lib/dialog";
-import { formatDateTime, rtl, t } from "../lib/i18n";
+import { formatDateTime, locale, rtl, t } from "../lib/i18n";
 import { listen } from "../lib/realtime";
+import { useSpeech } from "../lib/speech";
 import { useHoldUpdates } from "../lib/updates";
 import { Icon } from "./icon";
 import { Button, ErrorView, Loading, Muted, Screen } from "./ui";
 
 /**
- * Sponsor-worker chat (annex A-6): text only, each message shown in the
- * reader's language with a tap to see the original. `path` is the messages
- * endpoint for this conversation.
+ * Sponsor-worker chat (annex A-6): text only. The reader sees a message from
+ * the other side only in their own language and can listen to it; the sender
+ * keeps seeing what they wrote. `path` is the messages endpoint for this
+ * conversation.
  */
 export function Chat({ path }: { path: string }) {
   const { data: session } = useSession();
@@ -46,6 +48,12 @@ export function Chat({ path }: { path: string }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   useHoldUpdates(sending || text.trim() !== "");
+  // The language the API translates to: the account's, not always this phone's.
+  const [lang, setLang] = useState<string>(locale);
+  // Whether there is a voice for this reader's language.
+  const [canListen, setCanListen] = useState(false);
+  const speech = useSpeech(path);
+  const stopSpeech = speech.stop;
   const linkId = useRef<string | null>(null);
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
@@ -70,10 +78,11 @@ export function Chat({ path }: { path: string }) {
   const gone = useRef(false);
   const endConversation = useCallback(() => {
     gone.current = true;
+    stopSpeech();
     setMessages([]);
     setNextBefore(null);
     setState("gone");
-  }, []);
+  }, [stopSpeech]);
 
   const loadLatest = useCallback(async () => {
     // What the screen held when asking, to spot messages removed meanwhile.
@@ -96,6 +105,8 @@ export function Chat({ path }: { path: string }) {
         drop(removedFrom(current, asked, page));
       }
       merge(page.messages);
+      setLang(page.lang ?? locale);
+      setCanListen(page.listen);
       setState("ok");
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) return endConversation();
@@ -199,24 +210,17 @@ export function Chat({ path }: { path: string }) {
             <Bubble
               message={item}
               mine={item.senderId === me}
+              lang={lang}
               reportPath={`${path}/${item.id}/report`}
+              onListen={canListen ? () => void speech.toggle(item.id) : undefined}
+              speaking={speech.current?.id === item.id ? speech.current : null}
             />
           )}
           contentContainerStyle={styles.list}
           onEndReached={() => void loadOlder()}
           onEndReachedThreshold={0.3}
-          // Inverted list: the footer is the top. Says who translates the
-          // messages (App Store 5.1.2: data shared with third parties).
-          ListFooterComponent={
-            loadingMore ? (
-              <ActivityIndicator />
-            ) : nextBefore ? undefined : (
-              <Text style={styles.note}>{t.chat.providerNote}</Text>
-            )
-          }
-          ListEmptyComponent={
-            <Text style={[styles.empty, { transform: [{ scaleY: -1 }] }]}>{t.chat.empty}</Text>
-          }
+          // Inverted list: the footer is the top.
+          ListFooterComponent={loadingMore ? <ActivityIndicator /> : undefined}
         />
         <View style={styles.composer}>
           <TextInput
@@ -267,13 +271,20 @@ function removedFrom(held: ChatMessage[], asked: ReadonlySet<string>, page: Chat
 function Bubble({
   message,
   mine,
+  lang,
   reportPath,
+  onListen,
+  speaking,
 }: {
   message: ChatMessage;
   mine: boolean;
+  /** The reader's language. */
+  lang: string;
   reportPath: string;
+  /** Plays or stops this message; missing when the reader's language has no voice. */
+  onListen?: () => void;
+  speaking: { loading: boolean } | null;
 }) {
-  const [original, setOriginal] = useState(false);
   const [reported, setReported] = useState(false);
 
   // Store rules (App Store 1.2, Google Play UGC): a message from the other side
@@ -288,29 +299,55 @@ function Bubble({
         .catch(() => showMessage(t.common.error));
     });
   }
-  // My own messages are shown as I wrote them; the other side's in my language.
-  const translated = !mine && message.translated !== null;
-  const shown = translated && !original ? message.translated : message.body;
+  // My own messages are shown as I wrote them, the other side's only in my
+  // language. If the translation failed, the original with a note is better than
+  // hiding the message; the next reload tries again.
+  const foreign = !mine && message.sourceLang !== lang;
+  const missing = foreign && message.translated === null;
+  const shown = foreign && message.translated !== null ? message.translated : message.body;
+  // Google's terms ask for its name next to its translations.
+  const note = missing
+    ? t.chat.notTranslated
+    : !foreign
+      ? null
+      : message.translatedBy === "google"
+        ? "Google Translate"
+        : t.chat.translated;
   return (
     <Pressable
       onLongPress={mine || reported ? undefined : report}
       style={[styles.bubble, mine ? styles.mine : styles.theirs]}
     >
       <Text style={[styles.text, mine && { color: colors.primaryText }]}>{shown}</Text>
-      <Text style={[styles.meta, mine && { color: colors.primaryText }]}>
-        {formatDateTime(message.createdAt)}
-        {translated ? ` · ${t.chat.translated}` : ""}
-      </Text>
-      {translated ? (
-        <Text style={styles.toggle} onPress={() => setOriginal((o) => !o)}>
-          {original ? t.chat.showTranslation : t.chat.showOriginal}
-        </Text>
-      ) : null}
-      {mine || reported ? null : (
-        <Text style={styles.report} onPress={report} accessibilityRole="button">
-          {t.chat.report}
-        </Text>
-      )}
+      <View style={styles.footer}>
+        <View style={styles.footerText}>
+          <Text style={[styles.meta, mine && { color: colors.primaryText }]}>
+            {formatDateTime(message.createdAt)}
+            {note ? ` · ${note}` : ""}
+          </Text>
+          {mine || reported ? null : (
+            <Text style={styles.report} onPress={report} accessibilityRole="button">
+              {t.chat.report}
+            </Text>
+          )}
+        </View>
+        {onListen && !mine && !missing ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.chat.listen}
+            accessibilityState={{ selected: speaking !== null, busy: speaking?.loading ?? false }}
+            onPress={onListen}
+            hitSlop={8}
+            style={styles.listen}
+          >
+            {speaking?.loading ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Icon name={speaking ? "stop" : "speaker"} color={colors.primary} size={22} />
+            )}
+          </Pressable>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
@@ -318,14 +355,6 @@ function Bubble({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   list: { padding: spacing.md, gap: spacing.sm, flexGrow: 1 },
-  empty: {
-    color: colors.textMuted,
-    fontFamily: fonts.regular,
-    textAlign: "center",
-    marginTop: spacing.xl,
-    paddingHorizontal: spacing.lg,
-    lineHeight: 22,
-  },
   bubble: {
     maxWidth: "80%",
     paddingHorizontal: 14,
@@ -343,15 +372,10 @@ const styles = StyleSheet.create({
   },
   text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.text },
   meta: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted, opacity: 0.85 },
-  toggle: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary },
+  footer: { flexDirection: "row", alignItems: "flex-end", gap: spacing.md },
+  footerText: { flexShrink: 1, flexGrow: 1, gap: 2 },
+  listen: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   report: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
-  note: {
-    color: colors.textMuted,
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    textAlign: "center",
-    marginBottom: spacing.sm,
-  },
   composer: {
     flexDirection: "row",
     alignItems: "flex-end",

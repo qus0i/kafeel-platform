@@ -9,6 +9,7 @@ import type { AppleRevoker } from "./lib/apple-revoke";
 import type { FilesConfig } from "./lib/files";
 import type { ScreenRelay } from "./lib/livekit";
 import type { PaymentGateway } from "./lib/payments";
+import type { Speaker } from "./lib/speaker";
 import type { StoreBilling } from "./lib/stores";
 import type { Translator } from "./lib/translator";
 import { accountRoutes } from "./modules/account/routes";
@@ -33,6 +34,8 @@ export type AppServices = {
   files?: FilesConfig | null;
   /** Chat translation; null leaves messages untranslated. */
   translator?: Translator | null;
+  /** Reading chat messages aloud; null hides the app's listen button. */
+  speaker?: Speaker | null;
   /** LiveKit for screen sharing; null answers 503 to new sessions. */
   screen?: ScreenRelay | null;
   /** Subscription payments; null hides paying. `secret` signs sandbox checkout links. */
@@ -73,7 +76,10 @@ export function createApp(
     app.route("/v1/releases", releasesRoutes(db, services.releases ?? null));
     app.route("/download", downloadRoutes(db));
     app.route("/v1/salary", salaryRoutes(db, auth, services.files ?? null));
-    app.route("/v1/chat", chatRoutes(db, auth, services.translator ?? null));
+    app.route(
+      "/v1/chat",
+      chatRoutes(db, auth, services.translator ?? null, services.speaker ?? null),
+    );
     app.route("/v1/screen", screenRoutes(db, auth, services.screen ?? null));
     app.route(
       "/v1/billing",

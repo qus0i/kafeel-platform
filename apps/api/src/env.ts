@@ -57,6 +57,8 @@ const envSchema = z.object({
   AZURE_TRANSLATOR_REGION: z.string().optional(),
   /** ... and Google Cloud Translation for Oromo and Twi, which Azure lacks. */
   GOOGLE_TRANSLATE_API_KEY: z.string().optional(),
+  /** Listening to chat messages: Gemini API key (Google AI). Without it the app has no listen button. */
+  GEMINI_API_KEY: z.string().optional(),
   /** Screen sharing: the LiveKit server's public URL (wss://rtc.example.com) and an API key pair from its LIVEKIT_KEYS. */
   LIVEKIT_URL: z.url().optional(),
   LIVEKIT_API_KEY: z.string().optional(),

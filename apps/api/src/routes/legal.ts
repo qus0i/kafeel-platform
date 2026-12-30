@@ -98,7 +98,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "الجهات التي تعالج البيانات نيابة عنا",
           p: [
-            "استضافة الخادم وقاعدة البيانات (Contabo، أوروبا)، وتخزين صور الوصولات (Cloudflare R2)، وإرسال رموز التحقق بالبريد (Resend)، والإشعارات (Expo وGoogle Firebase وApple)، والترجمة الآلية للمحادثة (Microsoft Azure Translator وGoogle Cloud Translation)، وبيع الاشتراك وتجديده (Apple App Store وGoogle Play)، وصور الخريطة (OpenFreeMap). تُرسل لهذه الجهات البيانات اللازمة لعملها فقط، وتلتزم بحماية للبيانات مساوية لما في هذه السياسة على الأقل. لا نشارك البيانات مع أي جهة لأغراض الإعلان.",
+            "استضافة الخادم وقاعدة البيانات (Contabo، أوروبا)، وتخزين صور الوصولات (Cloudflare R2)، وإرسال رموز التحقق بالبريد (Resend)، والإشعارات (Expo وGoogle Firebase وApple)، والترجمة الآلية للمحادثة (Microsoft Azure Translator وGoogle Cloud Translation)، وقراءة رسالة بصوت مسموع عند الضغط على زر الاستماع (Google Gemini API)، وبيع الاشتراك وتجديده (Apple App Store وGoogle Play)، وصور الخريطة (OpenFreeMap). تُرسل لهذه الجهات البيانات اللازمة لعملها فقط، وتلتزم بحماية للبيانات مساوية لما في هذه السياسة على الأقل. لا نشارك البيانات مع أي جهة لأغراض الإعلان.",
           ],
         },
         {
@@ -165,7 +165,7 @@ function privacy({ operator, email }: Ctx): Record<Lang, Page> {
         {
           h: "Service providers",
           p: [
-            "Server and database hosting (Contabo, Europe), receipt photo storage (Cloudflare R2), verification emails (Resend), push notifications (Expo, Google Firebase, Apple), chat machine translation (Microsoft Azure Translator, Google Cloud Translation), selling and renewing the subscription (Apple App Store, Google Play) and map tiles (OpenFreeMap). Each receives only the data it needs and provides at least the same protection of the data as this policy. We share no data with anyone for advertising.",
+            "Server and database hosting (Contabo, Europe), receipt photo storage (Cloudflare R2), verification emails (Resend), push notifications (Expo, Google Firebase, Apple), chat machine translation (Microsoft Azure Translator, Google Cloud Translation), reading a message aloud when the listen button is tapped (Google Gemini API), selling and renewing the subscription (Apple App Store, Google Play) and map tiles (OpenFreeMap). Each receives only the data it needs and provides at least the same protection of the data as this policy. We share no data with anyone for advertising.",
           ],
         },
         {
