@@ -31,6 +31,11 @@ export const chatPageSchema = z.object({
   messages: z.array(chatMessageSchema),
   /** Pass as `before` to load older messages; null at the start of the conversation. */
   nextBefore: z.string().nullable(),
+  /**
+   * The reader's language: the one saved on the account, which messages are
+   * translated to. A phone can show the app in another one (a new sign-in).
+   */
+  lang: z.string().optional(),
   /** There is a voice for the reader's language, so messages can be listened to. */
   listen: z.boolean().default(false),
 });

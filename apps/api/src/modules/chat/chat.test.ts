@@ -100,6 +100,8 @@ describeDb("chat", () => {
       });
       const page = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
       expect(page.body.listen).toBe(true);
+      // The app needs it: the phone may show another language than the account's.
+      expect(page.body.lang).toBe("am");
 
       const byWorker = await t.call(
         "POST",

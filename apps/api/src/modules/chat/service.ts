@@ -174,6 +174,7 @@ export async function listMessages(
     messages,
     nextBefore:
       rows.length > CHAT_PAGE_SIZE && last ? `${last.createdAt.toISOString()}_${last.id}` : null,
+    lang,
     listen: speaker?.speaks(lang) ?? false,
   };
 }

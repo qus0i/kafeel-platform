@@ -48,6 +48,8 @@ export function Chat({ path }: { path: string }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   useHoldUpdates(sending || text.trim() !== "");
+  // The language the API translates to: the account's, not always this phone's.
+  const [lang, setLang] = useState<string>(locale);
   // Whether there is a voice for this reader's language.
   const [canListen, setCanListen] = useState(false);
   const speech = useSpeech(path);
@@ -103,6 +105,7 @@ export function Chat({ path }: { path: string }) {
         drop(removedFrom(current, asked, page));
       }
       merge(page.messages);
+      setLang(page.lang ?? locale);
       setCanListen(page.listen);
       setState("ok");
     } catch (err) {
@@ -207,6 +210,7 @@ export function Chat({ path }: { path: string }) {
             <Bubble
               message={item}
               mine={item.senderId === me}
+              lang={lang}
               reportPath={`${path}/${item.id}/report`}
               onListen={canListen ? () => void speech.toggle(item.id) : undefined}
               speaking={speech.current?.id === item.id ? speech.current : null}
@@ -267,12 +271,15 @@ function removedFrom(held: ChatMessage[], asked: ReadonlySet<string>, page: Chat
 function Bubble({
   message,
   mine,
+  lang,
   reportPath,
   onListen,
   speaking,
 }: {
   message: ChatMessage;
   mine: boolean;
+  /** The reader's language. */
+  lang: string;
   reportPath: string;
   /** Plays or stops this message; missing when the reader's language has no voice. */
   onListen?: () => void;
@@ -295,7 +302,7 @@ function Bubble({
   // My own messages are shown as I wrote them, the other side's only in my
   // language. If the translation failed, the original with a note is better than
   // hiding the message; the next reload tries again.
-  const foreign = !mine && message.sourceLang !== locale;
+  const foreign = !mine && message.sourceLang !== lang;
   const missing = foreign && message.translated === null;
   const shown = foreign && message.translated !== null ? message.translated : message.body;
   // Google's terms ask for its name next to its translations.
