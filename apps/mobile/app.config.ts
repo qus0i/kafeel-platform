@@ -1,5 +1,10 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
-import { AndroidConfig, type ConfigPlugin, withAndroidManifest } from "expo/config-plugins";
+import {
+  AndroidConfig,
+  type ConfigPlugin,
+  withAndroidManifest,
+  withGradleProperties,
+} from "expo/config-plugins";
 import { nativeVersion } from "./native-version.json";
 
 /**
@@ -86,6 +91,20 @@ const withMonitoringToolFlag: ConfigPlugin = (config) =>
       "android.content.isMonitoringTool",
       "enterprise_management",
     );
+    return c;
+  });
+
+/**
+ * The worker app is one APK for every phone, downloaded from a link. x86 and
+ * x86_64 are emulator-only and make up about half of it, so leave them out.
+ */
+const withPhoneCpusOnly: ConfigPlugin = (config) =>
+  withGradleProperties(config, (c) => {
+    const key = "reactNativeArchitectures";
+    c.modResults = [
+      ...c.modResults.filter((p) => p.type !== "property" || p.key !== key),
+      { type: "property", key, value: "armeabi-v7a,arm64-v8a" },
+    ];
     return c;
   });
 
@@ -272,5 +291,5 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supportsRTL: true,
     },
   };
-  return variant === "worker" ? withMonitoringToolFlag(expo) : expo;
+  return variant === "worker" ? withPhoneCpusOnly(withMonitoringToolFlag(expo)) : expo;
 };
