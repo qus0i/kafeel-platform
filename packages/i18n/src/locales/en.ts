@@ -230,7 +230,7 @@ export const en: Messages = {
     permissionNeeded:
       'For sharing every 4 hours to work, allow the app to access your location "all the time" in the phone settings.',
     openSettings: "Open settings",
-    notificationTitle: "This device belongs to the sponsor and is linked to it",
+    notificationTitle: "This device belongs to the sponsor and is linked to their account",
     notificationBody: "",
     title: "Location",
     lastUpdate: "Last update: {date}",

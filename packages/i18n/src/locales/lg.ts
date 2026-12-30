@@ -236,7 +236,7 @@ export const lg: Messages = {
     permissionNeeded:
       "Okugabana buli ssaawa 4 okukola, kkiriza app okutuuka ku kifo kyo «buli kiseera» mu nteekateeka z'essimu.",
     openSettings: "Ggulawo enteekateeka",
-    notificationTitle: "Ekyuma kino kya mukozesa era kiyunge ku akawunti ye",
+    notificationTitle: "Ekyuma kino kya mukama wo era kiyunge ku akawunti ye",
     notificationBody: "",
     title: "Ekifo",
     lastUpdate: "Ekyasembyeyo: {date}",
