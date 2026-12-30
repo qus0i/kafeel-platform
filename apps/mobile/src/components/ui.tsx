@@ -250,6 +250,11 @@ export function Field({
         ) : null}
         <TextInput
           {...props}
+          // Password and email boxes run left to right even in Arabic, which
+          // put the number of "8 characters" at the wrong end of the hint.
+          placeholder={
+            rtl && props.placeholder ? `\u2067${props.placeholder}\u2069` : props.placeholder
+          }
           onFocus={(e) => {
             setFocused(true);
             props.onFocus?.(e);
