@@ -14,7 +14,7 @@ through exported functions.
 | location | Receive worker location, return latest to linked sponsor                      | 3     |
 | salary   | Salary records and receipt images (R2)                                        | 3     |
 | notify   | Push tokens and sending (Expo Push)                                           | 3     |
-| chat     | Messages, translation (Azure + Google), translation cache                     | 4     |
+| chat     | Messages, translation (Azure + Google) and its cache, listening (Gemini)      | 4     |
 | screen   | Screen-share session lifecycle and LiveKit tokens                             | 4     |
 | billing  | Plans, checkout, gateway webhook; App Store / Play subscriptions (`store.ts`) | 5     |
 | releases | Newest build per app, "there is an update" push, `/download/<app>`            | 6     |
@@ -83,12 +83,23 @@ Chat rules (annex A-6, 12.6):
 - Text only, up to 2000 characters, 30 messages a minute per user. A sponsor
   chats with a worker only over an active link; a worker only with her current
   sponsor. Admins have no chat route.
-- Each message is stored once in the sender's app language. The reader gets it
-  translated into their own language, with the original always available.
-  Translations are cached in `chat_translations`; a failed translation shows the
-  original and is retried on the next read.
+- Each message is stored once in the sender's app language. The app shows the
+  reader only the translation into their own language, never the original next
+  to it (decided 2026-12-30); the sender keeps seeing what they wrote.
+  Translations are cached in `chat_translations`. A failed translation shows the
+  original marked "not translated" and is retried on the next read.
+- `sourceLang` is the sender's app language, not a detected one: a message
+  typed in another language may come out untranslated.
 - Provider: Azure Translator when it supports both languages, otherwise Google
   (Azure has no Oromo or Twi). Without keys the chat still works, untranslated.
+  Google's terms ask for its name next to its translations, so the app shows
+  "Google Translate" on those messages (`translatedBy`).
+- Listening: `POST .../messages/:id/speech` returns a recording of the text the
+  reader sees, made by Gemini TTS (`src/lib/speaker.ts`, `GEMINI_API_KEY`). There
+  is no voice for Oromo and Kirundi; `listen` in the message list tells the app
+  whether to show the button, so a new language needs no app update. Only
+  messages from the other side, 20 a minute per user. Nothing is stored: each
+  message has one reader, and their phone keeps the clip while the chat is open.
 - New messages reach both sides over Socket.IO (`/realtime`, room `user:<id>`);
   REST stays the source of truth. The push says who wrote, never the text.
 - Ending a link deletes its messages.

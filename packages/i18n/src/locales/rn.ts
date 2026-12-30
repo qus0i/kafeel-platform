@@ -78,15 +78,11 @@ export const rn: Messages = {
     reportConfirm:
       "Urashaka kumenyesha ubu butumwa umugwi wa Kafeel? Turasuzuma amamenyesha mu masaha 24.",
     reported: "Murakoze. Ubutumwa bwamenyeshejwe kandi tuzobusuzuma.",
-    providerNote:
-      "Ubutumwa buhindurwa mu buryo bwikora n'ibikorwa vyo guhindura indimi vya Microsoft canke Google.",
     title: "Ikiganiro",
     open: "Ikiganiro",
     placeholder: "Andika ubutumwa…",
     send: "Rungika",
-    showOriginal: "Erekana inyandiko y'intango",
-    showTranslation: "Erekana ihinduro",
-    empty: "Tangura ikiganiro. Ubutumwa bwose bushikira uwundi buhinduwe mu rurimi rwiwe.",
+    listen: "Umviriza",
     translated: "Vyahinduwe n'imashini",
     notTranslated: "Ntivyahinduwe",
   },

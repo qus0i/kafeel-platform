@@ -1,8 +1,8 @@
 {
-  "nativeVersion": 1,
+  "nativeVersion": 2,
   "fingerprints": {
-    "sponsor-android": "886dfde92be9ab61dfb7ee1a43ef3ac8611ac30e",
-    "sponsor-ios": "b6fc9a305c7749c6ca67891da1db4b0d62b289e2",
-    "worker-android": "34e2979a58ad555f9d1302449351083470a5efd9"
+    "sponsor-android": "3f648e5b158e6d0644b26829021ab89ea12ef51d",
+    "sponsor-ios": "c21e13bf106bd84b65695879717cd66484740b1c",
+    "worker-android": "b2d452d44129541af9de626c29c8a85a0b14ab91"
   }
 }

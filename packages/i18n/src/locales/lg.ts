@@ -78,15 +78,11 @@ export const lg: Messages = {
     reportConfirm:
       "Oyagala okuloopa obubaka buno eri ttiimu ya Kafeel? Tukebera okuloopa mu ssaawa 24.",
     reported: "Webale. Obubaka buloopeddwa era tujja kubukebera.",
-    providerNote:
-      "Obubaka buvvuunulwa mu ngeri ey'otoma nga tukozesa empeereza y'okuvvuunula eya Microsoft oba Google.",
     title: "Emboozi",
     open: "Emboozi",
     placeholder: "Wandiika obubaka…",
     send: "Weereza",
-    showOriginal: "Laga ebyawandiikibwa ebyasooka",
-    showTranslation: "Laga enkyusa",
-    empty: "Tandika emboozi. Buli bubaka butuuka ku munno nga bukyusiddwa mu lulimi lwe.",
+    listen: "Wuliriza",
     translated: "Bukyusiddwa kompyuta",
     notTranslated: "Tebukyusiddwa",
   },

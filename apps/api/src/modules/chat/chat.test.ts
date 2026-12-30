@@ -1,7 +1,7 @@
 import { CHAT_PAGE_SIZE } from "@kafeel/shared";
 import { eq, sql } from "drizzle-orm";
-import { expect, it } from "vitest";
-import { chatMessages, users } from "../../db/schema";
+import { describe, expect, it } from "vitest";
+import { chatMessages, subscriptions, users } from "../../db/schema";
 import { on } from "../../lib/events";
 import { describeDb, useTestApp } from "../../test/harness";
 
@@ -46,6 +46,7 @@ describeDb("chat", () => {
     expect(forSponsor.body.messages[0]).toMatchObject({
       body: "እንደምን አደሩ",
       translated: "[ar] እንደምን አደሩ",
+      translatedBy: "azure",
     });
 
     // Stored translations are reused, not requested again.
@@ -68,6 +69,157 @@ describeDb("chat", () => {
     t.translation.fail = false;
     const again = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
     expect(again.body.messages[0].translated).toBe("[am] مرحبا");
+  });
+
+  it("an empty translation counts as failed, since the reader sees nothing else", async () => {
+    const { sponsor, worker } = await pair();
+    t.translation.empty = true;
+    await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+      cookie: sponsor.cookie,
+      body: { body: "مرحبا" },
+    });
+    const first = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
+    expect(first.body.messages[0]).toMatchObject({ translated: null, translatedBy: null });
+    t.translation.empty = false;
+    const again = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
+    expect(again.body.messages[0].translated).toBe("[am] مرحبا");
+  });
+
+  describe("listening", () => {
+    const heard = (body: { audio: string }) => Buffer.from(body.audio, "base64").toString();
+
+    it("each side hears the other's message in their own language", async () => {
+      const { sponsor, worker } = await pair();
+      const toWorker = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+        cookie: sponsor.cookie,
+        body: { body: "صباح الخير" },
+      });
+      const toSponsor = await t.call("POST", "/v1/chat/mine/messages", {
+        cookie: worker.cookie,
+        body: { body: "እንደምን አደሩ" },
+      });
+      const page = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
+      expect(page.body.listen).toBe(true);
+
+      const byWorker = await t.call(
+        "POST",
+        `/v1/chat/mine/messages/${toWorker.body.message.id}/speech`,
+        { cookie: worker.cookie, body: {} },
+      );
+      expect(byWorker.status).toBe(200);
+      expect(byWorker.body.mime).toBe("audio/wav");
+      expect(heard(byWorker.body)).toBe("[am] صباح الخير");
+      const bySponsor = await t.call(
+        "POST",
+        `/v1/chat/workers/${worker.id}/messages/${toSponsor.body.message.id}/speech`,
+        { cookie: sponsor.cookie, body: {} },
+      );
+      expect(heard(bySponsor.body)).toBe("[ar] እንደምን አደሩ");
+    });
+
+    it("a message already in the reader's language is read as written", async () => {
+      const { sponsor, worker } = await pair();
+      await t.db.update(users).set({ locale: "ar" }).where(eq(users.id, worker.id));
+      const sent = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+        cookie: sponsor.cookie,
+        body: { body: "مرحبا" },
+      });
+      const res = await t.call("POST", `/v1/chat/mine/messages/${sent.body.message.id}/speech`, {
+        cookie: worker.cookie,
+        body: {},
+      });
+      expect(heard(res.body)).toBe("مرحبا");
+    });
+
+    it("is not offered in a language without a voice", async () => {
+      const { sponsor, worker } = await pair();
+      await t.db.update(users).set({ locale: "om" }).where(eq(users.id, worker.id));
+      const sent = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+        cookie: sponsor.cookie,
+        body: { body: "مرحبا" },
+      });
+      const page = await t.call("GET", "/v1/chat/mine/messages", { cookie: worker.cookie });
+      expect(page.body.listen).toBe(false);
+      const res = await t.call("POST", `/v1/chat/mine/messages/${sent.body.message.id}/speech`, {
+        cookie: worker.cookie,
+        body: {},
+      });
+      expect(res.status).toBe(503);
+      expect(t.speech.calls).toBe(0);
+    });
+
+    it("never pays for a message that is not translated, one's own or someone else's", async () => {
+      const { sponsor, worker } = await pair();
+      t.translation.fail = true;
+      const sent = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+        cookie: sponsor.cookie,
+        body: { body: "مرحبا" },
+      });
+      const id = sent.body.message.id;
+      const untranslated = await t.call("POST", `/v1/chat/mine/messages/${id}/speech`, {
+        cookie: worker.cookie,
+        body: {},
+      });
+      expect(untranslated.status).toBe(503);
+      expect(untranslated.body.error).toBe("translation_unavailable");
+      t.translation.fail = false;
+
+      const own = await t.call("POST", `/v1/chat/workers/${worker.id}/messages/${id}/speech`, {
+        cookie: sponsor.cookie,
+        body: {},
+      });
+      expect(own.status).toBe(400);
+      const other = await pair("Other");
+      const stranger = await t.call("POST", `/v1/chat/mine/messages/${id}/speech`, {
+        cookie: other.worker.cookie,
+        body: {},
+      });
+      expect(stranger.status).toBe(404);
+      const foreignChat = await t.call(
+        "POST",
+        `/v1/chat/workers/${worker.id}/messages/${id}/speech`,
+        { cookie: other.sponsor.cookie, body: {} },
+      );
+      expect(foreignChat.status).toBe(404);
+      expect(t.speech.calls).toBe(0);
+    });
+
+    it("needs the sponsor's subscription, and answers 503 when the voice fails", async () => {
+      const { sponsor, worker } = await pair();
+      const sent = await t.call("POST", "/v1/chat/mine/messages", {
+        cookie: worker.cookie,
+        body: { body: "ሰላም" },
+      });
+      const path = `/v1/chat/workers/${worker.id}/messages/${sent.body.message.id}/speech`;
+      t.speech.fail = true;
+      const failed = await t.call("POST", path, { cookie: sponsor.cookie, body: {} });
+      expect(failed.status).toBe(503);
+      expect(failed.body.error).toBe("speech_failed");
+      t.speech.fail = false;
+      await t.db
+        .update(subscriptions)
+        .set({ endsAt: new Date(Date.now() - 1000) })
+        .where(eq(subscriptions.sponsorId, sponsor.id));
+      const unpaid = await t.call("POST", path, { cookie: sponsor.cookie, body: {} });
+      expect(unpaid.status).toBe(402);
+    });
+
+    it("a recording made while the link ends is not returned", async () => {
+      const { sponsor, worker } = await pair();
+      const sent = await t.call("POST", `/v1/chat/workers/${worker.id}/messages`, {
+        cookie: sponsor.cookie,
+        body: { body: "مرحبا" },
+      });
+      const links = await t.call("GET", "/v1/links", { cookie: worker.cookie });
+      t.speech.during = async () => {
+        await t.call("POST", `/v1/links/${links.body.links[0].id}/end`, { cookie: sponsor.cookie });
+      };
+      const res = await t.call("POST", `/v1/chat/mine/messages/${sent.body.message.id}/speech`, {
+        cookie: worker.cookie,
+        body: {},
+      });
+      expect(res.status).toBe(404);
+    });
   });
 
   it("nobody else can read or write; admins have no chat access", async () => {
